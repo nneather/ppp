@@ -107,7 +107,7 @@
 		placeholder="other…"
 		aria-label="Someone else to add"
 		disabled={busy}
-		class="h-7 w-16 min-w-0 flex-1 rounded-md border border-amber-300 bg-background px-2 text-xs sm:max-w-40 dark:border-amber-700"
+		class="h-7 w-16 min-w-16 flex-1 rounded-md border border-amber-300 bg-background px-2 text-xs sm:max-w-40 dark:border-amber-700"
 		onkeydown={(e) => {
 			if (e.key === 'Enter') {
 				e.preventDefault();
