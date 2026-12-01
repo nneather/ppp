@@ -1287,7 +1287,6 @@ export type Database = {
           household_id: string | null
           id: string
           last_name: string | null
-          needs_to_add: string | null
           no_reminders: boolean
           notes: string | null
           phone: string | null
@@ -1306,7 +1305,6 @@ export type Database = {
           household_id?: string | null
           id?: string
           last_name?: string | null
-          needs_to_add?: string | null
           no_reminders?: boolean
           notes?: string | null
           phone?: string | null
@@ -1325,7 +1323,6 @@ export type Database = {
           household_id?: string | null
           id?: string
           last_name?: string | null
-          needs_to_add?: string | null
           no_reminders?: boolean
           notes?: string | null
           phone?: string | null
