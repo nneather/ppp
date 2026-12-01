@@ -10,7 +10,7 @@
  *   - data/rows.report.txt          → counts + outliers (no DB access)
  *
  * Operations (in order):
- *   1. Load source rows from xlsx Library sheet (skip Subject = blank for
+ *   1. Load source rows from xlsx Library sheet via exceljs (skip Subject = blank for
  *      sheets-other-than-Library). Capture src_row for traceability.
  *   2. Index enrichment CSV by row.
  *   3. Apply DELETIONS (drop matching rows).
@@ -39,9 +39,7 @@
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, resolve } from 'node:path';
-// xlsx ships dual CJS/ESM; under node ESM, only `read` and `utils` are
-// exposed. Read the file ourselves and pass the buffer to XLSX.read().
-import { read as xlsxRead, utils as xlsxUtils } from 'xlsx';
+import { readSheetTextRows, type TextRow } from './readLibrarySheet.ts';
 import { parseTypedName, type PersonInput } from '../../src/lib/library/server/people-actions.ts';
 import {
 	GLOBAL_RULES,
@@ -212,12 +210,13 @@ function parseCsv(txt: string): Record<string, string>[] {
 	return out;
 }
 
-function readSourceRows(): SourceRow[] {
-	const buf = readFileSync(XLSX_PATH);
-	const wb = xlsxRead(buf, { type: 'buffer' });
-	const ws = wb.Sheets['Library'];
-	if (!ws) throw new Error('Library sheet not found in xlsx');
-	const aoa = xlsxUtils.sheet_to_json<unknown[]>(ws, { header: 1, raw: false, defval: null });
+async function readSourceRows(): Promise<SourceRow[]> {
+	const aoa = await readSheetTextRows(readFileSync(XLSX_PATH), 'Library');
+	return sourceRowsFromTextRows(aoa);
+}
+
+/** Map Library-sheet text rows (row 0 = header) to SourceRows. Exported for tests. */
+export function sourceRowsFromTextRows(aoa: TextRow[]): SourceRow[] {
 	const out: SourceRow[] = [];
 	for (let i = 1; i < aoa.length; i++) {
 		const row = aoa[i] ?? [];
@@ -244,7 +243,7 @@ function readSourceRows(): SourceRow[] {
 	return out;
 }
 
-type SourceRow = {
+export type SourceRow = {
 	src_row: number;
 	author: string | null;
 	series: string | null;
@@ -382,14 +381,14 @@ function applyEdit(row: ImportRow, edit: typeof PER_BOOK_OVERRIDES[number]['edit
 // Main pipeline
 // ---------------------------------------------------------------------------
 
-function build(): {
+function build(
+	sources: SourceRow[],
+	enrich: Map<number, EnrichRow> = readEnrichmentCsv()
+): {
 	rows: ImportRow[];
 	report: string;
 	overrideHits: Map<string, number>;
 } {
-	const sources = readSourceRows();
-	const enrich = readEnrichmentCsv();
-
 	const rows: ImportRow[] = [];
 	const overrideHits = new Map<string, number>();
 	const droppedDeletions: { src_row: number; reason: string }[] = [];
@@ -885,9 +884,9 @@ function buildReport(args: {
 // Entrypoint
 // ---------------------------------------------------------------------------
 
-function main(): void {
+async function main(): Promise<void> {
 	mkdirSync(DATA_DIR, { recursive: true });
-	const { rows, report } = build();
+	const { rows, report } = build(await readSourceRows());
 	writeFileSync(ROWS_JSON, JSON.stringify(rows, null, 2));
 	writeFileSync(ROWS_REPORT, report);
 	console.log(report);
@@ -896,7 +895,10 @@ function main(): void {
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
-	main();
+	main().catch((err) => {
+		console.error(err);
+		process.exit(1);
+	});
 }
 
 export { build };

@@ -41,7 +41,8 @@ const pwaPlugins = patchSvelteKitPwaPlugins([
 
 export default defineConfig(() => ({
 	define: {
-		'process.env.NODE_ENV': process.env.NODE_ENV === 'production' ? '"production"' : '"development"',
+		'process.env.NODE_ENV':
+			process.env.NODE_ENV === 'production' ? '"production"' : '"development"',
 		__APP_BUILD__: JSON.stringify(APP_BUILD)
 	},
 	plugins: [
@@ -61,7 +62,11 @@ export default defineConfig(() => ({
 			: [])
 	],
 	test: {
-		include: ['src/**/*.test.ts', 'scripts/ocr-index-eval/**/*.test.ts']
+		include: [
+			'src/**/*.test.ts',
+			'scripts/ocr-index-eval/**/*.test.ts',
+			'scripts/library-import/**/*.test.ts'
+		]
 	},
 	build: {
 		rollupOptions: {
