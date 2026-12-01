@@ -524,6 +524,7 @@ export async function createContactAction(supabase: SupabaseClient, userId: stri
 			cadence_days: null,
 			status,
 			notes: trimOrNull(fd.get('notes')),
+			needs_to_add: trimOrNull(fd.get('needs_to_add')),
 			birthday,
 			created_by: userId
 		} as never)
@@ -668,6 +669,8 @@ export async function updateContactAction(supabase: SupabaseClient, userId: stri
 			cadence_days: null,
 			status,
 			notes: trimOrNull(fd.get('notes')),
+			// Only forms that render the field may clear it.
+			...(fd.has('needs_to_add') ? { needs_to_add: trimOrNull(fd.get('needs_to_add')) } : {}),
 			birthday
 		} as never)
 		.eq('id', contactId)

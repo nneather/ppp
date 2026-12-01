@@ -56,6 +56,7 @@ function contact(
 		no_reminders: false,
 		status: 'active',
 		notes: null,
+		needs_to_add: null,
 		birthday: null,
 		last_touched_on: opts.last_touched_on ?? null,
 		period_current: opts.period_current ?? false,

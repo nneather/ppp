@@ -130,6 +130,8 @@ export type ContactListRow = {
 	no_reminders: boolean;
 	status: ContactStatus;
 	notes: string | null;
+	/** Someone still to add for this contact ("spouse", "kid"). Null = no flag. */
+	needs_to_add: string | null;
 	birthday: string | null;
 	last_touched_on: string | null;
 	/** Active Q/S/A with this period already met or skipped ([230]). */
@@ -184,6 +186,8 @@ export type ContactListMemberRow = {
 	/** Household members only: confirmed this year / unconfirmed / no full address. */
 	addressStatus?: AddressStatus;
 	addressUpdatedOn?: string | null;
+	/** "Need to add" flags on this contact (or any live household member). */
+	needsToAdd: string[];
 };
 
 /** Roster sort keys (`?sort=frequency,list`). Name is the default / final tiebreaker. */

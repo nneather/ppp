@@ -57,6 +57,7 @@
 	let birthday = $state('');
 	let status = $state<ContactStatus>('active');
 	let notes = $state('');
+	let needsToAdd = $state('');
 	let showMailing = $state(false);
 	let addressLine1 = $state('');
 	let addressLine2 = $state('');
@@ -88,6 +89,7 @@
 			birthday = contact.birthday ?? '';
 			status = contact.status;
 			notes = contact.notes ?? '';
+			needsToAdd = contact.needs_to_add ?? '';
 			selectedListIds = [...memberListIds];
 			showMailing = false;
 			addressLine1 = '';
@@ -106,6 +108,7 @@
 			birthday = '';
 			status = 'active';
 			notes = '';
+			needsToAdd = '';
 			selectedListIds = [];
 			showMailing = false;
 			addressLine1 = '';
@@ -320,6 +323,17 @@
 						</Select.Content>
 					</Select.Root>
 				</div>
+			</div>
+
+			<div class="space-y-2">
+				<Label for="contact_needs_to_add">Need to add</Label>
+				<Input
+					id="contact_needs_to_add"
+					name="needs_to_add"
+					bind:value={needsToAdd}
+					placeholder="spouse, kid…"
+					maxlength={80}
+				/>
 			</div>
 
 			<div class="space-y-2">

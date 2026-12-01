@@ -354,10 +354,15 @@
 		return map;
 	});
 
+	/** Client-only toggle: show just contacts flagged "need to add". */
+	let needsAddOnly = $state(false);
+	const needsAddCount = $derived(data.contacts.filter((c) => c.needs_to_add).length);
+
 	const filteredContacts = $derived.by(() => {
-		if (!searchActive) return data.contacts;
+		const base = needsAddOnly ? data.contacts.filter((c) => c.needs_to_add) : data.contacts;
+		if (!searchActive) return base;
 		const q = searchQ;
-		return data.contacts.filter((c) =>
+		return base.filter((c) =>
 			contactMatchesQuery(c, q, listNamesForContact(c.id, c.household_id, sortCtx))
 		);
 	});
@@ -730,6 +735,21 @@
 						<option value={l.id}>{l.name}</option>
 					{/each}
 				</select>
+				{#if needsAddCount > 0 || needsAddOnly}
+					<button
+						type="button"
+						aria-pressed={needsAddOnly}
+						class={cn(
+							'h-9 rounded-md border px-2.5 text-xs font-medium',
+							needsAddOnly
+								? 'border-amber-500 bg-amber-100 text-amber-900 dark:bg-amber-950 dark:text-amber-200'
+								: 'border-border text-muted-foreground hover:text-foreground'
+						)}
+						onclick={() => (needsAddOnly = !needsAddOnly)}
+					>
+						Needs adds ({needsAddCount})
+					</button>
+				{/if}
 			</div>
 			{@render sortControls('contact')}
 			{@render groupJump(
@@ -891,6 +911,12 @@
 								>
 									<p class="flex min-w-0 items-center gap-1.5">
 										<span class="truncate font-medium">{c.display_name}</span>
+										{#if c.needs_to_add}
+											<span
+												class="shrink-0 rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-medium text-amber-900 dark:bg-amber-950 dark:text-amber-200"
+												title="Need to add: {c.needs_to_add}">+ {c.needs_to_add}</span
+											>
+										{/if}
 										{#if c.period_current}
 											<span class="inline-flex shrink-0" title="Up to date this period">
 												<CircleCheck

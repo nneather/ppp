@@ -59,7 +59,7 @@ const HOUSEHOLD_COLUMNS =
 	'id, name, address_line_1, address_line_2, city, state, postal_code, country, notes, giving_grade, relationship_grade, address_updated_on';
 
 const CONTACT_COLUMNS =
-	'id, first_name, last_name, household_id, email, phone, cadence_days, no_reminders, status, notes, frequency, birthday';
+	'id, first_name, last_name, household_id, email, phone, cadence_days, no_reminders, status, notes, needs_to_add, frequency, birthday';
 
 type HouseholdDb = {
 	id: string;
@@ -87,6 +87,7 @@ type ContactDb = {
 	no_reminders: boolean;
 	status: string;
 	notes: string | null;
+	needs_to_add: string | null;
 	frequency: string;
 	birthday: string | null;
 };
@@ -320,6 +321,7 @@ export async function loadContacts(
 			no_reminders: freq === 'common' || raw.no_reminders,
 			status,
 			notes: raw.notes,
+			needs_to_add: raw.needs_to_add,
 			birthday: raw.birthday,
 			last_touched_on: lastTouched,
 			period_current: isContactCurrentForPeriod({
@@ -545,7 +547,7 @@ export async function loadContactListMembers(
 		contactIds.length
 			? supabase
 					.from('contacts')
-					.select('id, first_name, last_name, status')
+					.select('id, first_name, last_name, status, needs_to_add')
 					.in('id', contactIds)
 					.is('deleted_at', null)
 			: Promise.resolve({
@@ -554,6 +556,7 @@ export async function loadContactListMembers(
 						first_name: string;
 						last_name: string | null;
 						status: string;
+						needs_to_add: string | null;
 					}[],
 					error: null
 				}),
@@ -572,11 +575,11 @@ export async function loadContactListMembers(
 		householdIds.length
 			? supabase
 					.from('contacts')
-					.select('household_id, status')
+					.select('household_id, status, needs_to_add')
 					.in('household_id', householdIds)
 					.is('deleted_at', null)
 			: Promise.resolve({
-					data: [] as { household_id: string; status: string }[],
+					data: [] as { household_id: string; status: string; needs_to_add: string | null }[],
 					error: null
 				})
 	]);
@@ -586,14 +589,18 @@ export async function loadContactListMembers(
 	if (hhMembersRes.error) console.error('[contacts] household live members', hhMembersRes.error);
 
 	const contactLabel = new Map<string, string>();
+	const contactNeedsToAdd = new Map<string, string[]>();
 	for (const c of contactsRes.data ?? []) {
 		const row = c as {
 			id: string;
 			first_name: string;
 			last_name: string | null;
 			status: string;
+			needs_to_add: string | null;
 		};
 		contactLabel.set(row.id, contactDisplayName(row));
+		const flag = row.needs_to_add?.trim();
+		if (flag) contactNeedsToAdd.set(row.id, [flag]);
 	}
 	const hhLabel = new Map<string, string>();
 	const hhAddress = new Map<string, AddressFields>();
@@ -605,9 +612,16 @@ export async function loadContactListMembers(
 	const todayYmd = ymdInChicago();
 
 	const liveByHousehold = new Map<string, { status: ContactStatus }[]>();
+	const householdNeedsToAdd = new Map<string, string[]>();
 	for (const m of hhMembersRes.data ?? []) {
-		const row = m as { household_id: string; status: string };
+		const row = m as { household_id: string; status: string; needs_to_add: string | null };
 		if (!isContactStatus(row.status)) continue;
+		const flag = row.needs_to_add?.trim();
+		if (flag) {
+			const flags = householdNeedsToAdd.get(row.household_id) ?? [];
+			if (!flags.includes(flag)) flags.push(flag);
+			householdNeedsToAdd.set(row.household_id, flags);
+		}
 		const list = liveByHousehold.get(row.household_id) ?? [];
 		list.push({ status: row.status });
 		liveByHousehold.set(row.household_id, list);
@@ -623,7 +637,8 @@ export async function loadContactListMembers(
 				contact_id: r.contact_id,
 				household_id: null,
 				label: contactLabel.get(r.contact_id) ?? 'Unknown contact',
-				kind: 'contact'
+				kind: 'contact',
+				needsToAdd: contactNeedsToAdd.get(r.contact_id) ?? []
 			});
 		} else if (r.household_id) {
 			const live = liveByHousehold.get(r.household_id) ?? [];
@@ -643,7 +658,8 @@ export async function loadContactListMembers(
 				cardEligible: eligible,
 				address: addr ? formatAddressOneLine(addr) : '',
 				addressStatus: addr ? addressStatus(addr, todayYmd) : 'none',
-				addressUpdatedOn: addr?.address_updated_on ?? null
+				addressUpdatedOn: addr?.address_updated_on ?? null,
+				needsToAdd: householdNeedsToAdd.get(r.household_id) ?? []
 			});
 		}
 	}

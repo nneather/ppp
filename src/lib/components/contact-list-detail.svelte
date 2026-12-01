@@ -205,7 +205,15 @@
 	{#each visibleMembers as m (m.id)}
 		<li class="flex items-center gap-2 px-3 py-1.5">
 			<div class="min-w-0 flex-1">
-				<p class="truncate text-sm font-medium">{m.label}</p>
+				<p class="flex min-w-0 items-center gap-1.5 text-sm font-medium">
+					<span class="truncate">{m.label}</span>
+					{#each m.needsToAdd as flag (flag)}
+						<span
+							class="shrink-0 rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-medium text-amber-900 dark:bg-amber-950 dark:text-amber-200"
+							title="Need to add: {flag}">+ {flag}</span
+						>
+					{/each}
+				</p>
 				{#if m.kind === 'household'}
 					<p class="truncate text-xs text-muted-foreground">{m.address || '— no address'}</p>
 				{:else}
