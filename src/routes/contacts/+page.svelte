@@ -54,6 +54,8 @@
 	import Plus from '@lucide/svelte/icons/plus';
 	import Search from '@lucide/svelte/icons/search';
 	import Trash2 from '@lucide/svelte/icons/trash-2';
+	import UserPlus from '@lucide/svelte/icons/user-plus';
+	import NeedsToAddQuick from '$lib/components/needs-to-add-quick.svelte';
 	import Users from '@lucide/svelte/icons/users';
 	import X from '@lucide/svelte/icons/x';
 	import type { PageProps } from './$types';
@@ -353,6 +355,9 @@
 		}
 		return map;
 	});
+
+	/** Roster row whose "need to add" strip is open (one at a time). */
+	let flagOpenId = $state<string | null>(null);
 
 	/** Client-only toggle: show just contacts flagged "need to add". */
 	let needsAddOnly = $state(false);
@@ -955,6 +960,27 @@
 											type="button"
 											variant="ghost"
 											size="icon-sm"
+											class={cn(
+												c.needs_to_add
+													? 'text-amber-600 dark:text-amber-400'
+													: 'text-muted-foreground',
+												flagOpenId === c.id && 'bg-accent'
+											)}
+											aria-label={c.needs_to_add
+												? `Need to add: ${c.needs_to_add}`
+												: 'Flag someone to add'}
+											aria-expanded={flagOpenId === c.id}
+											title={c.needs_to_add
+												? `Need to add: ${c.needs_to_add}`
+												: 'Flag someone to add (spouse, kid…)'}
+											onclick={() => (flagOpenId = flagOpenId === c.id ? null : c.id)}
+										>
+											<UserPlus class="size-4" />
+										</Button>
+										<Button
+											type="button"
+											variant="ghost"
+											size="icon-sm"
 											aria-label="Edit contact"
 											onclick={() => openEditContact(c)}
 										>
@@ -973,6 +999,16 @@
 									</div>
 								{/if}
 							</div>
+							{#if data.isOwner && flagOpenId === c.id}
+								<NeedsToAddQuick
+									contactId={c.id}
+									value={c.needs_to_add}
+									onDone={async (saved) => {
+										flagOpenId = null;
+										if (saved) await invalidate('app:contacts:list');
+									}}
+								/>
+							{/if}
 						</li>
 					{/each}
 				{/each}

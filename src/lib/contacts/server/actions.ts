@@ -734,6 +734,28 @@ export async function softDeleteContactAction(supabase: SupabaseClient, fd: Form
 // ─── Touches ───────────────────────────────────────────────────────────────
 
 /** One-tap Log Contact — today (Chicago), null note, kind=meet. */
+/** Roster quick-flag: set or clear `contacts.needs_to_add` without opening the sheet. */
+export async function setContactNeedsToAddAction(supabase: SupabaseClient, fd: FormData) {
+	const contactId = trimOrNull(fd.get('contact_id'));
+	if (!contactId || !UUID_RE.test(contactId)) {
+		return fail(400, { kind: 'setNeedsToAdd' as const, message: 'Invalid contact.' });
+	}
+	const value = trimOrNull(fd.get('needs_to_add'));
+	if (value && value.length > 80) {
+		return fail(400, { kind: 'setNeedsToAdd' as const, contactId, message: 'Keep it short.' });
+	}
+	const { error } = await supabase
+		.from('contacts')
+		.update({ needs_to_add: value } as never)
+		.eq('id', contactId)
+		.is('deleted_at', null);
+	if (error) {
+		console.error('[contacts] setNeedsToAdd', error);
+		return fail(500, { kind: 'setNeedsToAdd' as const, contactId, message: error.message });
+	}
+	return { kind: 'setNeedsToAdd' as const, contactId, ok: true };
+}
+
 export async function logContactQuickAction(
 	supabase: SupabaseClient,
 	userId: string,
