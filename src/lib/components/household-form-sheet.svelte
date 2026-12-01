@@ -63,6 +63,7 @@
 	let postalCode = $state('');
 	let country = $state('');
 	let notes = $state('');
+	let needsToAdd = $state('');
 	let givingGrade = $state<GivingGrade | ''>('');
 	let relationshipGrade = $state<RelationshipGrade | ''>('');
 	let selectedListIds = $state<string[]>([]);
@@ -89,6 +90,7 @@
 			postalCode = household.postal_code ?? '';
 			country = household.country ?? '';
 			notes = household.notes ?? '';
+			needsToAdd = household.needs_to_add ?? '';
 			givingGrade = household.giving_grade ?? '';
 			relationshipGrade = household.relationship_grade ?? '';
 			selectedListIds = [...memberListIds];
@@ -101,6 +103,7 @@
 			postalCode = '';
 			country = '';
 			notes = '';
+			needsToAdd = '';
 			givingGrade = '';
 			relationshipGrade = '';
 			selectedListIds = [];
@@ -218,6 +221,7 @@
 					postalCode = h.postal_code ?? '';
 					country = h.country ?? '';
 					notes = h.notes ?? '';
+					if (h.needs_to_add !== undefined) needsToAdd = h.needs_to_add ?? '';
 					givingGrade = (h.giving_grade as GivingGrade | null) ?? '';
 					relationshipGrade = (h.relationship_grade as RelationshipGrade | null) ?? '';
 				}
@@ -362,6 +366,17 @@
 			</div>
 
 			<div class="space-y-2">
+				<Label for="hh_needs_to_add">Need to add</Label>
+				<Input
+					id="hh_needs_to_add"
+					name="needs_to_add"
+					bind:value={needsToAdd}
+					placeholder="spouse, kid…"
+					maxlength={80}
+				/>
+			</div>
+
+			<div class="space-y-2">
 				<Label for="hh_notes">Notes</Label>
 				<textarea
 					id="hh_notes"
@@ -402,9 +417,9 @@
 					<ul class="mt-2 space-y-1.5 border-t border-border pt-2">
 						{#each gradeChanges as row (row.id)}
 							<li class="text-xs text-muted-foreground">
-								<span class="font-medium text-foreground"
-									>{formatYmdMediumChicago(row.changed_on)}</span
-								>
+								<span class="font-medium text-foreground">
+									{formatYmdMediumChicago(row.changed_on)}
+								</span>
 								{#if row.giving_grade}
 									· Giving {row.giving_grade}
 								{/if}

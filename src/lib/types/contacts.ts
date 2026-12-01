@@ -108,6 +108,8 @@ export type HouseholdRow = {
 	giving_grade: GivingGrade | null;
 	relationship_grade: RelationshipGrade | null;
 	address_updated_on: string | null;
+	/** Who still needs adding to this household ("spouse", "kid"). Null = nothing pending. */
+	needs_to_add: string | null;
 	/** Live contacts assigned to this household. */
 	memberCount: number;
 };
@@ -130,7 +132,7 @@ export type ContactListRow = {
 	no_reminders: boolean;
 	status: ContactStatus;
 	notes: string | null;
-	/** Someone still to add for this contact ("spouse", "kid"). Null = no flag. */
+	/** The contact's household "need to add" flag ("spouse", "kid"). Null = no flag. */
 	needs_to_add: string | null;
 	birthday: string | null;
 	last_touched_on: string | null;
@@ -186,8 +188,8 @@ export type ContactListMemberRow = {
 	/** Household members only: confirmed this year / unconfirmed / no full address. */
 	addressStatus?: AddressStatus;
 	addressUpdatedOn?: string | null;
-	/** "Need to add" flags on this contact (or any live household member). */
-	needsToAdd: string[];
+	/** Household "need to add" flag ("spouse", "kid"). Null = nothing pending. */
+	needsToAdd: string | null;
 };
 
 /** Roster sort keys (`?sort=frequency,list`). Name is the default / final tiebreaker. */

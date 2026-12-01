@@ -79,6 +79,7 @@ function household(id: string, name: string, opts?: Partial<HouseholdRow>): Hous
 		giving_grade: opts?.giving_grade ?? null,
 		relationship_grade: opts?.relationship_grade ?? null,
 		address_updated_on: null,
+		needs_to_add: null,
 		memberCount: opts?.memberCount ?? 1
 	};
 }

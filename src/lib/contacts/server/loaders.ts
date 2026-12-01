@@ -56,10 +56,10 @@ import {
 } from '$lib/contacts/names';
 
 const HOUSEHOLD_COLUMNS =
-	'id, name, address_line_1, address_line_2, city, state, postal_code, country, notes, giving_grade, relationship_grade, address_updated_on';
+	'id, name, address_line_1, address_line_2, city, state, postal_code, country, notes, giving_grade, relationship_grade, address_updated_on, needs_to_add';
 
 const CONTACT_COLUMNS =
-	'id, first_name, last_name, household_id, email, phone, cadence_days, no_reminders, status, notes, needs_to_add, frequency, birthday';
+	'id, first_name, last_name, household_id, email, phone, cadence_days, no_reminders, status, notes, frequency, birthday';
 
 type HouseholdDb = {
 	id: string;
@@ -74,6 +74,7 @@ type HouseholdDb = {
 	giving_grade: string | null;
 	relationship_grade: string | null;
 	address_updated_on: string | null;
+	needs_to_add: string | null;
 };
 
 type ContactDb = {
@@ -87,7 +88,6 @@ type ContactDb = {
 	no_reminders: boolean;
 	status: string;
 	notes: string | null;
-	needs_to_add: string | null;
 	frequency: string;
 	birthday: string | null;
 };
@@ -170,6 +170,7 @@ export async function loadHouseholds(supabase: SupabaseClient): Promise<{
 		giving_grade: parseGradeGiving(h.giving_grade),
 		relationship_grade: parseGradeRel(h.relationship_grade),
 		address_updated_on: h.address_updated_on,
+		needs_to_add: h.needs_to_add,
 		memberCount: countByHh.get(h.id) ?? 0
 	}));
 
@@ -238,7 +239,7 @@ export async function loadContacts(
 		householdIds.length
 			? supabase
 					.from('households')
-					.select('id, name, giving_grade, relationship_grade')
+					.select('id, name, giving_grade, relationship_grade, needs_to_add')
 					.in('id', householdIds)
 					.is('deleted_at', null)
 			: Promise.resolve({
@@ -283,7 +284,12 @@ export async function loadContacts(
 
 	const hhMeta = new Map<
 		string,
-		{ name: string; giving: GivingGrade | null; rel: RelationshipGrade | null }
+		{
+			name: string;
+			giving: GivingGrade | null;
+			rel: RelationshipGrade | null;
+			needsToAdd: string | null;
+		}
 	>();
 	for (const h of householdsRes.data ?? []) {
 		const row = h as {
@@ -291,11 +297,13 @@ export async function loadContacts(
 			name: string;
 			giving_grade: string | null;
 			relationship_grade: string | null;
+			needs_to_add: string | null;
 		};
 		hhMeta.set(row.id, {
 			name: row.name,
 			giving: parseGradeGiving(row.giving_grade),
-			rel: parseGradeRel(row.relationship_grade)
+			rel: parseGradeRel(row.relationship_grade),
+			needsToAdd: row.needs_to_add?.trim() || null
 		});
 	}
 
@@ -321,7 +329,7 @@ export async function loadContacts(
 			no_reminders: freq === 'common' || raw.no_reminders,
 			status,
 			notes: raw.notes,
-			needs_to_add: raw.needs_to_add,
+			needs_to_add: hh?.needsToAdd ?? null,
 			birthday: raw.birthday,
 			last_touched_on: lastTouched,
 			period_current: isContactCurrentForPeriod({
@@ -547,7 +555,7 @@ export async function loadContactListMembers(
 		contactIds.length
 			? supabase
 					.from('contacts')
-					.select('id, first_name, last_name, status, needs_to_add')
+					.select('id, first_name, last_name, status, household_id')
 					.in('id', contactIds)
 					.is('deleted_at', null)
 			: Promise.resolve({
@@ -556,7 +564,7 @@ export async function loadContactListMembers(
 						first_name: string;
 						last_name: string | null;
 						status: string;
-						needs_to_add: string | null;
+						household_id: string | null;
 					}[],
 					error: null
 				}),
@@ -564,22 +572,22 @@ export async function loadContactListMembers(
 			? supabase
 					.from('households')
 					.select(
-						'id, name, address_line_1, address_line_2, city, state, postal_code, address_updated_on'
+						'id, name, address_line_1, address_line_2, city, state, postal_code, address_updated_on, needs_to_add'
 					)
 					.in('id', householdIds)
 					.is('deleted_at', null)
 			: Promise.resolve({
-					data: [] as ({ id: string; name: string } & AddressFields)[],
+					data: [] as ({ id: string; name: string; needs_to_add: string | null } & AddressFields)[],
 					error: null
 				}),
 		householdIds.length
 			? supabase
 					.from('contacts')
-					.select('household_id, status, needs_to_add')
+					.select('household_id, status')
 					.in('household_id', householdIds)
 					.is('deleted_at', null)
 			: Promise.resolve({
-					data: [] as { household_id: string; status: string; needs_to_add: string | null }[],
+					data: [] as { household_id: string; status: string }[],
 					error: null
 				})
 	]);
@@ -589,39 +597,37 @@ export async function loadContactListMembers(
 	if (hhMembersRes.error) console.error('[contacts] household live members', hhMembersRes.error);
 
 	const contactLabel = new Map<string, string>();
-	const contactNeedsToAdd = new Map<string, string[]>();
+	const contactHousehold = new Map<string, string>();
 	for (const c of contactsRes.data ?? []) {
 		const row = c as {
 			id: string;
 			first_name: string;
 			last_name: string | null;
 			status: string;
-			needs_to_add: string | null;
+			household_id: string | null;
 		};
 		contactLabel.set(row.id, contactDisplayName(row));
-		const flag = row.needs_to_add?.trim();
-		if (flag) contactNeedsToAdd.set(row.id, [flag]);
+		if (row.household_id) contactHousehold.set(row.id, row.household_id);
 	}
 	const hhLabel = new Map<string, string>();
 	const hhAddress = new Map<string, AddressFields>();
+	const hhFlag = new Map<string, string>();
 	for (const h of householdsRes.data ?? []) {
-		const row = h as { id: string; name: string } & AddressFields;
+		const row = h as { id: string; name: string; needs_to_add: string | null } & AddressFields;
 		hhLabel.set(row.id, row.name);
 		hhAddress.set(row.id, row);
+		const flag = row.needs_to_add?.trim();
+		if (flag) hhFlag.set(row.id, flag);
 	}
+	/** Contact-kind members only see a flag when their household is also on the list. */
+	const flagForHousehold = (hid: string | undefined | null) =>
+		hid ? (hhFlag.get(hid) ?? null) : null;
 	const todayYmd = ymdInChicago();
 
 	const liveByHousehold = new Map<string, { status: ContactStatus }[]>();
-	const householdNeedsToAdd = new Map<string, string[]>();
 	for (const m of hhMembersRes.data ?? []) {
-		const row = m as { household_id: string; status: string; needs_to_add: string | null };
+		const row = m as { household_id: string; status: string };
 		if (!isContactStatus(row.status)) continue;
-		const flag = row.needs_to_add?.trim();
-		if (flag) {
-			const flags = householdNeedsToAdd.get(row.household_id) ?? [];
-			if (!flags.includes(flag)) flags.push(flag);
-			householdNeedsToAdd.set(row.household_id, flags);
-		}
 		const list = liveByHousehold.get(row.household_id) ?? [];
 		list.push({ status: row.status });
 		liveByHousehold.set(row.household_id, list);
@@ -638,7 +644,7 @@ export async function loadContactListMembers(
 				household_id: null,
 				label: contactLabel.get(r.contact_id) ?? 'Unknown contact',
 				kind: 'contact',
-				needsToAdd: contactNeedsToAdd.get(r.contact_id) ?? []
+				needsToAdd: flagForHousehold(contactHousehold.get(r.contact_id))
 			});
 		} else if (r.household_id) {
 			const live = liveByHousehold.get(r.household_id) ?? [];
@@ -659,7 +665,7 @@ export async function loadContactListMembers(
 				address: addr ? formatAddressOneLine(addr) : '',
 				addressStatus: addr ? addressStatus(addr, todayYmd) : 'none',
 				addressUpdatedOn: addr?.address_updated_on ?? null,
-				needsToAdd: householdNeedsToAdd.get(r.household_id) ?? []
+				needsToAdd: flagForHousehold(r.household_id)
 			});
 		}
 	}
@@ -719,7 +725,7 @@ export async function loadContactsDue(
 		householdIds.length
 			? supabase
 					.from('households')
-					.select('id, name, giving_grade, relationship_grade')
+					.select('id, name, giving_grade, relationship_grade, needs_to_add')
 					.in('id', householdIds)
 					.is('deleted_at', null)
 			: Promise.resolve({

@@ -1,6 +1,7 @@
 <script lang="ts">
 	/**
-	 * Roster quick-flag strip for `contacts.needs_to_add` ("+ spouse").
+	 * Quick-flag strip for `households.needs_to_add` ("+ spouse").
+	 * Posts to `?/setNeedsToAdd`, so the host page must expose that action.
 	 * One tap on a chip saves and closes; tapping a selected chip removes it.
 	 * Custom text (Enter) is appended to whatever is already flagged.
 	 */
@@ -13,11 +14,11 @@
 	const CHIPS = ['spouse', 'kid', 'kids'] as const;
 
 	let {
-		contactId,
+		householdId,
 		value,
 		onDone
 	}: {
-		contactId: string;
+		householdId: string;
 		value: string | null;
 		/** Called after a successful save (or when the strip is dismissed). */
 		onDone: (saved: boolean) => void | Promise<void>;
@@ -79,9 +80,9 @@
 		if (e.key === 'Escape') onDone(false);
 	}}
 >
-	<span class="text-xs font-medium text-amber-900 dark:text-amber-200" title="Need to add"
-		>Add:</span
-	>
+	<span class="text-xs font-medium text-amber-900 dark:text-amber-200" title="Need to add">
+		Add:
+	</span>
 	{#each CHIPS as chip (chip)}
 		{@const on = current.some((c) => c.toLowerCase() === chip)}
 		<button
@@ -136,7 +137,7 @@
 		<p class="w-full text-xs text-destructive" role="alert">{err}</p>
 	{/if}
 	<form bind:this={formEl} method="POST" action="?/setNeedsToAdd" use:enhance={submit} hidden>
-		<input type="hidden" name="contact_id" value={contactId} />
+		<input type="hidden" name="household_id" value={householdId} />
 		<input type="hidden" name="needs_to_add" value={pending} />
 	</form>
 </div>

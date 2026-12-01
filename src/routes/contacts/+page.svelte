@@ -698,6 +698,45 @@
 		</button>
 	</div>
 
+	{#snippet flagBadge(flag: string)}
+		<span
+			class="shrink-0 rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-medium text-amber-900 dark:bg-amber-950 dark:text-amber-200"
+			title="Household needs: {flag}"
+		>
+			+ {flag}
+		</span>
+	{/snippet}
+
+	<!-- "Need to add" lives on the household; person rows flag their household. -->
+	{#snippet flagButton(rowId: string, flag: string | null)}
+		<Button
+			type="button"
+			variant="ghost"
+			size="icon-sm"
+			class={cn(
+				flag ? 'text-amber-600 dark:text-amber-400' : 'text-muted-foreground',
+				flagOpenId === rowId && 'bg-accent'
+			)}
+			aria-label={flag ? `Household needs: ${flag}` : 'Flag someone to add to the household'}
+			aria-expanded={flagOpenId === rowId}
+			title={flag ? `Household needs: ${flag}` : 'Flag someone to add (spouse, kid…)'}
+			onclick={() => (flagOpenId = flagOpenId === rowId ? null : rowId)}
+		>
+			<UserPlus class="size-4" />
+		</Button>
+	{/snippet}
+
+	{#snippet flagStrip(householdId: string, flag: string | null)}
+		<NeedsToAddQuick
+			{householdId}
+			value={flag}
+			onDone={async (saved) => {
+				flagOpenId = null;
+				if (saved) await invalidate('app:contacts:list');
+			}}
+		/>
+	{/snippet}
+
 	{#if tab === 'contacts'}
 		<div
 			class="sticky top-0 z-10 -mx-4 mt-3 space-y-2 border-b border-border bg-background/95 px-4 py-2 backdrop-blur-sm"
@@ -794,8 +833,9 @@
 										class="flex items-baseline justify-between gap-3 text-xs font-semibold tracking-wide text-muted-foreground uppercase"
 									>
 										<span>{group.label}</span>
-										<span class="font-normal tracking-normal tabular-nums">{group.rows.length}</span
-										>
+										<span class="font-normal tracking-normal tabular-nums">
+											{group.rows.length}
+										</span>
 									</p>
 									<ul class="divide-y divide-border">
 										{#each group.rows as d (d.id)}
@@ -917,10 +957,7 @@
 									<p class="flex min-w-0 items-center gap-1.5">
 										<span class="truncate font-medium">{c.display_name}</span>
 										{#if c.needs_to_add}
-											<span
-												class="shrink-0 rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-medium text-amber-900 dark:bg-amber-950 dark:text-amber-200"
-												title="Need to add: {c.needs_to_add}">+ {c.needs_to_add}</span
-											>
+											{@render flagBadge(c.needs_to_add)}
 										{/if}
 										{#if c.period_current}
 											<span class="inline-flex shrink-0" title="Up to date this period">
@@ -956,27 +993,9 @@
 										>
 											Note
 										</Button>
-										<Button
-											type="button"
-											variant="ghost"
-											size="icon-sm"
-											class={cn(
-												c.needs_to_add
-													? 'text-amber-600 dark:text-amber-400'
-													: 'text-muted-foreground',
-												flagOpenId === c.id && 'bg-accent'
-											)}
-											aria-label={c.needs_to_add
-												? `Need to add: ${c.needs_to_add}`
-												: 'Flag someone to add'}
-											aria-expanded={flagOpenId === c.id}
-											title={c.needs_to_add
-												? `Need to add: ${c.needs_to_add}`
-												: 'Flag someone to add (spouse, kid…)'}
-											onclick={() => (flagOpenId = flagOpenId === c.id ? null : c.id)}
-										>
-											<UserPlus class="size-4" />
-										</Button>
+										{#if c.household_id}
+											{@render flagButton(c.id, c.needs_to_add)}
+										{/if}
 										<Button
 											type="button"
 											variant="ghost"
@@ -999,15 +1018,8 @@
 									</div>
 								{/if}
 							</div>
-							{#if data.isOwner && flagOpenId === c.id}
-								<NeedsToAddQuick
-									contactId={c.id}
-									value={c.needs_to_add}
-									onDone={async (saved) => {
-										flagOpenId = null;
-										if (saved) await invalidate('app:contacts:list');
-									}}
-								/>
+							{#if data.isOwner && flagOpenId === c.id && c.household_id}
+								{@render flagStrip(c.household_id, c.needs_to_add)}
 							{/if}
 						</li>
 					{/each}
@@ -1111,7 +1123,12 @@
 										if (data.isOwner) openEditHousehold(h);
 									}}
 								>
-									<p class="truncate font-medium">{h.name}</p>
+									<p class="flex min-w-0 items-center gap-1.5">
+										<span class="truncate font-medium">{h.name}</span>
+										{#if h.needs_to_add}
+											{@render flagBadge(h.needs_to_add)}
+										{/if}
+									</p>
 									<p class="truncate text-xs text-muted-foreground">
 										{householdMetaLine(h, listLabels)}
 									</p>
@@ -1122,6 +1139,7 @@
 											<input type="hidden" name="household_id" value={h.id} />
 											<Button type="submit" size="sm" variant="secondary">Log all</Button>
 										</form>
+										{@render flagButton(h.id, h.needs_to_add)}
 										<Button
 											type="button"
 											variant="ghost"
@@ -1144,6 +1162,9 @@
 									</div>
 								{/if}
 							</div>
+							{#if data.isOwner && flagOpenId === h.id}
+								{@render flagStrip(h.id, h.needs_to_add)}
+							{/if}
 						</li>
 					{/each}
 				{/each}

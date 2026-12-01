@@ -1766,6 +1766,7 @@ export type Database = {
           giving_grade: string | null
           id: string
           name: string
+          needs_to_add: string | null
           notes: string | null
           postal_code: string | null
           relationship_grade: string | null
@@ -1784,6 +1785,7 @@ export type Database = {
           giving_grade?: string | null
           id?: string
           name: string
+          needs_to_add?: string | null
           notes?: string | null
           postal_code?: string | null
           relationship_grade?: string | null
@@ -1802,6 +1804,7 @@ export type Database = {
           giving_grade?: string | null
           id?: string
           name?: string
+          needs_to_add?: string | null
           notes?: string | null
           postal_code?: string | null
           relationship_grade?: string | null

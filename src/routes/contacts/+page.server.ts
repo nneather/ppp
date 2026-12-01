@@ -8,7 +8,7 @@ import {
 	removeHouseholdPersonAction,
 	cloneContactListAction,
 	createContactAction,
-	setContactNeedsToAddAction,
+	setHouseholdNeedsToAddAction,
 	createContactListAction,
 	createHouseholdAction,
 	createHouseholdChildAction,
@@ -176,7 +176,7 @@ export const actions: Actions = {
 	setNeedsToAdd: async ({ request, locals }) => {
 		const { user } = await locals.safeGetSession();
 		if (!user) return fail(401, { kind: 'setNeedsToAdd' as const, message: 'Unauthorized' });
-		return setContactNeedsToAddAction(locals.supabase, await request.formData());
+		return setHouseholdNeedsToAddAction(locals.supabase, await request.formData());
 	},
 	logContactQuick: async ({ request, locals }) => {
 		const { user } = await locals.safeGetSession();

@@ -21,6 +21,9 @@
 	import Check from '@lucide/svelte/icons/check';
 	import Search from '@lucide/svelte/icons/search';
 	import Trash2 from '@lucide/svelte/icons/trash-2';
+	import UserPlus from '@lucide/svelte/icons/user-plus';
+	import NeedsToAddQuick from '$lib/components/needs-to-add-quick.svelte';
+	import { cn } from '$lib/utils';
 
 	let {
 		list,
@@ -97,6 +100,9 @@
 	});
 
 	/* ── Confirm / Undo ─────────────────────────────────────────────────── */
+	/** Household row whose "need to add" strip is open (one at a time). */
+	let flagOpenId = $state<string | null>(null);
+
 	/** household_id → prior address_updated_on, for Undo after a Confirm this session. */
 	let undoPrev = $state<Record<string, string | null>>({});
 
@@ -203,73 +209,111 @@
 
 <ul class="mt-3 divide-y divide-border rounded-lg border border-border">
 	{#each visibleMembers as m (m.id)}
-		<li class="flex items-center gap-2 px-3 py-1.5">
-			<div class="min-w-0 flex-1">
-				<p class="flex min-w-0 items-center gap-1.5 text-sm font-medium">
-					<span class="truncate">{m.label}</span>
-					{#each m.needsToAdd as flag (flag)}
-						<span
-							class="shrink-0 rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-medium text-amber-900 dark:bg-amber-950 dark:text-amber-200"
-							title="Need to add: {flag}">+ {flag}</span
+		<li class="px-3 py-1.5">
+			<div class="flex items-center gap-2">
+				<div class="min-w-0 flex-1">
+					<p class="flex min-w-0 items-center gap-1.5 text-sm font-medium">
+						<span class="truncate">{m.label}</span>
+						{#if m.needsToAdd}
+							<span
+								class="shrink-0 rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-medium text-amber-900 dark:bg-amber-950 dark:text-amber-200"
+								title="Household needs: {m.needsToAdd}"
+							>
+								+ {m.needsToAdd}
+							</span>
+						{/if}
+					</p>
+					{#if m.kind === 'household'}
+						<p class="truncate text-xs text-muted-foreground">{m.address || '— no address'}</p>
+					{:else}
+						<p class="text-xs text-muted-foreground">Contact</p>
+					{/if}
+				</div>
+				{#if m.kind === 'household' && m.household_id}
+					{@const hid = m.household_id}
+					{#if m.addressStatus === 'confirmed'}
+						<Badge variant="secondary" class="shrink-0 text-emerald-700 dark:text-emerald-400">
+							✓ {m.addressUpdatedOn ? shortDate(m.addressUpdatedOn) : ''}
+						</Badge>
+						{#if hid in undoPrev}
+							<form
+								method="POST"
+								action="?/setHouseholdAddressConfirmed"
+								use:enhance={confirmEnhance}
+							>
+								<input type="hidden" name="household_id" value={hid} />
+								<input type="hidden" name="undo" value="1" />
+								<input type="hidden" name="restore_to" value={undoPrev[hid] ?? ''} />
+								<Button type="submit" size="sm" variant="ghost">Undo</Button>
+							</form>
+						{/if}
+					{:else if m.addressStatus === 'unconfirmed'}
+						<Badge
+							variant="outline"
+							class="hidden shrink-0 text-amber-700 sm:inline-flex dark:text-amber-400"
 						>
-					{/each}
-				</p>
-				{#if m.kind === 'household'}
-					<p class="truncate text-xs text-muted-foreground">{m.address || '— no address'}</p>
-				{:else}
-					<p class="text-xs text-muted-foreground">Contact</p>
-				{/if}
-			</div>
-			{#if m.kind === 'household' && m.household_id}
-				{@const hid = m.household_id}
-				{#if m.addressStatus === 'confirmed'}
-					<Badge variant="secondary" class="shrink-0 text-emerald-700 dark:text-emerald-400">
-						✓ {m.addressUpdatedOn ? shortDate(m.addressUpdatedOn) : ''}
-					</Badge>
-					{#if hid in undoPrev}
+							Unconfirmed
+						</Badge>
 						<form
 							method="POST"
 							action="?/setHouseholdAddressConfirmed"
 							use:enhance={confirmEnhance}
 						>
 							<input type="hidden" name="household_id" value={hid} />
-							<input type="hidden" name="undo" value="1" />
-							<input type="hidden" name="restore_to" value={undoPrev[hid] ?? ''} />
-							<Button type="submit" size="sm" variant="ghost">Undo</Button>
+							<Button type="submit" size="sm" variant="secondary" class="gap-1">
+								<Check class="size-3.5" /> Confirm
+							</Button>
 						</form>
 					{/if}
-				{:else if m.addressStatus === 'unconfirmed'}
-					<Badge
-						variant="outline"
-						class="hidden shrink-0 text-amber-700 sm:inline-flex dark:text-amber-400"
+					<Button
+						type="button"
+						variant="ghost"
+						size="icon-sm"
+						class={cn(
+							'shrink-0',
+							m.needsToAdd ? 'text-amber-600 dark:text-amber-400' : 'text-muted-foreground',
+							flagOpenId === hid && 'bg-accent'
+						)}
+						aria-label={m.needsToAdd
+							? `Household needs: ${m.needsToAdd}`
+							: 'Flag someone to add to the household'}
+						aria-expanded={flagOpenId === hid}
+						title={m.needsToAdd
+							? `Household needs: ${m.needsToAdd}`
+							: 'Flag someone to add (spouse, kid…)'}
+						onclick={() => (flagOpenId = flagOpenId === hid ? null : hid)}
 					>
-						Unconfirmed
-					</Badge>
-					<form method="POST" action="?/setHouseholdAddressConfirmed" use:enhance={confirmEnhance}>
-						<input type="hidden" name="household_id" value={hid} />
-						<Button type="submit" size="sm" variant="secondary" class="gap-1">
-							<Check class="size-3.5" /> Confirm
-						</Button>
-					</form>
-				{/if}
-				{#if onEditHousehold}
-					<Button type="button" size="sm" variant="ghost" onclick={() => onEditHousehold?.(hid)}>
-						{m.addressStatus === 'none' ? 'Add address' : 'Edit'}
+						<UserPlus class="size-4" />
 					</Button>
+					{#if onEditHousehold}
+						<Button type="button" size="sm" variant="ghost" onclick={() => onEditHousehold?.(hid)}>
+							{m.addressStatus === 'none' ? 'Add address' : 'Edit'}
+						</Button>
+					{/if}
 				{/if}
+				<form method="POST" action="?/softDeleteContactListMember" use:enhance={refreshEnhance}>
+					<input type="hidden" name="member_id" value={m.id} />
+					<Button
+						type="submit"
+						variant="outline"
+						size="icon-sm"
+						class="text-destructive"
+						aria-label="Remove from list"
+					>
+						<Trash2 class="size-4" />
+					</Button>
+				</form>
+			</div>
+			{#if m.kind === 'household' && m.household_id && flagOpenId === m.household_id}
+				<NeedsToAddQuick
+					householdId={m.household_id}
+					value={m.needsToAdd}
+					onDone={async (saved) => {
+						flagOpenId = null;
+						if (saved) await invalidate('app:contacts:list');
+					}}
+				/>
 			{/if}
-			<form method="POST" action="?/softDeleteContactListMember" use:enhance={refreshEnhance}>
-				<input type="hidden" name="member_id" value={m.id} />
-				<Button
-					type="submit"
-					variant="outline"
-					size="icon-sm"
-					class="text-destructive"
-					aria-label="Remove from list"
-				>
-					<Trash2 class="size-4" />
-				</Button>
-			</form>
 		</li>
 	{:else}
 		<li class="px-3 py-2 text-sm text-muted-foreground">
@@ -279,9 +323,9 @@
 </ul>
 
 <details class="mt-4 rounded-lg border border-border px-3 py-2" open={members.length === 0}>
-	<summary class="cursor-pointer text-sm font-medium"
-		>Add households or contacts to this list</summary
-	>
+	<summary class="cursor-pointer text-sm font-medium">
+		Add households or contacts to this list
+	</summary>
 	{#if batchErr}
 		<p class="mt-3 text-sm text-destructive" role="alert">{batchErr}</p>
 	{/if}

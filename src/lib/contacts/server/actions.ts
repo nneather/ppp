@@ -223,6 +223,7 @@ export async function createHouseholdAction(
 			name,
 			...address,
 			notes: trimOrNull(fd.get('notes')),
+			needs_to_add: trimOrNull(fd.get('needs_to_add')),
 			giving_grade: giving,
 			relationship_grade: rel,
 			address_updated_on: addressStamp,
@@ -336,6 +337,8 @@ export async function updateHouseholdAction(
 		giving_grade: giving,
 		relationship_grade: rel
 	};
+	// Only forms that render the field may clear it.
+	if (fd.has('needs_to_add')) patch.needs_to_add = trimOrNull(fd.get('needs_to_add'));
 	if (addressChanged) {
 		patch.address_updated_on = ymdInChicago();
 	}
@@ -524,7 +527,6 @@ export async function createContactAction(supabase: SupabaseClient, userId: stri
 			cadence_days: null,
 			status,
 			notes: trimOrNull(fd.get('notes')),
-			needs_to_add: trimOrNull(fd.get('needs_to_add')),
 			birthday,
 			created_by: userId
 		} as never)
@@ -669,8 +671,6 @@ export async function updateContactAction(supabase: SupabaseClient, userId: stri
 			cadence_days: null,
 			status,
 			notes: trimOrNull(fd.get('notes')),
-			// Only forms that render the field may clear it.
-			...(fd.has('needs_to_add') ? { needs_to_add: trimOrNull(fd.get('needs_to_add')) } : {}),
 			birthday
 		} as never)
 		.eq('id', contactId)
@@ -734,26 +734,26 @@ export async function softDeleteContactAction(supabase: SupabaseClient, fd: Form
 // ─── Touches ───────────────────────────────────────────────────────────────
 
 /** One-tap Log Contact — today (Chicago), null note, kind=meet. */
-/** Roster quick-flag: set or clear `contacts.needs_to_add` without opening the sheet. */
-export async function setContactNeedsToAddAction(supabase: SupabaseClient, fd: FormData) {
-	const contactId = trimOrNull(fd.get('contact_id'));
-	if (!contactId || !UUID_RE.test(contactId)) {
-		return fail(400, { kind: 'setNeedsToAdd' as const, message: 'Invalid contact.' });
+/** Quick-flag strip: set or clear `households.needs_to_add` without opening the sheet. */
+export async function setHouseholdNeedsToAddAction(supabase: SupabaseClient, fd: FormData) {
+	const householdId = trimOrNull(fd.get('household_id'));
+	if (!householdId || !UUID_RE.test(householdId)) {
+		return fail(400, { kind: 'setNeedsToAdd' as const, message: 'Invalid household.' });
 	}
 	const value = trimOrNull(fd.get('needs_to_add'));
 	if (value && value.length > 80) {
-		return fail(400, { kind: 'setNeedsToAdd' as const, contactId, message: 'Keep it short.' });
+		return fail(400, { kind: 'setNeedsToAdd' as const, householdId, message: 'Keep it short.' });
 	}
 	const { error } = await supabase
-		.from('contacts')
+		.from('households')
 		.update({ needs_to_add: value } as never)
-		.eq('id', contactId)
+		.eq('id', householdId)
 		.is('deleted_at', null);
 	if (error) {
 		console.error('[contacts] setNeedsToAdd', error);
-		return fail(500, { kind: 'setNeedsToAdd' as const, contactId, message: error.message });
+		return fail(500, { kind: 'setNeedsToAdd' as const, householdId, message: error.message });
 	}
-	return { kind: 'setNeedsToAdd' as const, contactId, ok: true };
+	return { kind: 'setNeedsToAdd' as const, householdId, ok: true };
 }
 
 export async function logContactQuickAction(
