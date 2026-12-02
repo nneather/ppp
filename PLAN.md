@@ -1,6 +1,6 @@
 # PLAN.md — Parker's Platform (ppp)
 
-**Last updated:** 2026-11-24 — A new child on a household starts with that household's last name ([335](docs/decisions/335-child-last-name-default.md)).
+**Last updated:** 2026-12-02 — Ten books from the Dec 2 shelf, with All for Jesus and Two Views essays and a new Counterpoints series ([336](docs/decisions/336-library-dec2-shelf-batch.md)).
 
 **How to use this file — read this first:**
 
@@ -49,11 +49,11 @@ Operating guide: [AGENTS.md](AGENTS.md). Cursor rules: [.cursor/rules/](.cursor/
 
 ## Recent decisions (last 5 — full archive in `docs/decisions/`)
 
+- [336 — Library Dec 2 shelf batch](docs/decisions/336-library-dec2-shelf-batch.md) (2026-12-02) — Ten books added. All for Jesus has 22 essays and Two Views 4. Two Views and Show Them No Mercy are in the new Counterpoints series.
 - [335 — Child last name defaults in](docs/decisions/335-child-last-name-default.md) (2026-11-24) — Adding a child starts with the same last name as adding a person.
 - [334 — Email paragraph spacing](docs/decisions/334-email-paragraph-spacing.md) (2026-11-24) — Each paragraph and list gets one space after it, in the editor and in the sent mail.
 - [333 — Checkout without an email](docs/decisions/333-checkout-without-email.md) (2026-11-24) — The checkout sheet can save an email on the contact, or check the books out with no mail. A full name selects that contact.
 - [332 — Add people to a household](docs/decisions/332-household-people.md) (2026-11-24) — Add or move a person on the household sheet, and rename the household to match.
-- [331 — Split comma contact lists](docs/decisions/331-split-comma-contact-lists.md) (2026-11-24) — `STL, Timothy` and the other combined import names are gone. Those households are on each named list.
 
 ---
 
