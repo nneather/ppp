@@ -1,6 +1,6 @@
 # PLAN.md — Parker's Platform (ppp)
 
-**Last updated:** 2026-12-02 — Library audit batch 2: en dashes, set titles, print ISBNs, impossible years, Getting the Message editions, Morals merge ([340](docs/decisions/340-library-audit-batch2.md)).
+**Last updated:** 2026-12-02 — Library audit batch 3: Fahrenheit merge, God Behaving Badly paperback, translator, cities, author names, subtitle split ([341](docs/decisions/341-library-audit-batch3.md)).
 
 **How to use this file — read this first:**
 
@@ -49,11 +49,11 @@ Operating guide: [AGENTS.md](AGENTS.md). Cursor rules: [.cursor/rules/](.cursor/
 
 ## Recent decisions (last 5 — full archive in `docs/decisions/`)
 
+- [341 — Library audit batch 3](docs/decisions/341-library-audit-batch3.md) (2026-12-02) — Fahrenheit 451 merged with two copies, God Behaving Badly paperback, Hollingdale translator, 36 cities, 13 author names, 115 subtitles split. Treasury of David edition still open.
 - [340 — Library audit batch 2](docs/decisions/340-library-audit-batch2.md) (2026-12-02) — En dashes, set titles, six print ISBNs, twelve impossible years cleared, three volume numbers, two Getting the Message editions, misspelled Morals duplicate removed.
 - [339 — Library audit batch 1](docs/decisions/339-library-audit-batch1.md) (2026-12-02) — About 160 high-confidence fixes from the library audit: six people rows split, name and title typos fixed, ISBN-13s, publisher links.
 - [338 — Resilient Ministry paperback](docs/decisions/338-library-resilient-ministry-paperback.md) (2026-12-02) — The book now has the 2013 paperback year and ISBN instead of the ebook.
 - [337 — Resilient Ministry authors split](docs/decisions/337-library-resilient-ministry-authors.md) (2026-12-02) — A garbled person became Bob Burns and Tasha D. Chapman. Both Burns–Chapman–Guthrie books list all three authors.
-- [336 — Library Dec 2 shelf batch](docs/decisions/336-library-dec2-shelf-batch.md) (2026-12-02) — Ten books added. All for Jesus has 22 essays and Two Views 4. Two Views and Show Them No Mercy are in the new Counterpoints series.
 
 ---
 
