@@ -1,6 +1,6 @@
 # PLAN.md — Parker's Platform (ppp)
 
-**Last updated:** 2026-12-02 — Resilient Ministry and The Politics of Ministry list Bob Burns, Tasha D. Chapman and Donald C. Guthrie ([337](docs/decisions/337-library-resilient-ministry-authors.md)).
+**Last updated:** 2026-12-02 — Resilient Ministry is the 2013 IVP paperback ([338](docs/decisions/338-library-resilient-ministry-paperback.md)).
 
 **How to use this file — read this first:**
 
@@ -49,11 +49,11 @@ Operating guide: [AGENTS.md](AGENTS.md). Cursor rules: [.cursor/rules/](.cursor/
 
 ## Recent decisions (last 5 — full archive in `docs/decisions/`)
 
+- [338 — Resilient Ministry paperback](docs/decisions/338-library-resilient-ministry-paperback.md) (2026-12-02) — The book now has the 2013 paperback year and ISBN instead of the ebook.
 - [337 — Resilient Ministry authors split](docs/decisions/337-library-resilient-ministry-authors.md) (2026-12-02) — A garbled person became Bob Burns and Tasha D. Chapman. Both Burns–Chapman–Guthrie books list all three authors.
 - [336 — Library Dec 2 shelf batch](docs/decisions/336-library-dec2-shelf-batch.md) (2026-12-02) — Ten books added. All for Jesus has 22 essays and Two Views 4. Two Views and Show Them No Mercy are in the new Counterpoints series.
 - [335 — Child last name defaults in](docs/decisions/335-child-last-name-default.md) (2026-11-24) — Adding a child starts with the same last name as adding a person.
 - [334 — Email paragraph spacing](docs/decisions/334-email-paragraph-spacing.md) (2026-11-24) — Each paragraph and list gets one space after it, in the editor and in the sent mail.
-- [333 — Checkout without an email](docs/decisions/333-checkout-without-email.md) (2026-11-24) — The checkout sheet can save an email on the contact, or check the books out with no mail. A full name selects that contact.
 
 ---
 
