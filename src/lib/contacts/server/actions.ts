@@ -13,6 +13,7 @@ import {
 	type ListMemberParentInput
 } from '$lib/contacts/list-member';
 import {
+	contactDisplayName,
 	householdNameFromContact,
 	isContactFrequency,
 	isContactListKind,
@@ -733,7 +734,6 @@ export async function softDeleteContactAction(supabase: SupabaseClient, fd: Form
 
 // ─── Touches ───────────────────────────────────────────────────────────────
 
-/** One-tap Log Contact — today (Chicago), null note, kind=meet. */
 /** Quick-flag strip: set or clear `households.needs_to_add` without opening the sheet. */
 export async function setHouseholdNeedsToAddAction(supabase: SupabaseClient, fd: FormData) {
 	const householdId = trimOrNull(fd.get('household_id'));
@@ -756,6 +756,7 @@ export async function setHouseholdNeedsToAddAction(supabase: SupabaseClient, fd:
 	return { kind: 'setNeedsToAdd' as const, householdId, ok: true };
 }
 
+/** One-tap Log Contact — today (Chicago), null note, kind=meet. */
 export async function logContactQuickAction(
 	supabase: SupabaseClient,
 	userId: string,
@@ -2392,6 +2393,53 @@ export async function removeHouseholdPersonAction(
 		kind,
 		success: true as const,
 		householdId: row.household_id,
+		...(await householdSnapshot(supabase, row.household_id))
+	};
+}
+
+/**
+ * Household sheet "Delete" — for a mistaken add or a duplicate. Soft-deletes the
+ * contact instead of spinning up a household-of-one (what Remove → move out does).
+ */
+export async function deleteHouseholdPersonAction(supabase: SupabaseClient, fd: FormData) {
+	const kind = 'deleteHouseholdPerson' as const;
+	const contactId = trimOrNull(fd.get('contact_id'));
+	if (!contactId || !UUID_RE.test(contactId)) {
+		return fail(400, { kind, message: 'Invalid contact.' });
+	}
+	const { data: c, error: cErr } = await supabase
+		.from('contacts')
+		.select('id, first_name, last_name, household_id')
+		.eq('id', contactId)
+		.is('deleted_at', null)
+		.maybeSingle();
+	if (cErr) return fail(500, { kind, message: cErr.message });
+	const row = c as {
+		first_name: string;
+		last_name: string | null;
+		household_id: string | null;
+	} | null;
+	if (!row?.household_id) return fail(404, { kind, message: 'Contact not in a household.' });
+	const live = await liveContactIds(supabase, row.household_id);
+	if (live.error) return fail(500, { kind, message: live.error });
+	if (live.ids.length < 2) {
+		return fail(400, {
+			kind,
+			householdId: row.household_id,
+			message: "They're the only person here — delete them from the Contacts tab instead."
+		});
+	}
+	const { error } = await supabase
+		.from('contacts')
+		.update({ deleted_at: new Date().toISOString() } as never)
+		.eq('id', contactId)
+		.is('deleted_at', null);
+	if (error) return fail(500, { kind, message: error.message });
+	return {
+		kind,
+		success: true as const,
+		householdId: row.household_id,
+		message: `Deleted ${contactDisplayName(row)}.`,
 		...(await householdSnapshot(supabase, row.household_id))
 	};
 }

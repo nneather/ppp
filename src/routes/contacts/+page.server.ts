@@ -6,6 +6,7 @@ import {
 	addContactListMembersBatchAction,
 	addHouseholdPersonAction,
 	removeHouseholdPersonAction,
+	deleteHouseholdPersonAction,
 	cloneContactListAction,
 	createContactAction,
 	setHouseholdNeedsToAddAction,
@@ -284,6 +285,12 @@ export const actions: Actions = {
 		if (!user)
 			return fail(401, { kind: 'removeHouseholdPerson' as const, message: 'Unauthorized' });
 		return removeHouseholdPersonAction(locals.supabase, user.id, await request.formData());
+	},
+	deleteHouseholdPerson: async ({ request, locals }) => {
+		const { user } = await locals.safeGetSession();
+		if (!user)
+			return fail(401, { kind: 'deleteHouseholdPerson' as const, message: 'Unauthorized' });
+		return deleteHouseholdPersonAction(locals.supabase, await request.formData());
 	},
 	createHouseholdChild: async ({ request, locals }) => {
 		const { user } = await locals.safeGetSession();

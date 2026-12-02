@@ -114,6 +114,7 @@
 		addMode = 'new';
 		peopleMsg = null;
 		peopleErr = null;
+		removingId = null;
 		resetPeopleInputs();
 	}
 
@@ -159,6 +160,8 @@
 	let pickId = $state('');
 	let renameOn = $state(true);
 	let peopleMsg = $state<string | null>(null);
+	/** Person whose Remove choice (move out vs delete) is showing. */
+	let removingId = $state<string | null>(null);
 	let peopleErr = $state<string | null>(null);
 
 	const pickMatches = $derived.by(() => {
@@ -227,6 +230,7 @@
 				}
 				if (d.listIds) selectedListIds = [...d.listIds];
 				peopleMsg = d.message ?? null;
+				removingId = null;
 				resetPeopleInputs();
 				await onSaved?.();
 			}
@@ -439,7 +443,8 @@
 				<p class="text-sm font-medium">People</p>
 				{#if members.length > 1}
 					<p class="text-xs text-muted-foreground">
-						Remove gives that person their own household (no address, no lists).
+						Remove → <span class="font-medium">Move out</span> gives them their own household;
+						<span class="font-medium">Delete</span> is for a mistaken add or a duplicate.
 					</p>
 				{/if}
 				{#if members.length > 0}
@@ -453,14 +458,53 @@
 									{/if}
 								</span>
 								{#if members.length > 1}
-									<form
-										method="POST"
-										action="?/removeHouseholdPerson"
-										use:enhance={onPeopleMutation}
-									>
-										<input type="hidden" name="contact_id" value={m.id} />
-										<Button type="submit" variant="outline" size="sm" label="Remove" />
-									</form>
+									{#if removingId === m.id}
+										<div class="flex shrink-0 items-center gap-1">
+											<form
+												method="POST"
+												action="?/removeHouseholdPerson"
+												use:enhance={onPeopleMutation}
+											>
+												<input type="hidden" name="contact_id" value={m.id} />
+												<Button
+													type="submit"
+													variant="outline"
+													size="sm"
+													title="Give {m.first_name} their own household"
+													label="Move out"
+												/>
+											</form>
+											<form
+												method="POST"
+												action="?/deleteHouseholdPerson"
+												use:enhance={onPeopleMutation}
+											>
+												<input type="hidden" name="contact_id" value={m.id} />
+												<Button
+													type="submit"
+													variant="destructive"
+													size="sm"
+													title="Mistaken add or duplicate — delete {m.first_name}"
+													label="Delete"
+												/>
+											</form>
+											<Button
+												type="button"
+												variant="ghost"
+												size="sm"
+												onclick={() => (removingId = null)}
+												label="Cancel"
+											/>
+										</div>
+									{:else}
+										<Button
+											type="button"
+											variant="outline"
+											size="sm"
+											onclick={() => (removingId = m.id)}
+											label="Remove"
+										/>
+									{/if}
 								{/if}
 							</li>
 						{/each}
