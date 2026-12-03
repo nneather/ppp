@@ -1,6 +1,6 @@
 # PLAN.md — Parker's Platform (ppp)
 
-**Last updated:** 2026-12-02 — All for Jesus page ranges and appendices, 24 scholar names, 5 typos ([342](docs/decisions/342-library-all-for-jesus-pages-names.md)).
+**Last updated:** 2026-12-03 — Five paperbacks, SSST and Five Solas series ([343](docs/decisions/343-library-dec3-shelf-batch.md)).
 
 **How to use this file — read this first:**
 
@@ -34,7 +34,7 @@ Nearest hard dates:
 | Module | Tracker | State |
 |---|---|---|
 | Invoicing | [docs/POS_Invoicing_Build_Tracker.md](docs/POS_Invoicing_Build_Tracker.md) | ✅ Code complete + analytics, one-offs, and list mark-paid. The send email is the `invoicing.invoice` template; the note typed at send fills `{{invoice.message}}` ([323](docs/decisions/323-email-template-uses.md)). **Open:** key rotation (#4, Sep 2026). |
-| Library | [docs/POS_Library_Build_Tracker.md](docs/POS_Library_Build_Tracker.md) | ✅ Trip build + Wave 2. Passage sections live. **Turretin and Calvin scripture indexes imported.** Nov 14 shelf is in ([318](docs/decisions/318-library-nov14-shelf-batch.md)). **Checkout** can send several books to one person in one email. Each copy has its own due date; one reminder per person lists what is still out ([327](docs/decisions/327-batch-checkout-due-dates.md)). **Open:** van Mastricht source; August shelf QA — Madison. |
+| Library | [docs/POS_Library_Build_Tracker.md](docs/POS_Library_Build_Tracker.md) | ✅ Trip build + Wave 2. Passage sections live. **Turretin and Calvin scripture indexes imported.** Nov 14 shelf is in ([318](docs/decisions/318-library-nov14-shelf-batch.md)). Dec 3 paperback shelf batch in ([343](docs/decisions/343-library-dec3-shelf-batch.md)). **Checkout** can send several books to one person in one email. Each copy has its own due date; one reminder per person lists what is still out ([327](docs/decisions/327-batch-checkout-due-dates.md)). **Open:** van Mastricht source; August shelf QA — Madison. |
 | Projects | [docs/POS_Projects_Build_Tracker.md](docs/POS_Projects_Build_Tracker.md) | ✅ v1 complete + fall MYN polish + desktop home dashboard + **Outlook-style right Now pane** ([206](docs/decisions/206-outlook-right-now-pane.md)) + MCP week/health finetune ([184](docs/decisions/184-mcp-monday-protocol-finetune.md)). **Weekly Status auto-completes when check-in is done** ([242](docs/decisions/242-ritual-checkin-flexible-assignments.md)). Owner E2E smoke 2026-07-22 passed. Viewer access owner-only by design. |
 | Sports | [docs/POS_Sports_Build_Tracker.md](docs/POS_Sports_Build_Tracker.md) | Scores, Standings, and Teams. Standings and the follow list use conference dropdowns; college football is subdivision then conference ([300](docs/decisions/300-sports-navigation.md)). |
 | Sermons | [docs/POS_Sermons_Build_Tracker.md](docs/POS_Sermons_Build_Tracker.md) | ✅ v1 + venue logistics. List and by-book now live under Studies ([244](docs/decisions/244-studies-session-1.md)). Venues stay in settings. Dashboard panel is the next three; header → list, row → sermon ([293](docs/decisions/293-dashboard-upcoming-sermons.md)). |
@@ -49,11 +49,11 @@ Operating guide: [AGENTS.md](AGENTS.md). Cursor rules: [.cursor/rules/](.cursor/
 
 ## Recent decisions (last 5 — full archive in `docs/decisions/`)
 
+- [343 — Library Dec 3 shelf batch](docs/decisions/343-library-dec3-shelf-batch.md) (2026-12-03) — Five paperbacks: Jones, Wellum, Trueman, DeGroat, Miller. New series SSST and The Five Solas Series (FSS). Shepherd already on the shelf, skipped.
 - [342 — All for Jesus pages, scholar names, typos](docs/decisions/342-library-all-for-jesus-pages-names.md) (2026-12-02) — All 22 essays have page ranges and 4 titles are corrected; 2 appendices added as essays; 24 initial-first scholars spelled out; 5 typos fixed.
 - [341 — Library audit batch 3](docs/decisions/341-library-audit-batch3.md) (2026-12-02) — Fahrenheit 451 merged with two copies, God Behaving Badly paperback, Hollingdale translator, 36 cities, 13 author names, 115 subtitles split. Treasury of David edition still open.
 - [340 — Library audit batch 2](docs/decisions/340-library-audit-batch2.md) (2026-12-02) — En dashes, set titles, six print ISBNs, twelve impossible years cleared, three volume numbers, two Getting the Message editions, misspelled Morals duplicate removed.
 - [339 — Library audit batch 1](docs/decisions/339-library-audit-batch1.md) (2026-12-02) — About 160 high-confidence fixes from the library audit: six people rows split, name and title typos fixed, ISBN-13s, publisher links.
-- [338 — Resilient Ministry paperback](docs/decisions/338-library-resilient-ministry-paperback.md) (2026-12-02) — The book now has the 2013 paperback year and ISBN instead of the ebook.
 
 ---
 
