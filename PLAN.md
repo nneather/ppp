@@ -1,6 +1,6 @@
 # PLAN.md — Parker's Platform (ppp)
 
-**Last updated:** 2026-12-03 — Collins All for Jesus essay ends on page 359 ([345](docs/decisions/345-library-collins-all-for-jesus-page-end.md)).
+**Last updated:** 2026-12-03 — Treasury of David Hendrickson 3-vol set (2016) and Fahrenheit 451 year 2013 ([346](docs/decisions/346-library-treasury-david-and-fahrenheit.md)).
 
 **How to use this file — read this first:**
 
@@ -49,11 +49,11 @@ Operating guide: [AGENTS.md](AGENTS.md). Cursor rules: [.cursor/rules/](.cursor/
 
 ## Recent decisions (last 5 — full archive in `docs/decisions/`)
 
+- [346 — Treasury of David set and Fahrenheit 451 year](docs/decisions/346-library-treasury-david-and-fahrenheit.md) (2026-12-03) — Three existing Treasury rows became the Hendrickson 2016 3-volume set (ISBN left null). Fahrenheit 451 is now the 2013 Simon & Schuster printing, original year 1953.
 - [345 — Collins All for Jesus page end](docs/decisions/345-library-collins-all-for-jesus-page-end.md) (2026-12-03) — The Collins essay in *All for Jesus* now ends on page 359, not 362.
 - [344 — Library Tolkien Collected Poems](docs/decisions/344-library-tolkien-collected-poems.md) (2026-12-03) — Three-volume US William Morrow boxed set of *The Collected Poems of J. R. R. Tolkien*; ISBN on volume 1 only.
 - [343 — Library Dec 3 shelf batch](docs/decisions/343-library-dec3-shelf-batch.md) (2026-12-03) — Five paperbacks: Jones, Wellum, Trueman, DeGroat, Miller. New series SSST and The Five Solas Series (FSS). Shepherd already on the shelf, skipped.
 - [342 — All for Jesus pages, scholar names, typos](docs/decisions/342-library-all-for-jesus-pages-names.md) (2026-12-02) — All 22 essays have page ranges and 4 titles are corrected; 2 appendices added as essays; 24 initial-first scholars spelled out; 5 typos fixed.
-- [341 — Library audit batch 3](docs/decisions/341-library-audit-batch3.md) (2026-12-02) — Fahrenheit 451 merged with two copies, God Behaving Badly paperback, Hollingdale translator, 36 cities, 13 author names, 115 subtitles split. Treasury of David edition still open.
 
 ---
 
