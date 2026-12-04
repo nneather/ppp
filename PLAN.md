@@ -1,6 +1,6 @@
 # PLAN.md — Parker's Platform (ppp)
 
-**Last updated:** 2026-12-03 — Barnes & Noble Classics shelf editions ([347](docs/decisions/347-library-barnes-noble-classics.md)).
+**Last updated:** 2026-12-03 — Penguin Classics shelf editions ([348](docs/decisions/348-library-penguin-classics.md)).
 
 **How to use this file — read this first:**
 
@@ -49,11 +49,11 @@ Operating guide: [AGENTS.md](AGENTS.md). Cursor rules: [.cursor/rules/](.cursor/
 
 ## Recent decisions (last 5 — full archive in `docs/decisions/`)
 
+- [348 — Penguin Classics shelf editions](docs/decisions/348-library-penguin-classics.md) (2026-12-03) — Ten existing rows set to the Penguin Classics imprint; unique editions also got translator, year, or ISBN. George Herbert's Complete Poetry was not on the shelf.
 - [347 — Barnes & Noble Classics shelf editions](docs/decisions/347-library-barnes-noble-classics.md) (2026-12-03) — Twenty existing classics rows set to the Barnes & Noble Classics imprint in New York; unique-ISBN volumes also got year, ISBN, and translator. *The Idiot* has two rows and was left unchanged.
 - [346 — Treasury of David set and Fahrenheit 451 year](docs/decisions/346-library-treasury-david-and-fahrenheit.md) (2026-12-03) — Three existing Treasury rows became the Hendrickson 2016 3-volume set (ISBN left null). Fahrenheit 451 is now the 2013 Simon & Schuster printing, original year 1953.
 - [345 — Collins All for Jesus page end](docs/decisions/345-library-collins-all-for-jesus-page-end.md) (2026-12-03) — The Collins essay in *All for Jesus* now ends on page 359, not 362.
 - [344 — Library Tolkien Collected Poems](docs/decisions/344-library-tolkien-collected-poems.md) (2026-12-03) — Three-volume US William Morrow boxed set of *The Collected Poems of J. R. R. Tolkien*; ISBN on volume 1 only.
-- [343 — Library Dec 3 shelf batch](docs/decisions/343-library-dec3-shelf-batch.md) (2026-12-03) — Five paperbacks: Jones, Wellum, Trueman, DeGroat, Miller. New series SSST and The Five Solas Series (FSS). Shepherd already on the shelf, skipped.
 
 ---
 
