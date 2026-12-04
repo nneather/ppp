@@ -1,6 +1,6 @@
 # PLAN.md — Parker's Platform (ppp)
 
-**Last updated:** 2026-12-03 — Classic-fiction copyright pages, group 1 ([349](docs/decisions/349-library-classic-fiction-copyright-pages.md)).
+**Last updated:** 2026-12-03 — Paperback ISBNs, George Herbert, and Herodotus ([350](docs/decisions/350-library-isbn-picks-herbert-herodotus.md)).
 
 **How to use this file — read this first:**
 
@@ -49,11 +49,11 @@ Operating guide: [AGENTS.md](AGENTS.md). Cursor rules: [.cursor/rules/](.cursor/
 
 ## Recent decisions (last 5 — full archive in `docs/decisions/`)
 
+- [350 — Paperback ISBNs, George Herbert, and Herodotus](docs/decisions/350-library-isbn-picks-herbert-herodotus.md) (2026-12-03) — Authorized paperback ISBNs for Fahrenheit 451, B&N Classics, and four Penguin Classics; added Herbert *The Complete Poetry*; fixed Herodotus typo.
 - [349 — Classic-fiction copyright pages](docs/decisions/349-library-classic-fiction-copyright-pages.md) (2026-12-03) — Six classics updated from copyright pages; a new Bedford/St. Martin's 2011 *Heart of Darkness* row added. Robinson Crusoe, Animal Farm, and Brave New World still open.
 - [348 — Penguin Classics shelf editions](docs/decisions/348-library-penguin-classics.md) (2026-12-03) — Ten existing rows set to the Penguin Classics imprint; unique editions also got translator, year, or ISBN. George Herbert's Complete Poetry was not on the shelf.
 - [347 — Barnes & Noble Classics shelf editions](docs/decisions/347-library-barnes-noble-classics.md) (2026-12-03) — Twenty existing classics rows set to the Barnes & Noble Classics imprint in New York; unique-ISBN volumes also got year, ISBN, and translator. *The Idiot* has two rows and was left unchanged.
 - [346 — Treasury of David set and Fahrenheit 451 year](docs/decisions/346-library-treasury-david-and-fahrenheit.md) (2026-12-03) — Three existing Treasury rows became the Hendrickson 2016 3-volume set (ISBN left null). Fahrenheit 451 is now the 2013 Simon & Schuster printing, original year 1953.
-- [345 — Collins All for Jesus page end](docs/decisions/345-library-collins-all-for-jesus-page-end.md) (2026-12-03) — The Collins essay in *All for Jesus* now ends on page 359, not 362.
 
 ---
 
