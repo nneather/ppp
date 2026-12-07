@@ -1,6 +1,6 @@
 # PLAN.md — Parker's Platform (ppp)
 
-**Last updated:** 2026-12-03 — Paperback ISBNs, George Herbert, and Herodotus ([350](docs/decisions/350-library-isbn-picks-herbert-herodotus.md)).
+**Last updated:** 2026-12-07 — Cosper *The Church in Dark Times* paperback ([351](docs/decisions/351-library-church-in-dark-times.md)).
 
 **How to use this file — read this first:**
 
@@ -34,7 +34,7 @@ Nearest hard dates:
 | Module | Tracker | State |
 |---|---|---|
 | Invoicing | [docs/POS_Invoicing_Build_Tracker.md](docs/POS_Invoicing_Build_Tracker.md) | ✅ Code complete + analytics, one-offs, and list mark-paid. The send email is the `invoicing.invoice` template; the note typed at send fills `{{invoice.message}}` ([323](docs/decisions/323-email-template-uses.md)). **Open:** key rotation (#4, Sep 2026). |
-| Library | [docs/POS_Library_Build_Tracker.md](docs/POS_Library_Build_Tracker.md) | ✅ Trip build + Wave 2. Passage sections live. **Turretin and Calvin scripture indexes imported.** Nov 14 shelf is in ([318](docs/decisions/318-library-nov14-shelf-batch.md)). Dec 3 paperback shelf batch in ([343](docs/decisions/343-library-dec3-shelf-batch.md)). Tolkien Collected Poems (3 vols) in ([344](docs/decisions/344-library-tolkien-collected-poems.md)). **Checkout** can send several books to one person in one email. Each copy has its own due date; one reminder per person lists what is still out ([327](docs/decisions/327-batch-checkout-due-dates.md)). **Open:** van Mastricht source; August shelf QA — Madison. |
+| Library | [docs/POS_Library_Build_Tracker.md](docs/POS_Library_Build_Tracker.md) | ✅ Trip build + Wave 2. Passage sections live. **Turretin and Calvin scripture indexes imported.** Nov 14 shelf is in ([318](docs/decisions/318-library-nov14-shelf-batch.md)). Dec 3 paperback shelf batch in ([343](docs/decisions/343-library-dec3-shelf-batch.md)). Tolkien Collected Poems (3 vols) in ([344](docs/decisions/344-library-tolkien-collected-poems.md)). Cosper *The Church in Dark Times* in ([351](docs/decisions/351-library-church-in-dark-times.md)). **Checkout** can send several books to one person in one email. Each copy has its own due date; one reminder per person lists what is still out ([327](docs/decisions/327-batch-checkout-due-dates.md)). **Open:** van Mastricht source; August shelf QA — Madison. |
 | Projects | [docs/POS_Projects_Build_Tracker.md](docs/POS_Projects_Build_Tracker.md) | ✅ v1 complete + fall MYN polish + desktop home dashboard + **Outlook-style right Now pane** ([206](docs/decisions/206-outlook-right-now-pane.md)) + MCP week/health finetune ([184](docs/decisions/184-mcp-monday-protocol-finetune.md)). **Weekly Status auto-completes when check-in is done** ([242](docs/decisions/242-ritual-checkin-flexible-assignments.md)). Owner E2E smoke 2026-07-22 passed. Viewer access owner-only by design. |
 | Sports | [docs/POS_Sports_Build_Tracker.md](docs/POS_Sports_Build_Tracker.md) | Scores, Standings, and Teams. Standings and the follow list use conference dropdowns; college football is subdivision then conference ([300](docs/decisions/300-sports-navigation.md)). |
 | Sermons | [docs/POS_Sermons_Build_Tracker.md](docs/POS_Sermons_Build_Tracker.md) | ✅ v1 + venue logistics. List and by-book now live under Studies ([244](docs/decisions/244-studies-session-1.md)). Venues stay in settings. Dashboard panel is the next three; header → list, row → sermon ([293](docs/decisions/293-dashboard-upcoming-sermons.md)). |
@@ -49,11 +49,11 @@ Operating guide: [AGENTS.md](AGENTS.md). Cursor rules: [.cursor/rules/](.cursor/
 
 ## Recent decisions (last 5 — full archive in `docs/decisions/`)
 
+- [351 — Library Church in Dark Times](docs/decisions/351-library-church-in-dark-times.md) (2026-12-07) — Cosper *The Church in Dark Times* paperback (Brazos Press, 2024, `9781587435737`), genre Christian Living.
 - [350 — Paperback ISBNs, George Herbert, and Herodotus](docs/decisions/350-library-isbn-picks-herbert-herodotus.md) (2026-12-03) — Authorized paperback ISBNs for Fahrenheit 451, B&N Classics, and four Penguin Classics; added Herbert *The Complete Poetry*; fixed Herodotus typo.
 - [349 — Classic-fiction copyright pages](docs/decisions/349-library-classic-fiction-copyright-pages.md) (2026-12-03) — Six classics updated from copyright pages; a new Bedford/St. Martin's 2011 *Heart of Darkness* row added. Robinson Crusoe, Animal Farm, and Brave New World still open.
 - [348 — Penguin Classics shelf editions](docs/decisions/348-library-penguin-classics.md) (2026-12-03) — Ten existing rows set to the Penguin Classics imprint; unique editions also got translator, year, or ISBN. George Herbert's Complete Poetry was not on the shelf.
 - [347 — Barnes & Noble Classics shelf editions](docs/decisions/347-library-barnes-noble-classics.md) (2026-12-03) — Twenty existing classics rows set to the Barnes & Noble Classics imprint in New York; unique-ISBN volumes also got year, ISBN, and translator. *The Idiot* has two rows and was left unchanged.
-- [346 — Treasury of David set and Fahrenheit 451 year](docs/decisions/346-library-treasury-david-and-fahrenheit.md) (2026-12-03) — Three existing Treasury rows became the Hendrickson 2016 3-volume set (ISBN left null). Fahrenheit 451 is now the 2013 Simon & Schuster printing, original year 1953.
 
 ---
 
