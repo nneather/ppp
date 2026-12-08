@@ -129,7 +129,12 @@ describe('back message HTML', () => {
 			const boxLeft = SIZE_DIMENSIONS[size].widthIn - 0.275 - boxWidth;
 			expect(0.4 + messageColumnWidthIn(size)).toBeLessThan(boxLeft);
 		}
-		expect(buildBackHtml('Hi', '5x7')).toContain('width:2.450in');
+		// 5x7: full-width band 6.575in wide, then the 4in box + 0.125in gap floats right,
+		// leaving the same 2.45in column beside it.
+		const html = buildBackHtml('Hi', '5x7');
+		expect(html).toContain('width:6.575in');
+		expect(html).toContain('#ink-free{float:right;clear:right;width:4.125in');
+		expect(6.575 - 4.125).toBeCloseTo(messageColumnWidthIn('5x7'));
 	});
 });
 

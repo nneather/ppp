@@ -60,22 +60,34 @@ function messageToHtml(message: string): string {
 	return escapeHtml(message.trim()).replaceAll('\n', '<br/>');
 }
 
+/** Message type. 10pt is the smallest that still reads comfortably in print. */
+export const MESSAGE_FONT_PT = 10;
+const MESSAGE_LINE_HEIGHT = 1.35;
+const MESSAGE_TOP_IN = 0.45;
+const BOX_BOTTOM_IN = 0.25;
+
 /**
- * Text-message back. The message sits in a left column that ends
- * MESSAGE_GAP_IN short of the address box's left edge. Set in Lora at 12pt.
+ * Text-message back. The message runs the full card width above Lob's address
+ * box, then wraps into the left column beside it (ending MESSAGE_GAP_IN short
+ * of the box). The wrap comes from two right floats: a zero-width spacer as
+ * tall as the full-width band, then a box-sized float cleared beneath it.
  * (The HeLOS formula, width - box - 0.5, ignored the left/right margins and
  * ran 0.175in into the box on a 5x7; caught on a 2026-12-07 Lob proof.)
  */
 export function buildBackHtml(message: string, size: PostcardSize): string {
 	const d = SIZE_DIMENSIONS[size];
 	const box = inkFreeBox(size);
-	const messageWidth = messageColumnWidthIn(size).toFixed(3);
+	const areaWidth = d.widthIn - MESSAGE_LEFT_IN - BOX_RIGHT_IN;
+	const areaHeight = d.heightIn - MESSAGE_TOP_IN - BOX_BOTTOM_IN;
+	const bandHeight = areaHeight - box.heightIn - MESSAGE_GAP_IN;
+	const f = (n: number) => n.toFixed(3);
 	return `<html><head><meta charset="UTF-8"><link href="https://fonts.googleapis.com/css?family=Lora" rel="stylesheet"><style>
 *{margin:0;padding:0;box-sizing:border-box}
 body{position:relative;width:${d.widthIn}in;height:${d.heightIn}in;font-family:'Lora',Georgia,serif;color:#1a1a1a;background:#ffffff}
-#message{position:absolute;top:0.45in;left:${MESSAGE_LEFT_IN}in;width:${messageWidth}in;font-size:12pt;line-height:1.5;white-space:normal}
-#ink-free{position:absolute;right:${BOX_RIGHT_IN}in;bottom:0.25in;width:${box.widthIn}in;height:${box.heightIn}in}
-</style></head><body><div id="message">${messageToHtml(message)}</div><div id="ink-free"></div></body></html>`;
+#message{position:absolute;top:${MESSAGE_TOP_IN}in;left:${MESSAGE_LEFT_IN}in;width:${f(areaWidth)}in;height:${f(areaHeight)}in;font-size:${MESSAGE_FONT_PT}pt;line-height:${MESSAGE_LINE_HEIGHT};white-space:normal}
+#band{float:right;width:0;height:${f(bandHeight)}in}
+#ink-free{float:right;clear:right;width:${f(box.widthIn + MESSAGE_GAP_IN)}in;height:${f(box.heightIn + MESSAGE_GAP_IN)}in}
+</style></head><body><div id="message"><div id="band"></div><div id="ink-free"></div>${messageToHtml(message)}</div></body></html>`;
 }
 
 /** The address box, for drawing a guide over the on-screen preview (inches). */
