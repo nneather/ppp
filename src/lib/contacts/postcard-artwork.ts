@@ -36,6 +36,16 @@ function inkFreeBox(size: PostcardSize): { widthIn: number; heightIn: number } {
 	return size === '4x6' ? { widthIn: 3.2835, heightIn: 2.375 } : { widthIn: 4, heightIn: 2.375 };
 }
 
+const MESSAGE_LEFT_IN = 0.4;
+const BOX_RIGHT_IN = 0.275;
+const MESSAGE_GAP_IN = 0.125;
+
+/** Width of the message column so its right edge clears the address box. */
+export function messageColumnWidthIn(size: PostcardSize): number {
+	const boxLeftIn = SIZE_DIMENSIONS[size].widthIn - BOX_RIGHT_IN - inkFreeBox(size).widthIn;
+	return boxLeftIn - MESSAGE_GAP_IN - MESSAGE_LEFT_IN;
+}
+
 function escapeHtml(value: string): string {
 	return value
 		.replaceAll('&', '&amp;')
@@ -51,24 +61,25 @@ function messageToHtml(message: string): string {
 }
 
 /**
- * Text-message back. The message sits in a left column sized to clear the
- * address box (same geometry as the HeLOS render that was verified on a real
- * 5x7 print). Set in Lora at 12pt.
+ * Text-message back. The message sits in a left column that ends
+ * MESSAGE_GAP_IN short of the address box's left edge. Set in Lora at 12pt.
+ * (The HeLOS formula, width - box - 0.5, ignored the left/right margins and
+ * ran 0.175in into the box on a 5x7; caught on a 2026-12-07 Lob proof.)
  */
 export function buildBackHtml(message: string, size: PostcardSize): string {
 	const d = SIZE_DIMENSIONS[size];
 	const box = inkFreeBox(size);
-	const messageWidth = (d.widthIn - box.widthIn - 0.5).toFixed(3);
+	const messageWidth = messageColumnWidthIn(size).toFixed(3);
 	return `<html><head><meta charset="UTF-8"><link href="https://fonts.googleapis.com/css?family=Lora" rel="stylesheet"><style>
 *{margin:0;padding:0;box-sizing:border-box}
 body{position:relative;width:${d.widthIn}in;height:${d.heightIn}in;font-family:'Lora',Georgia,serif;color:#1a1a1a;background:#ffffff}
-#message{position:absolute;top:0.45in;left:0.4in;width:${messageWidth}in;font-size:12pt;line-height:1.5;white-space:normal}
-#ink-free{position:absolute;right:0.275in;bottom:0.25in;width:${box.widthIn}in;height:${box.heightIn}in}
+#message{position:absolute;top:0.45in;left:${MESSAGE_LEFT_IN}in;width:${messageWidth}in;font-size:12pt;line-height:1.5;white-space:normal}
+#ink-free{position:absolute;right:${BOX_RIGHT_IN}in;bottom:0.25in;width:${box.widthIn}in;height:${box.heightIn}in}
 </style></head><body><div id="message">${messageToHtml(message)}</div><div id="ink-free"></div></body></html>`;
 }
 
 /** The address box, for drawing a guide over the on-screen preview (inches). */
 export function inkFreeGuide(size: PostcardSize) {
 	const box = inkFreeBox(size);
-	return { right: 0.275, bottom: 0.25, ...box };
+	return { right: BOX_RIGHT_IN, bottom: 0.25, ...box };
 }

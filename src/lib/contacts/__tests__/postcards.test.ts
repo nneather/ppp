@@ -4,7 +4,13 @@ vi.mock('$env/dynamic/private', () => ({
 	env: { LOB_TEST_API_KEY: 'test_abc', LOB_LIVE_API_KEY: 'test_wrongprefix' }
 }));
 
-import { buildBackHtml, LOB_HTML_MAX_CHARS } from '../postcard-artwork';
+import {
+	buildBackHtml,
+	LOB_HTML_MAX_CHARS,
+	messageColumnWidthIn,
+	POSTCARD_SIZES,
+	SIZE_DIMENSIONS
+} from '../postcard-artwork';
 import {
 	defaultDesign,
 	defaultSelected,
@@ -115,6 +121,15 @@ describe('back message HTML', () => {
 		const html = buildBackHtml('<b>Hi</b>\nLove, P', '6x9');
 		expect(html).toContain('&lt;b&gt;Hi&lt;/b&gt;<br/>Love, P');
 		expect(html).toContain('width:9.25in');
+	});
+
+	it('keeps the message column clear of the address box at every size', () => {
+		for (const size of POSTCARD_SIZES) {
+			const boxWidth = size === '4x6' ? 3.2835 : 4;
+			const boxLeft = SIZE_DIMENSIONS[size].widthIn - 0.275 - boxWidth;
+			expect(0.4 + messageColumnWidthIn(size)).toBeLessThan(boxLeft);
+		}
+		expect(buildBackHtml('Hi', '5x7')).toContain('width:2.450in');
 	});
 });
 
