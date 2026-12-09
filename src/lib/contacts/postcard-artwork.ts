@@ -55,9 +55,23 @@ function escapeHtml(value: string): string {
 		.replaceAll("'", '&#39;');
 }
 
-/** Escape, then keep line breaks; blank lines become paragraph spacing. */
+/**
+ * One block per line, escaped. HTML collapses leading spaces, so a line that
+ * starts with spaces or a tab gets a real first-line indent instead; a blank
+ * line becomes a small paragraph gap.
+ */
 function messageToHtml(message: string): string {
-	return escapeHtml(message.trim()).replaceAll('\n', '<br/>');
+	const lines = message
+		.replace(/\r\n?/g, '\n')
+		.replace(/^\n+|\s+$/g, '')
+		.split('\n');
+	return lines
+		.map((line) => {
+			if (!line.trim()) return '<div class="gap"></div>';
+			const cls = /^[ \t]/.test(line) ? 'p i' : 'p';
+			return `<div class="${cls}">${escapeHtml(line.trim())}</div>`;
+		})
+		.join('');
 }
 
 /** Message type. 10pt is the smallest that still reads comfortably in print. */
@@ -87,6 +101,8 @@ body{position:relative;width:${d.widthIn}in;height:${d.heightIn}in;font-family:'
 #message{position:absolute;top:${MESSAGE_TOP_IN}in;left:${MESSAGE_LEFT_IN}in;width:${f(areaWidth)}in;height:${f(areaHeight)}in;font-size:${MESSAGE_FONT_PT}pt;line-height:${MESSAGE_LINE_HEIGHT};white-space:normal}
 #band{float:right;width:0;height:${f(bandHeight)}in}
 #ink-free{float:right;clear:right;width:${f(box.widthIn + MESSAGE_GAP_IN)}in;height:${f(box.heightIn + MESSAGE_GAP_IN)}in}
+.i{text-indent:1.5em}
+.gap{height:0.6em}
 </style></head><body><div id="message"><div id="band"></div><div id="ink-free"></div>${messageToHtml(message)}</div></body></html>`;
 }
 

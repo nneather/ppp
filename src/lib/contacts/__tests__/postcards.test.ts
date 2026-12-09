@@ -119,8 +119,17 @@ describe('defaultSelected', () => {
 describe('back message HTML', () => {
 	it('escapes markup and keeps line breaks', () => {
 		const html = buildBackHtml('<b>Hi</b>\nLove, P', '6x9');
-		expect(html).toContain('&lt;b&gt;Hi&lt;/b&gt;<br/>Love, P');
+		expect(html).toContain(
+			'<div class="p">&lt;b&gt;Hi&lt;/b&gt;</div><div class="p">Love, P</div>'
+		);
 		expect(html).toContain('width:9.25in');
+	});
+
+	it('turns leading spaces or a tab into an indent and blank lines into a gap', () => {
+		const html = buildBackHtml('     First para\n\tSecond\n\nSign-off', '5x7');
+		expect(html).toContain(
+			'<div class="p i">First para</div><div class="p i">Second</div><div class="gap"></div><div class="p">Sign-off</div>'
+		);
 	});
 
 	it('keeps the message column clear of the address box at every size', () => {
