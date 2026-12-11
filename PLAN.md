@@ -1,6 +1,6 @@
 # PLAN.md — Parker's Platform (ppp)
 
-**Last updated:** 2026-12-10 — Library: Junius *A Treatise on True Theology* added as not owned ([356](docs/decisions/356-library-junius-true-theology.md)).
+**Last updated:** 2026-12-10 — Library: academic-core contents + metadata fixes ([358](docs/decisions/358-library-academic-core-contents.md)); earlier: Junius *A Treatise on True Theology* added as not owned ([356](docs/decisions/356-library-junius-true-theology.md)).
 
 **How to use this file — read this first:**
 
@@ -49,6 +49,7 @@ Operating guide: [AGENTS.md](AGENTS.md). Cursor rules: [.cursor/rules/](.cursor/
 
 ## Recent decisions (last 5 — full archive in `docs/decisions/`)
 
+- [358 — Academic core contents](docs/decisions/358-library-academic-core-contents.md) (2026-12-10) — Contents added to 14 books/volumes (363 entries: Calvin, Josephus, Philo, LCC 3 and 25, OT Pseudepigrapha 1–2, Bavinck 1–4, Synopsis vol. 1, Show Them No Mercy, Readings from the First-Century World); author/translator roles, publisher and year fixed on 5 books; 5 books flagged for a copyright-page check.
 - [356 — Junius True Theology](docs/decisions/356-library-junius-true-theology.md) (2026-12-10) — Not-owned add: Junius, *A Treatise on True Theology*, trans. David C. Noe (Reformation Heritage Books, 2014, `9781601783417`), Systematic Theology.
 - [355 — Detailed essay search](docs/decisions/355-library-detailed-essay-search.md) (2026-12-10) — `/library` search is books-only with an "N articles also match" hint; new `/library/search` searches article titles + contributors with series/type filters and pagination.
 - [354 — Harvard Classics translators](docs/decisions/354-library-harvard-classics-translators.md) (2026-12-10) — `essay_authors` now allows translators; 261 credits on 205 works (23 volumes) shown as "trans." on contents rows, plus translator links on 8 single-author volumes; K&D vol. 8 gets James Kennedy; two mis-tagged rows fixed.

@@ -1,0 +1,3 @@
+-- Louw-Nida: the two rows are different volumes (Vol. 1: Introduction and Domains; Vol. 2: Indices), as their full titles say. The review flag set in library_academic_core_metadata_fixes was wrong; clear it and record the volume numbers.
+update public.books set needs_review = false, needs_review_note = null, volume_number = '1', total_volumes = coalesce(total_volumes, 2) where id::text like 'dc7e1cac-%' and needs_review_note like 'Two identical rows%';
+update public.books set needs_review = false, needs_review_note = null, volume_number = '2', total_volumes = coalesce(total_volumes, 2) where id::text like '53ef95bf-%' and needs_review_note like 'Two identical rows%';
