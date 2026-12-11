@@ -35,3 +35,10 @@
 
 - [x] Decision + PLAN.md
 - [x] DML-only, so `gen-types` skipped
+
+## Addendum (2026-12-10): Encyclopedia of Biblical Greek Language and Linguistics
+
+- Migration `20261211023805_library_ebgll_articles.sql` (applied to hosted, then committed). Data only.
+  - **EBGLL (Baker Academic, 2026):** all 278 article titles with starting page, from the book's own "Articles" list (pp. vii–xi) in Baker Academic's published excerpt ("Read a Sample" on the product page): https://cdn-static.supadu.com/baker-academic-us/pdf/Excerpt_9781540961631.pdf
+  - Contributors: the excerpt's List of Contributors does not map names to articles, so only "Accentuation and Accent" (James B. Prothro, byline shown in the excerpt) has an author. One new person (Prothro).
+  - Supersedes the "no legitimate public list for EBGLL" note above.
