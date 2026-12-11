@@ -6,7 +6,7 @@
 
 ## Built
 
-- **Data only** (`20261211040000_library_harvard_classics_page_numbers.sql`, additive and idempotent): fills `essays.page_start` on **1,284 of the 1,386** Harvard Classics contents rows (only where it was still empty) and adds **417 individual Burns poems and songs** (vol. 6, with their start pages and Robert Burns as author) under the existing "Poems and Songs" row, which now starts at p. 19. No schema or code change; the book page already sorts contents rows by page.
+- **Data only** (`20261211030825_library_harvard_classics_page_numbers.sql`, additive and idempotent): fills `essays.page_start` on **1,284 of the 1,386** Harvard Classics contents rows (only where it was still empty) and adds **417 individual Burns poems and songs** (vol. 6, with their start pages and Robert Burns as author) under the existing "Poems and Songs" row, which now starts at p. 19. No schema or code change; the book page already sorts contents rows by page.
 - **Vol. 17 "Andersen's Fairy Tales"** (the section row) now carries p. 221, the page the first tale (*The Ugly Duckling*) starts on. Kept, not deleted.
 - **Not numbered (102 rows):** single-work volumes whose text starts after unnumbered front matter (e.g. vols. 7, 10, 21, 23, 25, 29, 31), works whose heading could not be found in any scan (e.g. the Arabian Nights stories in vol. 16, Caesar/Antony/Cicero in vol. 12, several Vol. 51 lectures, 19 of vol. 45's Buddhist/Hindu sections), and a few rows with conflicting evidence. They stay blank rather than guessed.
 
