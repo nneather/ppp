@@ -220,7 +220,8 @@ describe('formatFootnote', () => {
 
 	it('formats two-author book', () => {
 		const b = book({
-			title: 'Churches, Cutures & Leadership: A Practical Theology of Congregations and Ethnicities',
+			title:
+				'Churches, Cutures & Leadership: A Practical Theology of Congregations and Ethnicities',
 			authors: [
 				{
 					person_id: 'a1',
@@ -394,7 +395,9 @@ describe('formatFootnote', () => {
 	it('formats book in series', () => {
 		const b = book({
 			title: '1, 2, 3 John',
-			authors: [{ person_id: 'a1', person_label: 'Stephen S. Smalley', role: 'author', sort_order: 0 }],
+			authors: [
+				{ person_id: 'a1', person_label: 'Stephen S. Smalley', role: 'author', sort_order: 0 }
+			],
 			series_name: 'Word Biblical Commentary',
 			series_abbreviation: 'WBC',
 			publisher: 'Word Books',
@@ -434,9 +437,7 @@ describe('formatFootnote', () => {
 	it('omits series segment even when volume_number is set on an opted-out series', () => {
 		const b = book({
 			title: 'All Things New',
-			authors: [
-				{ person_id: 'a1', person_label: 'Brian J. Tabb', role: 'author', sort_order: 0 }
-			],
+			authors: [{ person_id: 'a1', person_label: 'Brian J. Tabb', role: 'author', sort_order: 0 }],
 			series_name: 'New Studies in Biblical Theology',
 			series_abbreviation: 'NSBT',
 			series_include_in_citation: false,
@@ -455,7 +456,9 @@ describe('formatFootnote', () => {
 		const b = book({
 			genre: 'Commentary',
 			title: '1, 2, 3 John',
-			authors: [{ person_id: 'a1', person_label: 'Stephen S. Smalley', role: 'author', sort_order: 0 }],
+			authors: [
+				{ person_id: 'a1', person_label: 'Stephen S. Smalley', role: 'author', sort_order: 0 }
+			],
 			series_name: 'Word Biblical Commentary',
 			series_abbreviation: 'WBC',
 			series_include_in_citation: true,
@@ -479,9 +482,7 @@ describe('formatFootnote', () => {
 	it('formats ibid short footnote', () => {
 		const b = book({
 			title: 'The Art of Biblical History',
-			authors: [
-				{ person_id: 'p1', person_label: 'V. Philips Long', role: 'author', sort_order: 0 }
-			]
+			authors: [{ person_id: 'p1', person_label: 'V. Philips Long', role: 'author', sort_order: 0 }]
 		});
 		expect(formatFootnote(b, { shortForm: 'ibid', page: '42' }).plain).toBe('Ibid., 42.');
 	});
@@ -489,9 +490,7 @@ describe('formatFootnote', () => {
 	it('formats author-title short footnote', () => {
 		const b = book({
 			title: 'The Art of Biblical History',
-			authors: [
-				{ person_id: 'p1', person_label: 'V. Philips Long', role: 'author', sort_order: 0 }
-			]
+			authors: [{ person_id: 'p1', person_label: 'V. Philips Long', role: 'author', sort_order: 0 }]
 		});
 		expect(formatFootnote(b, { shortForm: 'short', page: '42' }).plain).toBe(
 			'Long, Art of Biblical History, 42.'
@@ -548,8 +547,20 @@ describe('formatFootnote', () => {
 			publisher: 'Fortress Press',
 			year: 1973
 		});
-		expect(formatBibliography(b).plain).toContain("Translated by R. Philip O'Hara et al.");
-		expect(formatBibliography(b).plain).not.toContain('et al..');
+		// Turabian lists up to three translators; "et al." is for four or more.
+		expect(formatBibliography(b).plain).toContain(
+			"Translated by R. Philip O'Hara and Lane C. McGaughy. Hermeneia."
+		);
+		const four = book({
+			...b,
+			authors: [
+				...b.authors,
+				{ person_id: 't3', person_label: 'Third Translator', role: 'translator', sort_order: 4 },
+				{ person_id: 't4', person_label: 'Fourth Translator', role: 'translator', sort_order: 5 }
+			]
+		});
+		expect(formatFootnote(four, { page: '1' }).plain).toContain("trans. R. Philip O'Hara et al.,");
+		expect(formatBibliography(four).plain).not.toContain('et al..');
 	});
 });
 
@@ -768,7 +779,9 @@ describe('formatBibliography', () => {
 		const b = book({
 			genre: 'Commentary',
 			title: 'Acts: An Exegetical Commentary',
-			authors: [{ person_id: 'a1', person_label: 'Craig S. Keener', role: 'author', sort_order: 0 }],
+			authors: [
+				{ person_id: 'a1', person_label: 'Craig S. Keener', role: 'author', sort_order: 0 }
+			],
 			volume_number: '3',
 			publisher: 'Baker Academic',
 			publisher_location: 'Grand Rapids, MI',
@@ -914,9 +927,7 @@ describe('formatBibliography', () => {
 			work_type: 'reference_work',
 			title: 'Encyclopedia of Applied Ethics',
 			volume_number: '3',
-			authors: [
-				{ person_id: 'e1', person_label: 'Ruth Chadwick', role: 'editor', sort_order: 0 }
-			],
+			authors: [{ person_id: 'e1', person_label: 'Ruth Chadwick', role: 'editor', sort_order: 0 }],
 			publisher: 'Academic Press',
 			publisher_location: 'San Diego',
 			year: 1998
@@ -954,9 +965,7 @@ describe('formatBibliography', () => {
 				{
 					essay_title: 'The Perseverance of the Saints',
 					page_start: 123,
-					authors: [
-						{ person_id: 'a1', person_label: 'John Piper', role: 'author', sort_order: 0 }
-					]
+					authors: [{ person_id: 'a1', person_label: 'John Piper', role: 'author', sort_order: 0 }]
 				},
 				volume,
 				{ page: '123' }
@@ -1009,9 +1018,7 @@ describe('formatBibliography', () => {
 			series_abbreviation: 'TDNT',
 			volume_number: '4',
 			total_volumes: 10,
-			authors: [
-				{ person_id: 'e1', person_label: 'Gerhard Kittel', role: 'editor', sort_order: 0 }
-			],
+			authors: [{ person_id: 'e1', person_label: 'Gerhard Kittel', role: 'editor', sort_order: 0 }],
 			publisher: 'William B. Eerdmans',
 			publisher_location: 'Grand Rapids, MI',
 			year: 1967
@@ -1042,9 +1049,7 @@ describe('formatBibliography', () => {
 			work_type: 'reference_work',
 			title: 'Encyclopedia of Applied Ethics',
 			volume_number: '3',
-			authors: [
-				{ person_id: 'e1', person_label: 'Ruth Chadwick', role: 'editor', sort_order: 0 }
-			],
+			authors: [{ person_id: 'e1', person_label: 'Ruth Chadwick', role: 'editor', sort_order: 0 }],
 			publisher: 'Academic Press',
 			publisher_location: 'San Diego',
 			year: 1998
@@ -1056,7 +1061,12 @@ describe('formatBibliography', () => {
 					page_start: 683,
 					page_end: 692,
 					authors: [
-						{ person_id: 'a1', person_label: 'John Christman', role: 'author' as const, sort_order: 0 }
+						{
+							person_id: 'a1',
+							person_label: 'John Christman',
+							role: 'author' as const,
+							sort_order: 0
+						}
 					]
 				},
 				volume
@@ -1076,11 +1086,9 @@ describe('formatBibliography', () => {
 			publisher: 'Doubleday',
 			year: 1992
 		});
-		const fn = formatEssayFootnote(
-			{ essay_title: 'Abraham', page_start: 35 },
-			volume,
-			{ page: '35' }
-		);
+		const fn = formatEssayFootnote({ essay_title: 'Abraham', page_start: 35 }, volume, {
+			page: '35'
+		});
 		expect(fn.plain).toContain('s.v. "Abraham,"');
 		expect(fn.plain).toContain('Anchor Bible Dictionary');
 	});
@@ -1090,9 +1098,7 @@ describe('commentary volume parts (Keil & Delitzsch)', () => {
 	const volume = book({
 		genre: 'Commentary',
 		title: 'Proverbs, Ecclesiastes, Song of Songs',
-		authors: [
-			{ person_id: 'd1', person_label: 'Franz Delitzsch', role: 'author', sort_order: 0 }
-		],
+		authors: [{ person_id: 'd1', person_label: 'Franz Delitzsch', role: 'author', sort_order: 0 }],
 		series_name: 'Keil and Delitzsch Commentary',
 		series_abbreviation: 'K&D',
 		volume_number: '6',

@@ -80,157 +80,116 @@ export function authorsByRole(
 	return authors.filter((a) => a.role === role).sort((a, b) => a.sort_order - b.sort_order);
 }
 
+/**
+ * Turabian §16.2.2.1 / §17.1.1 note list: one to three names in full
+ * ("A", "A and B", "A, B, and C"); four or more → first name + "et al.".
+ */
+export function joinNamesNote(parsed: ParsedName[], etAlThreshold = 4): string {
+	if (parsed.length === 0) return '';
+	if (parsed.length >= etAlThreshold) return `${noteNameOrder(parsed[0]!)} et al.`;
+	const names = parsed.map(noteNameOrder);
+	if (names.length === 1) return names[0]!;
+	if (names.length === 2) return `${names[0]} and ${names[1]}`;
+	return `${names.slice(0, -1).join(', ')}, and ${names[names.length - 1]}`;
+}
+
+/** Turabian §17.1.1 bibliography: list up to ten; more than ten → first seven + "et al." */
+const BIB_MAX_LISTED = 10;
+const BIB_ET_AL_KEEP = 7;
+
+/**
+ * Bibliography name list. `invertFirst` for the entry lead
+ * ("Last, First, and First Last"); credits ("Translated by A and B") stay in
+ * natural order with no serial comma for two names.
+ */
+export function joinNamesBibliography(parsed: ParsedName[], invertFirst: boolean): string {
+	if (parsed.length === 0) return '';
+	const order = (p: ParsedName, i: number) =>
+		i === 0 && invertFirst ? bibNameOrder(p) : noteNameOrder(p);
+	if (parsed.length > BIB_MAX_LISTED) {
+		const kept = parsed.slice(0, BIB_ET_AL_KEEP).map(order);
+		return `${kept.join(', ')}, et al.`;
+	}
+	const names = parsed.map(order);
+	if (names.length === 1) return names[0]!;
+	if (names.length === 2) {
+		// Inverted first name already ends in a comma-separated given name.
+		return invertFirst ? `${names[0]}, and ${names[1]}` : `${names[0]} and ${names[1]}`;
+	}
+	return `${names.slice(0, -1).join(', ')}, and ${names[names.length - 1]}`;
+}
+
+function parsedByRole(
+	authors: BookAuthorAssignment[],
+	role: BookAuthorAssignment['role']
+): ParsedName[] {
+	return authorsByRole(authors, role).map((a) => parseAuthorAssignment(a));
+}
+
+/** "ed." / "eds." — "et al." still counts as several. */
+function edLabel(count: number): string {
+	return count === 1 ? 'ed.' : 'eds.';
+}
+
+/** Avoid "et al.." when a sentence period follows. */
+function withPeriod(s: string): string {
+	return s.endsWith('.') ? s : `${s}.`;
+}
+
 export function formatAuthorsNote(
 	authors: BookAuthorAssignment[],
 	opts?: { etAlThreshold?: number }
 ): string {
-	const etAl = opts?.etAlThreshold ?? 4;
-	const rows = authorsByRole(authors, 'author');
-	if (rows.length === 0) return '';
-	const parsed = rows.map((a) => parseAuthorAssignment(a));
-	if (parsed.length >= etAl) {
-		return `${noteNameOrder(parsed[0]!)} et al.`;
-	}
-	if (parsed.length === 1) return noteNameOrder(parsed[0]!);
-	if (parsed.length === 2) {
-		return `${noteNameOrder(parsed[0]!)} and ${noteNameOrder(parsed[1]!)}`;
-	}
-	const head = parsed.slice(0, -1).map(noteNameOrder).join(', ');
-	return `${head}, and ${noteNameOrder(parsed[parsed.length - 1]!)}`;
+	return joinNamesNote(parsedByRole(authors, 'author'), opts?.etAlThreshold ?? 4);
 }
 
 export function formatAuthorsBibliography(authors: BookAuthorAssignment[]): string {
-	const rows = authorsByRole(authors, 'author');
-	if (rows.length === 0) return '';
-	const parsed = rows.map((a) => parseAuthorAssignment(a));
-	if (parsed.length === 1) return bibNameOrder(parsed[0]!);
-	if (parsed.length === 2) {
-		return `${bibNameOrder(parsed[0]!)}, and ${noteNameOrder(parsed[1]!)}`;
-	}
-	const first = bibNameOrder(parsed[0]!);
-	const rest = parsed.slice(1);
-	return `${first}, ${rest
-		.slice(0, -1)
-		.map((p) => noteNameOrder(p))
-		.join(', ')}, and ${noteNameOrder(rest[rest.length - 1]!)}`;
+	return joinNamesBibliography(parsedByRole(authors, 'author'), true);
 }
 
 export function formatEditorsNote(authors: BookAuthorAssignment[]): string {
-	const rows = authorsByRole(authors, 'editor');
-	if (rows.length === 0) return '';
-	const parsed = rows.map((a) => parseAuthorAssignment(a));
-	const names =
-		parsed.length >= 4
-			? `${noteNameOrder(parsed[0]!)} et al.`
-			: parsed.length === 1
-				? noteNameOrder(parsed[0]!)
-				: parsed.length === 2
-					? `${noteNameOrder(parsed[0]!)} and ${noteNameOrder(parsed[1]!)}`
-					: `${parsed
-							.slice(0, -1)
-							.map(noteNameOrder)
-							.join(', ')}, and ${noteNameOrder(parsed[parsed.length - 1]!)}`;
-	return `${names}, ${parsed.length === 1 ? 'ed.' : 'eds.'}`;
+	const parsed = parsedByRole(authors, 'editor');
+	if (parsed.length === 0) return '';
+	return `${joinNamesNote(parsed)}, ${edLabel(parsed.length)}`;
 }
 
 export function formatEditorsBibliography(authors: BookAuthorAssignment[]): string {
-	const rows = authorsByRole(authors, 'editor');
-	if (rows.length === 0) return '';
-	const parsed = rows.map((a) => parseAuthorAssignment(a));
-	const names =
-		parsed.length === 1
-			? bibNameOrder(parsed[0]!)
-			: parsed.length === 2
-				? `${bibNameOrder(parsed[0]!)}, and ${noteNameOrder(parsed[1]!)}`
-				: parsed.length === 3
-					? `${bibNameOrder(parsed[0]!)}, ${noteNameOrder(parsed[1]!)}, and ${noteNameOrder(parsed[2]!)}`
-					: `${bibNameOrder(parsed[0]!)}, ${parsed
-							.slice(1, -1)
-							.map(noteNameOrder)
-							.join(', ')}, and ${noteNameOrder(parsed[parsed.length - 1]!)}`;
-	return `${names}, ${parsed.length === 1 ? 'ed.' : 'eds.'}`;
+	const parsed = parsedByRole(authors, 'editor');
+	if (parsed.length === 0) return '';
+	return `${joinNamesBibliography(parsed, true)}, ${edLabel(parsed.length)}`;
 }
 
 /** Inline editor credit after title (author-present books). Note: "ed. Walter Hooper". */
 export function formatEditorsCreditNote(authors: BookAuthorAssignment[]): string {
-	const rows = authorsByRole(authors, 'editor');
-	if (rows.length === 0) return '';
-	const parsed = rows.map((a) => parseAuthorAssignment(a));
-	const names =
-		parsed.length >= 4
-			? `${noteNameOrder(parsed[0]!)} et al.`
-			: parsed.length === 1
-				? noteNameOrder(parsed[0]!)
-				: parsed.length === 2
-					? `${noteNameOrder(parsed[0]!)} and ${noteNameOrder(parsed[1]!)}`
-					: `${parsed
-							.slice(0, -1)
-							.map(noteNameOrder)
-							.join(', ')}, and ${noteNameOrder(parsed[parsed.length - 1]!)}`;
-	return `${parsed.length === 1 ? 'ed.' : 'eds.'} ${names}`;
+	const parsed = parsedByRole(authors, 'editor');
+	if (parsed.length === 0) return '';
+	return `${edLabel(parsed.length)} ${joinNamesNote(parsed)}`;
 }
 
 /** Essay/chapter bibliography: lowercase "edited by Name" (not "Edited by …."). */
 export function formatEditorsInlineBibliography(authors: BookAuthorAssignment[]): string {
-	const rows = authorsByRole(authors, 'editor');
-	if (rows.length === 0) return '';
-	const parsed = rows.map((a) => parseAuthorAssignment(a));
-	const names =
-		parsed.length === 1
-			? noteNameOrder(parsed[0]!)
-			: parsed.length === 2
-				? `${noteNameOrder(parsed[0]!)} and ${noteNameOrder(parsed[1]!)}`
-				: parsed.length === 3
-					? `${noteNameOrder(parsed[0]!)}, ${noteNameOrder(parsed[1]!)}, and ${noteNameOrder(parsed[2]!)}`
-					: `${noteNameOrder(parsed[0]!)}, ${parsed
-							.slice(1, -1)
-							.map(noteNameOrder)
-							.join(', ')}, and ${noteNameOrder(parsed[parsed.length - 1]!)}`;
-	return `edited by ${names}`;
+	const parsed = parsedByRole(authors, 'editor');
+	if (parsed.length === 0) return '';
+	return `edited by ${joinNamesBibliography(parsed, false)}`;
 }
 
 /** Inline editor credit in bibliography (author-present books). */
 export function formatEditorsCreditBibliography(authors: BookAuthorAssignment[]): string {
-	const rows = authorsByRole(authors, 'editor');
-	if (rows.length === 0) return '';
-	const parsed = rows.map((a) => parseAuthorAssignment(a));
-	const names =
-		parsed.length === 1
-			? noteNameOrder(parsed[0]!)
-			: parsed.length === 2
-				? `${noteNameOrder(parsed[0]!)} and ${noteNameOrder(parsed[1]!)}`
-				: parsed.length === 3
-					? `${noteNameOrder(parsed[0]!)}, ${noteNameOrder(parsed[1]!)}, and ${noteNameOrder(parsed[2]!)}`
-					: `${noteNameOrder(parsed[0]!)}, ${parsed
-							.slice(1, -1)
-							.map(noteNameOrder)
-							.join(', ')}, and ${noteNameOrder(parsed[parsed.length - 1]!)}`;
-	return names.endsWith('.') ? `Edited by ${names}` : `Edited by ${names}.`;
+	const parsed = parsedByRole(authors, 'editor');
+	if (parsed.length === 0) return '';
+	return withPeriod(`Edited by ${joinNamesBibliography(parsed, false)}`);
 }
 
 export function formatTranslatorsNote(authors: BookAuthorAssignment[]): string {
-	const rows = authorsByRole(authors, 'translator');
-	if (rows.length === 0) return '';
-	const parsed = rows.map((a) => parseAuthorAssignment(a));
-	const names =
-		parsed.length === 1
-			? noteNameOrder(parsed[0]!)
-			: `${noteNameOrder(parsed[0]!)} et al.`;
-	return `trans. ${names}`;
+	const parsed = parsedByRole(authors, 'translator');
+	if (parsed.length === 0) return '';
+	return `trans. ${joinNamesNote(parsed)}`;
 }
 
 export function formatTranslatorsBibliography(authors: BookAuthorAssignment[]): string {
-	const rows = authorsByRole(authors, 'translator');
-	if (rows.length === 0) return '';
-	const parsed = rows.map((a) => parseAuthorAssignment(a));
-	const names =
-		parsed.length === 1
-			? noteNameOrder(parsed[0]!)
-			: `${noteNameOrder(parsed[0]!)} et al.`;
-	// names may already end with "et al." — avoid "et al.."
-	return names.endsWith('.')
-		? `Translated by ${names}`
-		: `Translated by ${names}.`;
+	const parsed = parsedByRole(authors, 'translator');
+	if (parsed.length === 0) return '';
+	return withPeriod(`Translated by ${joinNamesBibliography(parsed, false)}`);
 }
 
 /** First author last name for bibliography sort. */
