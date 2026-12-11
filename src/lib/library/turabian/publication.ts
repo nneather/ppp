@@ -29,17 +29,104 @@ export function formatTitleWithSubtitle(
 	return `${titlePart}${sub}`;
 }
 
-export function formatEditionSegment(edition: string | null, mode: 'note' | 'bib'): string {
-	const e = (edition ?? '').trim();
-	if (!e) return '';
-	// Pass through stored edition strings (e.g. "2nd ed.", "rev. ed.")
-	if (/ed\.?$/i.test(e) || /edition/i.test(e)) {
-		if (mode === 'bib' && /^[a-z]/.test(e)) {
-			return e.charAt(0).toUpperCase() + e.slice(1);
-		}
-		return e;
+const EDITION_WORD_ORDINALS: Record<string, number> = {
+	first: 1,
+	second: 2,
+	third: 3,
+	fourth: 4,
+	fifth: 5,
+	sixth: 6,
+	seventh: 7,
+	eighth: 8,
+	ninth: 9,
+	tenth: 10,
+	eleventh: 11,
+	twelfth: 12
+};
+
+function ordinal(n: number): string {
+	const mod100 = n % 100;
+	if (mod100 >= 11 && mod100 <= 13) return `${n}th`;
+	switch (n % 10) {
+		case 1:
+			return `${n}st`;
+		case 2:
+			return `${n}nd`;
+		case 3:
+			return `${n}rd`;
+		default:
+			return `${n}th`;
 	}
-	return mode === 'note' ? `${e} ed.` : `${e.charAt(0).toUpperCase() + e.slice(1)} ed.`;
+}
+
+/** Binding / format noise from catalog imports — never an edition statement. */
+const NON_EDITION_RE =
+	/^(unknown binding|paperback|hardcover|hardback|mass market paperback|kindle edition)$/i;
+
+/** Leading words Turabian lowercases in notes ("rev. ed.", "expanded ed."). */
+const LOWERCASE_LEAD_RE = /^(rev\.|expanded|enlarged|corrected|updated|abridged|unabridged|new)\b/i;
+
+/**
+ * Normalize a stored edition string to Turabian §17.1.3 note form
+ * ("rev. ed.", "2nd ed.", "3rd ed.") — lowercase lead, abbreviated.
+ * Returns '' for first editions and binding noise.
+ *
+ * Accepts raw catalog values: "Revised", "rev.", "Second", "2", "3rd",
+ * "2nd ed", "Third edition", "12th Ed", "[1st ed.] — 21".
+ */
+export function normalizeEdition(edition: string | null | undefined): string {
+	let e = (edition ?? '').trim();
+	if (!e) return '';
+	// Import junk: "1st ed. — 21", "Rev. ed edition — Paperback — 6".
+	e = e.replace(/\s+[—–]\s+.*$/, '').trim();
+	// "[1st ed.]" → "1st ed."
+	e = e.replace(/^\[(.*)\]$/, '$1').trim();
+	if (!e || NON_EDITION_RE.test(e)) return '';
+	// "Rev. ed edition" → "Rev. ed."
+	e = e.replace(/\bed\.?\s+edition\b/gi, 'ed.');
+
+	// Bare number or ordinal word / numeric ordinal, optional ed/edition.
+	const simple = e.match(/^(\d+)(?:st|nd|rd|th)?\.?(?:\s+(?:ed\.?|edition))?$/i);
+	if (simple) {
+		const n = Number(simple[1]);
+		return n <= 1 ? '' : `${ordinal(n)} ed.`;
+	}
+	const word = e.match(/^([a-z]+)(?:\s+(?:ed\.?|edition))?$/i);
+	if (word && EDITION_WORD_ORDINALS[word[1]!.toLowerCase()] != null) {
+		const n = EDITION_WORD_ORDINALS[word[1]!.toLowerCase()]!;
+		return n <= 1 ? '' : `${ordinal(n)} ed.`;
+	}
+	if (/^rev(?:ised|\.)?(?:\s+(?:ed\.?|edition))?\.?$/i.test(e)) return 'rev. ed.';
+
+	// General case: abbreviate leading ordinal words / "Revised" and "edition".
+	let out = e;
+	out = out.replace(/^([a-z]+)\b/i, (w) => {
+		const n = EDITION_WORD_ORDINALS[w.toLowerCase()];
+		return n != null ? ordinal(n) : w;
+	});
+	out = out.replace(/^revised\b\.?/i, 'rev.');
+	out = out.replace(/\bedition\b/gi, 'ed.');
+	out = out.replace(/\bed\b(?!\.)/gi, 'ed.');
+	out = out.replace(/\b(ed\.)\.+/g, '$1');
+	// Latin "editio altera" etc. already names the edition.
+	if (!/\bed\.|\beditio\b/i.test(out)) out = `${out} ed.`;
+	if (/^1st ed\.$/i.test(out)) return '';
+	if (LOWERCASE_LEAD_RE.test(out)) out = out.charAt(0).toLowerCase() + out.slice(1);
+	return out;
+}
+
+/**
+ * Turabian edition segment. Note: "rev. ed." / "2nd ed."; bibliography
+ * capitalizes the lead because it follows a period ("Rev. ed.").
+ */
+export function formatEditionSegment(edition: string | null, mode: 'note' | 'bib'): string {
+	const e = normalizeEdition(edition);
+	if (!e) return '';
+	if (mode === 'bib') {
+		const cap = e.charAt(0).toUpperCase() + e.slice(1);
+		return cap.endsWith('.') ? cap : `${cap}.`;
+	}
+	return e;
 }
 
 export function formatPublicationFacts(
@@ -115,19 +202,26 @@ export function formatSeriesSegment(
 	if (!name && !abbr) return '';
 	const seriesLabel = mode === 'note' && abbr ? abbr : name || abbr;
 	let out = seriesLabel;
-	// Multi-vol set in a series (Zimmerli): volume_number is the cited vol, not series enumeration.
-	const commentaryMultiVolSet =
-		resolveCitationSourceType(book) === 'commentary-in-series' &&
-		book.total_volumes != null &&
-		book.total_volumes > 1;
-	if (commentaryMultiVolSet || opts?.citeSet) return out;
-	if (vol && /^\d+$/.test(vol) && name && name !== abbr) {
-		// Series number e.g. "ESV Expository Commentary 3" / Parsons "Texts and Studies in Religion 106"
-		if (!out.includes(vol)) out = `${out} ${vol}`;
-	} else if (vol && mode === 'bib') {
-		out = `${out} ${vol}`;
-	}
-	return out;
+	// Multi-vol set (Zimmerli, ESVEC, Turretin): volume_number is the cited
+	// volume of the set — printed as vol:page / "Vol. N." — never repeated
+	// as a series number.
+	const multiVolSet = book.total_volumes != null && book.total_volumes > 1;
+	if (multiVolSet || opts?.citeSet) return out;
+	if (!vol) return out;
+	// Series numbers: "27", lettered "1A" / "47B", slash "2/335" (WUNT 2).
+	const isSeriesNumber = SERIES_NUMBER_RE.test(vol);
+	if (!(isSeriesNumber && name && name !== abbr) && mode !== 'bib') return out;
+	if (seriesLabelHasNumber(out, vol)) return out;
+	// "WUNT 2" + "335" → "WUNT 2/335" (SBL Handbook §8.4).
+	if (/\s\d+$/.test(out) && /^\d+[A-Za-z]?$/.test(vol)) return `${out}/${vol}`;
+	return `${out} ${vol}`;
+}
+
+const SERIES_NUMBER_RE = /^\d+[A-Za-z]?(?:\/\d+[A-Za-z]?)?$/;
+
+function seriesLabelHasNumber(label: string, vol: string): boolean {
+	const esc = vol.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&');
+	return new RegExp(`(^|[\\s/])${esc}$`).test(label);
 }
 
 export function formatVolumePageNote(book: BookCitationInput, page?: string): string {
