@@ -51,6 +51,11 @@ so it is proposed here, not applied.
    REVOKE EXECUTE ON FUNCTION public.library_compute_author_display(uuid) FROM anon, public;
    REVOKE EXECUTE ON FUNCTION public.normalize_publisher_text(text) FROM anon, public;
    ```
+   Note: `20260709222910` deliberately granted the two denorm functions to
+   `authenticated`. Revoking is still safe: triggers do not check EXECUTE at fire
+   time, the trigger is SECURITY DEFINER (its inner call runs as owner), and no
+   app/edge code calls `library_refresh_book_list_denorm` via rpc. Smoke-test a
+   book edit after applying.
    Keep `app_*` helpers executable by `authenticated` (RLS needs them; the app
    also calls `app_has_module_read` via rpc). Keep the three `library_merge_*`
    (they check owner role internally).
