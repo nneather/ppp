@@ -4,7 +4,7 @@
 -- (largest table here, scripture_references, is ~38k rows).
 -- Intentionally skipped: the ~54 *_created_by FKs. PPP is single-user, every
 -- created_by is the same profile, and nothing queries by it.
--- See docs/decisions/363-db-health-audit.md.
+-- See docs/decisions/364-db-health-audit.md.
 
 -- Library
 CREATE INDEX IF NOT EXISTS idx_books_series_id ON public.books (series_id);
