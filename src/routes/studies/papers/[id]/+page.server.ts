@@ -18,6 +18,10 @@ import {
 	updatePaperAction,
 	updatePaperSourceNotesAction
 } from '$lib/studies/server/paper-actions';
+import {
+	setCommentaryRatingAction,
+	setCommentaryShelfAction
+} from '$lib/sermons/server/commentary-shelf-actions';
 import { loadPaperDetail } from '$lib/studies/server/paper-loaders';
 import { runStudyNoteAction } from '$lib/studies/server/note-route';
 import { loadStudyWorkspace } from '$lib/studies/server/study-workspace';
@@ -92,6 +96,16 @@ export const actions: Actions = {
 		const { user } = await locals.safeGetSession();
 		if (!user) return fail(401, { kind: 'softDeletePaper' as const, message: 'Unauthorized' });
 		return softDeletePaperAction(locals.supabase, await request.formData());
+	},
+	setCommentaryRating: async ({ request, locals }) => {
+		const { user } = await locals.safeGetSession();
+		if (!user) return fail(401, { kind: 'setCommentaryRating' as const, message: 'Unauthorized' });
+		return setCommentaryRatingAction(locals.supabase, user.id, await request.formData());
+	},
+	setCommentaryShelf: async ({ request, locals }) => {
+		const { user } = await locals.safeGetSession();
+		if (!user) return fail(401, { kind: 'setCommentaryShelf' as const, message: 'Unauthorized' });
+		return setCommentaryShelfAction(locals.supabase, user.id, await request.formData());
 	},
 	addPaperSource: async ({ request, locals }) => {
 		const { user } = await locals.safeGetSession();

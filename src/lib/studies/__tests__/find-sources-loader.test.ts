@@ -1,0 +1,210 @@
+import { describe, expect, it, vi } from 'vitest';
+
+vi.mock('$lib/sermons/server/commentary-shelf', () => ({
+	loadCommentaryShelves: vi.fn(async (_supabase: unknown, books: string[]) => ({
+		error: null,
+		shelves: books.map((bibleBook) => ({
+			bibleBook,
+			commentaries: [
+				{
+					kind: 'book',
+					bookId: `comm-${bibleBook}`,
+					essayId: null,
+					title: `Commentary on ${bibleBook}`,
+					authorShort: 'Author',
+					seriesLabel: 'SER',
+					shelfDismissed: false
+				},
+				{
+					kind: 'book',
+					bookId: `parked-${bibleBook}`,
+					essayId: null,
+					title: 'Parked',
+					authorShort: null,
+					seriesLabel: null,
+					shelfDismissed: true
+				}
+			]
+		}))
+	}))
+}));
+
+import { loadFindSources } from '../server/find-sources';
+
+type Rows = Record<string, unknown[]>;
+
+/** Chainable stand-in: every filter returns itself, awaiting yields the table's rows. */
+function fakeSupabase(tables: Rows, rpcRows: unknown[]) {
+	const builder = (table: string) => {
+		const rows = tables[table] ?? [];
+		const chain: Record<string, unknown> = {};
+		const self = new Proxy(chain, {
+			get(_target, prop) {
+				if (prop === 'then') {
+					return (resolve: (v: unknown) => void) => resolve({ data: rows, error: null });
+				}
+				if (prop === 'maybeSingle') {
+					return async () => ({ data: rows[0] ?? null, error: null });
+				}
+				return () => self;
+			}
+		});
+		return self;
+	};
+	return {
+		from: (table: string) => builder(table),
+		rpc: async () => ({ data: rpcRows, error: null })
+	} as never;
+}
+
+const ownedBook = (id: string, title: string, genre: string | null = null) => ({
+	id,
+	title,
+	volume_number: null,
+	genre,
+	owned: true,
+	deleted_at: null,
+	series: null
+});
+
+const PAPER = {
+	id: 'paper-1',
+	title: 'Gold and Pearls',
+	topic: 'Gold and dress: adornment in the New Jerusalem',
+	passage_display: null
+};
+
+const baseTables = (): Rows => ({
+	papers: [PAPER],
+	paper_passages: [
+		{ bible_book: 'Revelation', chapter_start: 21, verse_start: 18, chapter_end: 21, verse_end: 21 }
+	],
+	study_sources: [],
+	books: [ownedBook('bavinck', 'Reformed Dogmatics'), ownedBook('turretin', 'Institutes')],
+	essays: [],
+	book_outline_sections: [],
+	book_authors: [],
+	people: []
+});
+
+const refRows = [
+	{
+		book_id: 'bavinck',
+		essay_id: null,
+		bible_book: 'Revelation',
+		chapter_start: 21,
+		verse_start: 18,
+		chapter_end: 21,
+		verse_end: 21,
+		page_start: '719'
+	},
+	{
+		book_id: 'turretin',
+		essay_id: null,
+		bible_book: 'Revelation',
+		chapter_start: 21,
+		verse_start: null,
+		chapter_end: null,
+		verse_end: null,
+		page_start: '588'
+	}
+];
+
+describe('loadFindSources', () => {
+	it('returns null for a paper that does not exist', async () => {
+		const tables = baseTables();
+		tables.papers = [];
+		expect(await loadFindSources(fakeSupabase(tables, []), 'paper-1', null)).toBeNull();
+	});
+
+	it('marks exact verses and whole chapters, adds commentaries, and skips parked ones', async () => {
+		const result = await loadFindSources(fakeSupabase(baseTables(), refRows), 'paper-1', null);
+		expect(result).not.toBeNull();
+		const byId = new Map(result!.hits.map((hit) => [hit.id, hit]));
+		expect(byId.get('bavinck')!.reasons).toEqual(['exact']);
+		expect(byId.get('turretin')!.reasons).toEqual(['chapter']);
+		expect(byId.get('comm-Revelation')!.reasons).toEqual(['commentary']);
+		expect(byId.has('parked-Revelation')).toBe(false);
+		expect(result!.hits[0]!.id).toBe('bavinck');
+		expect(result!.passageLabel).toBe('Revelation 21:18–21');
+		expect(result!.keywords).toEqual(expect.arrayContaining(['gold', 'dress', 'adorn', 'jerusalem']));
+	});
+
+	it('leaves out what is already attached and reports how many', async () => {
+		const tables = baseTables();
+		tables.study_sources = [{ book_id: 'bavinck', essay_id: null }];
+		const result = await loadFindSources(fakeSupabase(tables, refRows), 'paper-1', null);
+		expect(result!.hits.some((hit) => hit.id === 'bavinck')).toBe(false);
+		expect(result!.attachedHidden).toBe(1);
+	});
+
+	it('ignores books that are not owned', async () => {
+		const tables = baseTables();
+		tables.books = [{ ...ownedBook('bavinck', 'Reformed Dogmatics'), owned: false }];
+		const result = await loadFindSources(fakeSupabase(tables, [refRows[0]]), 'paper-1', null);
+		expect(result!.hits.some((hit) => hit.id === 'bavinck')).toBe(false);
+	});
+
+	it('matches article titles and outline labels, but not literature or mid-word hits', async () => {
+		const tables = baseTables();
+		tables.essays = [
+			{
+				id: 'e-dress',
+				essay_title: 'Dress and Ornamentation',
+				page_start: '232',
+				deleted_at: null,
+				books: ownedBook('abd', 'The Anchor Bible Dictionary', 'Biblical Reference')
+			},
+			{
+				id: 'e-address',
+				essay_title: 'Address, Forms of',
+				page_start: '5',
+				deleted_at: null,
+				books: ownedBook('abd', 'The Anchor Bible Dictionary', 'Biblical Reference')
+			},
+			{
+				id: 'e-novel',
+				essay_title: 'The Gold Bug',
+				page_start: '1',
+				deleted_at: null,
+				books: ownedBook('hc', 'Tales', 'Literature')
+			}
+		];
+		tables.book_outline_sections = [
+			{
+				book_id: 'turretin',
+				label: 'Is the church always splendid in gold?',
+				locator: 'XVIII.9',
+				page_start: 54,
+				books: ownedBook('turretin', 'Institutes')
+			}
+		];
+		const result = await loadFindSources(fakeSupabase(tables, []), 'paper-1', null);
+		const ids = result!.hits.map((hit) => hit.id);
+		expect(ids).toContain('e-dress');
+		expect(ids).not.toContain('e-address');
+		expect(ids).not.toContain('e-novel');
+		const outline = result!.hits.find((hit) => hit.id === 'turretin')!;
+		expect(outline.reasons).toEqual(['outline']);
+		expect(outline.details[0]).toContain('XVIII.9');
+	});
+
+	it('uses typed words instead of the topic', async () => {
+		const result = await loadFindSources(fakeSupabase(baseTables(), []), 'paper-1', 'pearl harlot');
+		expect(result!.keywords).toEqual(['pearl', 'harlot']);
+	});
+
+	it('returns an empty list when the paper has no passage and no topic', async () => {
+		const tables = baseTables();
+		tables.papers = [{ ...PAPER, topic: null }];
+		tables.paper_passages = [];
+		const result = await loadFindSources(fakeSupabase(tables, []), 'paper-1', null);
+		expect(result).toEqual({
+			hits: [],
+			keywords: [],
+			passageLabel: null,
+			attachedHidden: 0,
+			error: null
+		});
+	});
+});

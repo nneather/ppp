@@ -239,6 +239,8 @@
 		footnotePages={data.footnotePages}
 		systematics={data.systematics}
 		systematicsQuery={data.systematicsQuery}
+		topical={data.paper.topical}
+		commentaryShelves={data.commentaryShelves}
 		notes={data.notes}
 		{readingSourceId}
 		onReadingNow={(sourceId) => (readingSourceId = sourceId)}
