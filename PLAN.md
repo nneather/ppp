@@ -1,6 +1,6 @@
 # PLAN.md — Parker's Platform (ppp)
 
-**Last updated:** 2026-12-10 — Library: LCC series ([359](docs/decisions/359-library-lcc-series.md)); academic-core contents + metadata fixes ([358](docs/decisions/358-library-academic-core-contents.md)); earlier: Junius *A Treatise on True Theology* added as not owned ([356](docs/decisions/356-library-junius-true-theology.md)).
+**Last updated:** 2026-12-10 — Library: ISBE (5 vols, 6,836 articles with pages) + IVP DOTP/DNTB lists ([360](docs/decisions/360-library-isbe-and-ivp-lists.md)); Library: LCC series ([359](docs/decisions/359-library-lcc-series.md)); academic-core contents + metadata fixes ([358](docs/decisions/358-library-academic-core-contents.md)); earlier: Junius *A Treatise on True Theology* added as not owned ([356](docs/decisions/356-library-junius-true-theology.md)).
 
 **How to use this file — read this first:**
 
@@ -49,13 +49,11 @@ Operating guide: [AGENTS.md](AGENTS.md). Cursor rules: [.cursor/rules/](.cursor/
 
 ## Recent decisions (last 5 — full archive in `docs/decisions/`)
 
+- [360 — ISBE + IVP lists](docs/decisions/360-library-isbe-and-ivp-lists.md) (2026-12-10) — International Standard Bible Encyclopedia (Eerdmans 1955, 5 vols, Orr) added with 6,836 articles with start/end pages and 2,430 signed contributors (148 new people); IVP DOTP (157) and DNTB (99, partial) article titles loaded.
 - [359 — LCC series](docs/decisions/359-library-lcc-series.md) (2026-12-10) — New series *Library of Christian Classics* (`LCC`, citation on); LCC 3 and LCC 25 attached, notes read "LCC 3". Calvin McNeill/Battles left in its set-series (one series per book).
 - [358 — Academic core contents](docs/decisions/358-library-academic-core-contents.md) (2026-12-10) — Contents added to 14 books/volumes (363 entries: Calvin, Josephus, Philo, LCC 3 and 25, OT Pseudepigrapha 1–2, Bavinck 1–4, Synopsis vol. 1, Show Them No Mercy, Readings from the First-Century World); author/translator roles, publisher and year fixed on 5 books; 5 books flagged for a copyright-page check.
 - [356 — Junius True Theology](docs/decisions/356-library-junius-true-theology.md) (2026-12-10) — Not-owned add: Junius, *A Treatise on True Theology*, trans. David C. Noe (Reformation Heritage Books, 2014, `9781601783417`), Systematic Theology.
 - [355 — Detailed essay search](docs/decisions/355-library-detailed-essay-search.md) (2026-12-10) — `/library` search is books-only with an "N articles also match" hint; new `/library/search` searches article titles + contributors with series/type filters and pagination.
-- [354 — Harvard Classics translators](docs/decisions/354-library-harvard-classics-translators.md) (2026-12-10) — `essay_authors` now allows translators; 261 credits on 205 works (23 volumes) shown as "trans." on contents rows, plus translator links on 8 single-author volumes; K&D vol. 8 gets James Kennedy; two mis-tagged rows fixed.
-- [353 — Reference dictionary entries](docs/decisions/353-library-reference-dictionary-entries.md) (2026-12-10) — ABD: 4,698 articles with volume pages and contributors on the 6 volumes (928 new people); DPL 2nd ed.: 209 article titles with pages. Searchable on /library.
-- [352 — Library Harvard Classics contents](docs/decisions/352-library-harvard-classics-contents.md) (2026-12-10) — Volume numbers 1–51 set; 1,380 works with authors added to the 51 volumes as essay rows (searchable on /library); 230 new people. No page numbers yet.
 
 ---
 
