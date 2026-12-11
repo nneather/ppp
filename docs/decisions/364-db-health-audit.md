@@ -1,4 +1,4 @@
-# 363 — Database health audit (security + performance)
+# 364 — Database health audit (security + performance)
 
 **Date:** 2026-12-10
 **Module:** platform / database
@@ -16,7 +16,7 @@ so it is proposed here, not applied.
 
 ## Built (applied by the PPP bot)
 
-- `20261211040205_db_health_fk_indexes.sql` — 17 additive btree indexes on
+- `20261211040205_db_health_fk_indexes.sql` (its header comment says "363"; renumbered to 364 after a numbering collision, file kept identical to prod) — 17 additive btree indexes on
   foreign keys the app filters/joins on (`books.series_id`,
   `scripture_references.essay_id`, `book_ancient_coverage.*`,
   `book_bible_coverage.bible_book`, `book_topics.essay_id`,
@@ -29,7 +29,7 @@ so it is proposed here, not applied.
 
 ## Proposed (needs independent review — NOT applied)
 
-1. **Wrap RLS helpers in `(SELECT …)`** — `docs/proposals/363-rls-initplan-wrap.sql`
+1. **Wrap RLS helpers in `(SELECT …)`** — `docs/proposals/364-rls-initplan-wrap.sql`
    (145 `ALTER POLICY` statements, generated from live `pg_policies`; parses clean).
    Same logic; Postgres evaluates the helper once per query instead of per row.
    Measured as the owner: counting owned books 524 ms → 2.3 ms. A full
