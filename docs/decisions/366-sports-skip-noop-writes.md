@@ -44,4 +44,14 @@ other writer (cron, scripts, future code):
 
 ## Verification
 
-See the PR description for before/after numbers and the post-apply check.
+Applied to prod as `20261211140144_sports_teams_skip_noop_updates` (additive).
+Checked on prod inside a rolled-back transaction, on one team row:
+
+| Update | Rows written | audit_log rows added |
+|---|---|---|
+| No-op (same values, `updated_at` bumped) | 0 | 0 |
+| Real change (`color`) | 1 | 1 |
+
+`audit_log` had 76,420 `sports_teams` rows before and after (nothing deleted).
+Expected effect: ~860 fewer audit rows (~0.7 MB) per day. Confirm after the next
+daily sync (cron `0 14 * * *` UTC): `audit_log` `sports_teams` count should stay flat.
