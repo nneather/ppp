@@ -542,7 +542,10 @@ export type EssayRow = {
 	essay_title: string;
 	page_start: string | null;
 	page_end: string | null;
+	/** Article-level authors only (`essay_authors.role = 'author'`). */
 	authors: BookAuthorAssignment[];
+	/** Translators credited for this piece (`essay_authors.role = 'translator'`), in credit order. */
+	translators?: BookAuthorAssignment[];
 	created_at: string;
 };
 

@@ -256,7 +256,8 @@ async function syncEssayAuthors(
 	const { data: existing, error: fetchErr } = await supabase
 		.from('essay_authors')
 		.select('person_id, sort_order')
-		.eq('essay_id', essayId);
+		.eq('essay_id', essayId)
+		.eq('role', 'author'); // translator credits are managed separately; never touch them here
 	if (fetchErr) {
 		return { ok: false, message: fetchErr.message ?? 'Could not load essay authors.' };
 	}
@@ -285,7 +286,8 @@ async function syncEssayAuthors(
 			.from('essay_authors')
 			.delete()
 			.eq('essay_id', essayId)
-			.eq('person_id', person_id);
+			.eq('person_id', person_id)
+			.eq('role', 'author');
 		if (error) return { ok: false, message: error.message ?? 'Author remove failed.' };
 	}
 	for (const u of toUpdate) {
@@ -293,7 +295,8 @@ async function syncEssayAuthors(
 			.from('essay_authors')
 			.update({ sort_order: u.sort_order })
 			.eq('essay_id', essayId)
-			.eq('person_id', u.person_id);
+			.eq('person_id', u.person_id)
+			.eq('role', 'author');
 		if (error) return { ok: false, message: error.message ?? 'Author reorder failed.' };
 	}
 	if (toInsert.length > 0) {

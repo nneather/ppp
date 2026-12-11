@@ -372,6 +372,7 @@ export async function loadStudySourceViews(
 	for (const raw of (essaysRes.data ?? []) as unknown[]) {
 		const e = raw as EssayDb;
 		const authors = (e.essay_authors ?? [])
+			.filter((a) => a.role !== 'translator')
 			.slice()
 			.sort((a, b) => a.sort_order - b.sort_order)
 			.map((a) => assignmentFromJunction(a));

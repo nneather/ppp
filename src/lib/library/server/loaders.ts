@@ -1,3 +1,4 @@
+import { essayCreditsLabel } from '$lib/library/essay-credits-label';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import {
 	publisherCanonicalText,
@@ -890,16 +891,19 @@ export async function loadEssaysForBook(
 	return (data ?? [])
 		.map((raw) => {
 			const r = raw as unknown as RawEssayRow;
-			const authors: BookAuthorAssignment[] = (r.essay_authors ?? [])
+			const credits: BookAuthorAssignment[] = (r.essay_authors ?? [])
 				.slice()
 				.sort((a, b) => a.sort_order - b.sort_order)
 				.map((a) => assignmentFromEmbeddedAuthor(a));
+			const authors = credits.filter((a) => a.role !== 'translator');
+			const translators = credits.filter((a) => a.role === 'translator');
 			return {
 				id: r.id,
 				essay_title: r.essay_title,
 				page_start: r.page_start,
 				page_end: r.page_end,
 				authors,
+				translators,
 				created_at: r.created_at
 			} satisfies EssayRow;
 		})
@@ -923,6 +927,7 @@ type RawEssaySearchRow = {
 	essay_authors:
 		| {
 				sort_order: number;
+				role?: string | null;
 				people: {
 					first_name: string | null;
 					middle_name: string | null;
@@ -942,6 +947,7 @@ const ESSAY_SEARCH_SELECT = `
 	books!essays_parent_book_id_fkey ( title ),
 	essay_authors (
 		sort_order,
+		role,
 		people ( first_name, middle_name, last_name, suffix )
 	)
 `;
@@ -956,6 +962,7 @@ const ESSAY_SEARCH_SELECT_OWNED = `
 	books!essays_parent_book_id_fkey!inner ( title, owned, deleted_at ),
 	essay_authors (
 		sort_order,
+		role,
 		people ( first_name, middle_name, last_name, suffix )
 	)
 `;
@@ -969,22 +976,27 @@ function authorsLabelFromEssaySearchEmbed(
 	authors: RawEssaySearchRow['essay_authors']
 ): string | null {
 	if (!authors || authors.length === 0) return null;
-	const labels = authors
-		.slice()
-		.sort((a, b) => a.sort_order - b.sort_order)
-		.map((a) => {
-			const p = a.people;
-			if (!p) return null;
-			const last = (p.last_name ?? '').trim();
-			if (!last) return null;
-			const first = (p.first_name ?? '').trim();
-			const middle = (p.middle_name ?? '').trim();
-			const middleInitial = middle ? `${middle.charAt(0)}.` : '';
-			const parts = [first, middleInitial, last].filter((s) => s.length > 0);
-			return parts.join(' ');
-		})
+	const labelFor = (a: NonNullable<RawEssaySearchRow['essay_authors']>[number]): string | null => {
+		const p = a.people;
+		if (!p) return null;
+		const last = (p.last_name ?? '').trim();
+		if (!last) return null;
+		const first = (p.first_name ?? '').trim();
+		const middle = (p.middle_name ?? '').trim();
+		const middleInitial = middle ? `${middle.charAt(0)}.` : '';
+		const parts = [first, middleInitial, last].filter((s) => s.length > 0);
+		return parts.join(' ');
+	};
+	const sorted = authors.slice().sort((a, b) => a.sort_order - b.sort_order);
+	const authorLabels = sorted
+		.filter((a) => a.role !== 'translator')
+		.map(labelFor)
 		.filter((s): s is string => Boolean(s && s.trim()));
-	return labels.length > 0 ? labels.join(', ') : null;
+	const translatorLabels = sorted
+		.filter((a) => a.role === 'translator')
+		.map(labelFor)
+		.filter((s): s is string => Boolean(s && s.trim()));
+	return essayCreditsLabel(authorLabels, translatorLabels);
 }
 
 function mapEssaySearchRow(raw: RawEssaySearchRow): EssaySearchHit {

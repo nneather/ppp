@@ -28,6 +28,7 @@
 	import { invalidate } from '$app/navigation';
 	import { page } from '$app/state';
 	import type { EssayRow, PersonRow } from '$lib/types/library';
+	import { essayCreditsLabel } from '$lib/library/essay-credits-label';
 	import { cn } from '$lib/utils.js';
 
 	/**
@@ -364,8 +365,10 @@
 	);
 
 	function authorsLabel(essay: EssayRow): string | null {
-		const labels = essay.authors.map((a) => a.person_label).filter(Boolean);
-		return labels.length > 0 ? labels.join(', ') : null;
+		return essayCreditsLabel(
+			essay.authors.map((a) => a.person_label),
+			(essay.translators ?? []).map((a) => a.person_label)
+		);
 	}
 
 	/** Shared page override for essay note/short copy; empty → `[page]` (not stored range). */
