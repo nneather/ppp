@@ -9,7 +9,7 @@
 	import Pencil from '@lucide/svelte/icons/pencil';
 	import Trash from '@lucide/svelte/icons/trash-2';
 	import Upload from '@lucide/svelte/icons/upload';
-	import type { WeekView } from '$lib/types/weekends';
+	import type { WeekSermon, WeekView } from '$lib/types/weekends';
 	import type { ImportResult, WeekendActionResult } from '$lib/weekends/server/actions';
 	import {
 		BUSY_LEVEL_LABELS,
@@ -17,6 +17,7 @@
 		formatWeekSpan,
 		formatWeekend,
 		groupByMonth,
+		isWholeWeekend,
 		isSunday
 	} from '$lib/weekends/weeks';
 	import { cn } from '$lib/utils';
@@ -45,6 +46,19 @@
 		if (w.level === 'light') return 'bg-amber-300';
 		return 'bg-rose-500';
 	}
+
+	function sermonLabel(sm: WeekSermon): string {
+		const venue = (sm.venue_name ?? 'Sermon').replace(/\s+Presbyterian$/, '');
+		const detail = sm.passage_display || sm.topic;
+		return detail ? `${venue} · ${detail}` : venue;
+	}
+
+	const OVERRIDE_OPTIONS = [
+		{ value: 'auto', label: 'Auto' },
+		{ value: 'open', label: 'Open' },
+		{ value: 'light', label: 'Light' },
+		{ value: 'busy', label: 'Busy' }
+	] as const;
 
 	const months = $derived(groupByMonth(data.weeks.map((w) => w.week_of)));
 	const byWeek = $derived(new Map([...data.weeks, ...data.upcoming].map((w) => [w.week_of, w])));
@@ -186,12 +200,24 @@
 								type="button"
 								onclick={() => openWeek(s)}
 								class={cn(
-									'flex size-11 flex-col items-center justify-center rounded-md text-sm font-medium tabular-nums transition-transform active:scale-95 sm:size-12',
+									'relative flex size-11 flex-col items-center justify-center rounded-md text-sm font-medium tabular-nums transition-transform active:scale-95 sm:size-12',
 									levelClass(w),
 									s === data.currentWeek && 'outline-2 outline-offset-2 outline-foreground'
 								)}
-								aria-label={`Weekend ${formatWeekend(s)}: ${w.no_data ? 'no data' : BUSY_LEVEL_LABELS[w.level]}${w.items.length ? `, ${w.items.length} item${w.items.length === 1 ? '' : 's'}` : ''}`}
+								aria-label={`Weekend ${formatWeekend(s)}: ${w.no_data ? 'no data' : BUSY_LEVEL_LABELS[w.level]}${w.items.length ? `, ${w.items.length} item${w.items.length === 1 ? '' : 's'}` : ''}${w.sermons.length ? ', sermon' : ''}${w.override ? ', set by hand' : ''}`}
 							>
+								{#if w.sermons.length > 0}
+									<span
+										class="absolute top-0.5 right-0.5 text-[0.55rem] leading-none font-bold opacity-80"
+										aria-hidden="true">S</span
+									>
+								{/if}
+								{#if w.override}
+									<span
+										class="absolute top-1 left-1 size-1.5 rounded-full bg-current opacity-70"
+										aria-hidden="true"
+									></span>
+								{/if}
 								{Number(s.slice(8, 10))}
 								{#if w.items.length > 0}
 									<span class="text-[0.6rem] leading-none opacity-70">{w.items.length}</span>
@@ -221,7 +247,8 @@
 			</span>
 		{/if}
 		<span class="w-full">
-			Light = one plan or only maybes. Busy = two or more firm plans. Number = Sunday.
+			Busy = two firm plans, or one firm plan that takes the whole weekend. Light = one plan or
+			only maybes. S = sermon. Dot = set by hand.
 		</span>
 	</div>
 
@@ -241,14 +268,18 @@
 							{formatWeekend(w.week_of)}
 						</span>
 						<span class="min-w-0 flex-1 text-sm">
-							{#if w.items.length === 0}
+							{#if w.sermons.length > 0}
+								{#each w.sermons as sm (sm.id)}<span class="font-medium">S: {sermonLabel(sm)}</span
+									>{#if w.items.length > 0}<span class="text-muted-foreground"> · </span>{/if}{/each}
+							{/if}
+							{#if w.items.length === 0 && w.sermons.length === 0}
 								<span class="text-muted-foreground">Open</span>
 							{:else}
-								{#each w.items as it, i (it.id)}<span
+								{#each w.items.filter((x) => !w.merged_item_ids.includes(x.id)) as it, i (it.id)}<span
 										class={cn(it.is_tentative && 'text-muted-foreground italic')}
 									>
 										{it.text}
-									</span>{#if i < w.items.length - 1}<span class="text-muted-foreground">
+									</span>{#if i < w.items.filter((x) => !w.merged_item_ids.includes(x.id)).length - 1}<span class="text-muted-foreground">
 											·
 										</span>{/if}{/each}
 							{/if}
@@ -271,12 +302,69 @@
 				<Sheet.Title>Weekend of {formatWeekend(selected.week_of)}</Sheet.Title>
 				<Sheet.Description>
 					Week of {formatWeekSpan(selected.week_of)}, {selected.week_of.slice(0, 4)} ·
-					{selected.no_data ? 'No data' : BUSY_LEVEL_LABELS[selected.level]}
+					{selected.no_data ? 'No data' : BUSY_LEVEL_LABELS[selected.level]}{selected.override
+						? ' (set by hand)'
+						: ''}
 				</Sheet.Description>
 			</Sheet.Header>
 
 			<div class="flex flex-col gap-4 px-4">
-				{#if selected.items.length === 0}
+				{#if data.isOwner}
+					<form
+						method="POST"
+						action="?/setOverride"
+						use:enhance={submitKeepOpen}
+						class="flex items-center gap-2"
+					>
+						<input type="hidden" name="week_of" value={selected.week_of} />
+						<div
+							class="flex flex-1 rounded-md border border-border p-0.5"
+							role="group"
+							aria-label="Busy level"
+						>
+							{#each OVERRIDE_OPTIONS as opt (opt.value)}
+								{@const active = (selected.override ?? 'auto') === opt.value}
+								<button
+									type="submit"
+									name="level"
+									value={opt.value}
+									disabled={pending}
+									aria-pressed={active}
+									class={cn(
+										'flex-1 rounded px-2 py-1 text-xs font-medium',
+										active ? 'bg-foreground text-background' : 'text-muted-foreground'
+									)}
+								>
+									{opt.value === 'auto'
+										? `Auto (${BUSY_LEVEL_LABELS[selected.auto_level]})`
+										: opt.label}
+								</button>
+							{/each}
+						</div>
+					</form>
+				{/if}
+
+				{#if selected.sermons.length > 0}
+					<ul class="flex flex-col gap-1">
+						{#each selected.sermons as sm (sm.id)}
+							<li>
+								<a
+									href={`/studies/sermons/${sm.id}`}
+									class="flex items-center gap-2 rounded-md border border-border px-3 py-2 text-sm hover:bg-muted/60"
+								>
+									<span
+										class="rounded bg-foreground px-1.5 py-0.5 text-[0.65rem] font-bold text-background"
+										>S</span
+									>
+									<span class="min-w-0 flex-1">{sermonLabel(sm)}</span>
+									<span class="text-xs text-muted-foreground tabular-nums">{sm.preached_on.slice(5)}</span>
+								</a>
+							</li>
+						{/each}
+					</ul>
+				{/if}
+
+				{#if selected.items.length === 0 && selected.sermons.length === 0}
 					<p class="text-sm text-muted-foreground">Nothing planned.</p>
 				{:else}
 					<ul class="flex flex-col divide-y divide-border rounded-md border border-border">
@@ -292,7 +380,7 @@
 										<input type="hidden" name="id" value={it.id} />
 										<input type="hidden" name="week_of" value={selected.week_of} />
 										<Input name="text" value={it.text} maxlength={300} aria-label="Item text" />
-										<div class="flex items-center justify-between gap-2">
+										<div class="flex flex-wrap items-center justify-between gap-2">
 											<label class="flex items-center gap-2 text-sm">
 												<input
 													type="checkbox"
@@ -300,6 +388,14 @@
 													checked={it.is_tentative}
 													class="size-4"
 												/> Maybe
+											</label>
+											<label class="flex items-center gap-2 text-sm">
+												<input
+													type="checkbox"
+													name="whole_weekend"
+													checked={it.whole_weekend}
+													class="size-4"
+												/> Whole weekend
 											</label>
 											<div class="flex gap-2">
 												<Button
@@ -343,6 +439,12 @@
 										)}
 									>
 										{it.text}
+										{#if !it.is_tentative && isWholeWeekend(it, selected.week_of)}
+											<span class="ml-1 text-xs text-muted-foreground not-italic">· whole weekend</span>
+										{/if}
+										{#if selected.merged_item_ids.includes(it.id)}
+											<span class="ml-1 text-xs text-muted-foreground not-italic">· same as sermon</span>
+										{/if}
 									</span>
 									{#if data.isOwner}
 										<Button

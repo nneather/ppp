@@ -16,6 +16,7 @@ export type WeekendActionKind =
 	| 'toggleTentative'
 	| 'deleteItem'
 	| 'saveNote'
+	| 'setOverride'
 	| 'previewImport'
 	| 'saveImport';
 
@@ -107,7 +108,12 @@ export async function updateItemAction(supabase: SupabaseClient, fd: FormData) {
 
 	const { error } = await supabase
 		.from('weekend_items')
-		.update({ text, is_tentative, ...itemDates(text, weekOf) })
+		.update({
+			text,
+			is_tentative,
+			whole_weekend: bool(fd, 'whole_weekend'),
+			...itemDates(text, weekOf)
+		})
 		.eq('id', id)
 		.is('deleted_at', null);
 	if (error) return fail(500, { kind, itemId: id, message: error.message });
@@ -139,6 +145,23 @@ export async function deleteItemAction(supabase: SupabaseClient, fd: FormData) {
 		.is('deleted_at', null);
 	if (error) return fail(500, { kind, itemId: id, message: error.message });
 	return { kind, success: true, itemId: id } satisfies WeekendActionResult;
+}
+
+/** Week-level busy override: 'open' | 'light' | 'busy', or 'auto' to clear. */
+export async function setOverrideAction(supabase: SupabaseClient, fd: FormData, userId: string) {
+	const kind = 'setOverride' as const;
+	const weekOf = str(fd, 'week_of');
+	if (!isSunday(weekOf)) return bad(kind, 'Pick a week.');
+	const raw = str(fd, 'level');
+	if (!['auto', 'open', 'light', 'busy'].includes(raw)) return bad(kind, 'Pick a level.', { weekOf });
+	const week = await ensureWeek(supabase, weekOf, userId);
+	if ('error' in week) return fail(500, { kind, weekOf, message: week.error });
+	const { error } = await supabase
+		.from('weekends')
+		.update({ busy_override: raw === 'auto' ? null : raw })
+		.eq('id', week.id);
+	if (error) return fail(500, { kind, weekOf, message: error.message });
+	return { kind, success: true, weekOf } satisfies WeekendActionResult;
 }
 
 export async function saveNoteAction(supabase: SupabaseClient, fd: FormData, userId: string) {

@@ -8,18 +8,103 @@
 
 export type BusyLevel = 'open' | 'light' | 'busy';
 
-export type WeekItemLike = { is_tentative: boolean };
+export type WeekItemLike = {
+	is_tentative: boolean;
+	text?: string;
+	starts_on?: string | null;
+	ends_on?: string | null;
+	/** Set by hand in the item editor (decision 370). */
+	whole_weekend?: boolean;
+};
+
+/** A sermon on this week, from the sermons table (counts as one firm plan). */
+export type WeekSermonLike = { venue_name: string | null };
 
 /**
- * Busy level for one week (decision 369):
- * - open  — no items
- * - light — exactly one firm item, or only tentative items
- * - busy  — two or more firm items
+ * True when a dated plan spans 2+ days and touches that weekend's Saturday or
+ * Sunday (Timothy Thu–Sun, NCAA Thu–Sat). Weekday-only spans (TGC Mon–Wed,
+ * ETS Tue–Thu, GA Mon–Fri) do not count.
  */
-export function busyLevel(items: readonly WeekItemLike[]): BusyLevel {
-	if (items.length === 0) return 'open';
-	const firm = items.filter((i) => !i.is_tentative).length;
-	return firm >= 2 ? 'busy' : 'light';
+export function coversWeekend(item: WeekItemLike, sunday: string): boolean {
+	const s = item.starts_on;
+	const e = item.ends_on;
+	if (!s || !e || e <= s) return false;
+	const sat = addDays(sunday, -1);
+	return s <= sunday && e >= sat;
+}
+
+export function isWholeWeekend(item: WeekItemLike, sunday?: string): boolean {
+	if (item.whole_weekend) return true;
+	return sunday != null && coversWeekend(item, sunday);
+}
+
+const VENUE_STOPWORDS = new Set(['presbyterian', 'pres', 'church', 'the', 'of', 'mt', 'st']);
+
+/** Consonant skeleton, so "Grandcoate" (his lists) matches "Grandcote" (venue). */
+function skeleton(word: string): string {
+	return word
+		.toLowerCase()
+		.replace(/[^a-z]/g, '')
+		.replace(/[aeiou]/g, '');
+}
+
+/** The distinctive word of a venue name: "Mt. Zion Presbyterian" → "zion". */
+export function venueKeyword(venue: string | null): string | null {
+	if (!venue) return null;
+	for (const raw of venue.split(/[\s,]+/)) {
+		const w = raw.toLowerCase().replace(/[^a-z&]/g, '');
+		if (w.replace(/&/g, '').length < 3 || VENUE_STOPWORDS.has(w)) continue;
+		return w;
+	}
+	return null;
+}
+
+/**
+ * True when a list item is the same event as a sermon row on that week
+ * ("Mt. Zion (Mark 9:2-13)" vs a sermon at Mt. Zion Presbyterian).
+ */
+export function itemMatchesSermon(item: WeekItemLike, sermon: WeekSermonLike): boolean {
+	const key = venueKeyword(sermon.venue_name);
+	if (!key || !item.text) return false;
+	const k = skeleton(key);
+	if (!k) return false;
+	const text = item.text.replace(/\([^)]*\)/g, ' ');
+	return text.split(/[\s,/.]+/).some((w) => w.length >= 3 && skeleton(w) === k);
+}
+
+/** Firm items that are not the same event as one of the week's sermons. */
+export function firmItemsBesideSermons<T extends WeekItemLike>(
+	items: readonly T[],
+	sermons: readonly WeekSermonLike[] = []
+): { kept: T[]; merged: T[] } {
+	const kept: T[] = [];
+	const merged: T[] = [];
+	for (const it of items) {
+		if (it.is_tentative) continue;
+		if (sermons.some((s) => itemMatchesSermon(it, s))) merged.push(it);
+		else kept.push(it);
+	}
+	return { kept, merged };
+}
+
+/**
+ * Busy level for one week (decisions 369, 370):
+ * - open  — no items and no sermon
+ * - busy  — 2+ firm plans (a sermon counts as one; a list item naming the
+ *           sermon's church is the same plan), OR any one firm whole-weekend
+ *           plan (date range over Sat/Sun, or marked by hand)
+ * - light — anything else (one firm plan, or only maybes)
+ */
+export function busyLevel(
+	items: readonly WeekItemLike[],
+	opts: { sunday?: string; sermons?: readonly WeekSermonLike[] } = {}
+): BusyLevel {
+	const sermons = opts.sermons ?? [];
+	if (items.length === 0 && sermons.length === 0) return 'open';
+	const { kept } = firmItemsBesideSermons(items, sermons);
+	if (kept.length + sermons.length >= 2) return 'busy';
+	if (kept.some((i) => isWholeWeekend(i, opts.sunday))) return 'busy';
+	return 'light';
 }
 
 export const BUSY_LEVEL_LABELS: Record<BusyLevel, string> = {
@@ -112,13 +197,21 @@ export function sundaysInYear(year: number): string[] {
 	return sundaysBetween(first, last).filter((s) => s.startsWith(`${year}-`));
 }
 
-/** Default rolling window: a few weeks back, about six months ahead. */
-export const ROLLING_WEEKS_BACK = 8;
-export const ROLLING_WEEKS_AHEAD = 26;
+/** Default rolling window: this month plus the next five (six month rows). */
+export const ROLLING_MONTHS = 6;
 
+/**
+ * Sundays from the first week of the current month through the last week of
+ * the month ROLLING_MONTHS later minus one (Dec 2026 → Dec 6 … May 30).
+ * Month rows group by the Sunday's month, so the first Sunday on or after the
+ * 1st opens the row.
+ */
 export function rollingSundays(todayYmd: string): string[] {
-	const cur = weekKeyFor(todayYmd);
-	return sundaysBetween(addWeeks(cur, -ROLLING_WEEKS_BACK), addWeeks(cur, ROLLING_WEEKS_AHEAD));
+	const y = Number(todayYmd.slice(0, 4));
+	const m = Number(todayYmd.slice(5, 7)) - 1;
+	const first = toYmd(new Date(Date.UTC(y, m, 1, 12)));
+	const after = toYmd(new Date(Date.UTC(y, m + ROLLING_MONTHS, 1, 12)));
+	return sundaysBetween(weekKeyFor(first), addWeeks(weekKeyFor(after), -1));
 }
 
 const MONTH_SHORT = [
