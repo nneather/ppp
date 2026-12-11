@@ -316,6 +316,28 @@ describe('formatFootnote', () => {
 		);
 	});
 
+	it('formats Junius True Theology (not-owned add, decision 356)', () => {
+		const b = book({
+			title: 'A Treatise on True Theology',
+			subtitle: 'With the Life of Franciscus Junius',
+			genre: 'Systematic Theology',
+			original_year: 1594,
+			authors: [
+				{ person_id: 'a1', person_label: 'Franciscus Junius', role: 'author', sort_order: 0 },
+				{ person_id: 't1', person_label: 'David C. Noe', role: 'translator', sort_order: 1 }
+			],
+			publisher: 'Reformation Heritage Books',
+			publisher_location: 'Grand Rapids, MI',
+			year: 2014
+		});
+		expect(formatFootnote(b, { page: '164–65' }).plain).toBe(
+			'Franciscus Junius, A Treatise on True Theology: With the Life of Franciscus Junius, trans. David C. Noe (Grand Rapids, MI: Reformation Heritage Books, 2014), 164–65.'
+		);
+		expect(formatBibliography(b).plain).toBe(
+			'Junius, Franciscus. A Treatise on True Theology: With the Life of Franciscus Junius. Translated by David C. Noe. Grand Rapids, MI: Reformation Heritage Books, 2014.'
+		);
+	});
+
 	it('formats book with author and editor (Lewis)', () => {
 		const b = book({
 			title: 'Christian Reflections',
