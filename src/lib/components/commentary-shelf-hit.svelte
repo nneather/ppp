@@ -1,10 +1,10 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
 	import type { SubmitFunction } from '@sveltejs/kit';
-	import BookRatingScale from '$lib/components/book-rating-scale.svelte';
-	import { Button } from '$lib/components/ui/button';
-	import { formatHitRate } from '$lib/studies/hit-rate';
-	import type { ByBookShelfHit } from '$lib/types/sermons';
+	import BookRatingScale from '#lib/components/book-rating-scale.svelte';
+	import { Button } from '#lib/components/ui/button/index.ts';
+	import { formatHitRate } from '#lib/studies/hit-rate.ts';
+	import type { ByBookShelfHit } from '#lib/types/sermons.ts';
 	import Star from '@lucide/svelte/icons/star';
 
 	let {

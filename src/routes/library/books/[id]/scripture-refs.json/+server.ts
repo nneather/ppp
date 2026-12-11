@@ -4,9 +4,9 @@ import {
 	loadScriptureIndexCounts,
 	loadScriptureIndexRows,
 	locateScriptureRef
-} from '$lib/library/server/scripture-index-loaders';
-import { loadSetVolumeBooks } from '$lib/library/server/systematics-loaders';
-import { aggregateScriptureCounts } from '$lib/library/scripture-index';
+} from '#lib/library/server/scripture-index-loaders.ts';
+import { loadSetVolumeBooks } from '#lib/library/server/systematics-loaders.ts';
+import { aggregateScriptureCounts } from '#lib/library/scripture-index.ts';
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 

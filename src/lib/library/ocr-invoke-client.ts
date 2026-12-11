@@ -1,5 +1,5 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
-import type { OcrScriptureExtractResponse } from '$lib/library/ocr-scripture-refs';
+import type { OcrScriptureExtractResponse } from '#lib/library/ocr-scripture-refs.ts';
 
 /** Edge Functions return `{ error: string }` on non-2xx; supabase-js may surface it on `data`. */
 export function ocrInvokeDataError(data: unknown): string | null {

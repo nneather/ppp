@@ -4,7 +4,7 @@ import {
 	overflowFilterGenres,
 	primaryFilterGenres
 } from '../list-filter-genres';
-import { GENRES } from '$lib/types/library';
+import { GENRES } from '#lib/types/library.ts';
 
 describe('list-filter-genres', () => {
 	it('primary row is the curated top list when nothing is active', () => {

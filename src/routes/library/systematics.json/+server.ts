@@ -1,6 +1,6 @@
 import { error, json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
-import { loadSystematicsForPassage } from '$lib/library/server/systematics-loaders';
+import { loadSystematicsForPassage } from '#lib/library/server/systematics-loaders.ts';
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 

@@ -1,4 +1,4 @@
-import { CONTEXT_TYPES, type ContextType } from '$lib/types/sermons';
+import { CONTEXT_TYPES, type ContextType } from '#lib/types/sermons.ts';
 
 export function parseContextType(raw: string | null | undefined): ContextType | null {
 	if (!raw) return null;

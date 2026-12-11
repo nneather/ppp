@@ -2,15 +2,15 @@
 	import { beforeNavigate, goto, invalidate } from '$app/navigation';
 	import { browser } from '$app/environment';
 	import { onMount } from 'svelte';
-	import BookForm from '$lib/components/book-form.svelte';
-	import ConfirmDialog from '$lib/components/confirm-dialog.svelte';
+	import BookForm from '#lib/components/book-form.svelte';
+	import ConfirmDialog from '#lib/components/confirm-dialog.svelte';
 	import {
 		LIBRARY_OL_PREFILL_KEY,
 		type OpenLibraryBookPrefill
-	} from '$lib/library/open-library-prefill';
-	import { LIBRARY_SCAN_SESSION_KEY } from '$lib/library/scan-session';
+	} from '#lib/library/open-library-prefill.ts';
+	import { LIBRARY_SCAN_SESSION_KEY } from '#lib/library/scan-session.ts';
 	import BookOpen from '@lucide/svelte/icons/book-open';
-	import PageHeader from '$lib/components/page-header.svelte';
+	import PageHeader from '#lib/components/page-header.svelte';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();

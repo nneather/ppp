@@ -1,13 +1,13 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
-	import { Button } from '$lib/components/ui/button';
-	import { Input } from '$lib/components/ui/input';
+	import { Button } from '#lib/components/ui/button/index.ts';
+	import { Input } from '#lib/components/ui/input/index.ts';
 	import {
 		ruleChipLabel,
 		type ResolvedMember,
 		type ResourceSetRule,
 		type SetMemberAuthor
-	} from '$lib/studies/resource-sets';
+	} from '#lib/studies/resource-sets.ts';
 
 	type MoveTarget = { id: string; name: string; sectionName: string | null };
 

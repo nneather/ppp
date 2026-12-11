@@ -3,10 +3,10 @@
 	import { invalidate } from '$app/navigation';
 	import type { SubmitFunction } from '@sveltejs/kit';
 	import { untrack } from 'svelte';
-	import { Button } from '$lib/components/ui/button';
-	import { Input } from '$lib/components/ui/input';
-	import { Label } from '$lib/components/ui/label';
-	import * as Dialog from '$lib/components/ui/dialog';
+	import { Button } from '#lib/components/ui/button/index.ts';
+	import { Input } from '#lib/components/ui/input/index.ts';
+	import { Label } from '#lib/components/ui/label/index.ts';
+	import * as Dialog from '#lib/components/ui/dialog/index.ts';
 	import {
 		SUGGESTION_REASON_LABELS,
 		importChecklistLead,
@@ -16,10 +16,10 @@
 		type ImportChecklistSort,
 		type ImportSetSection,
 		type SetSuggestion
-	} from '$lib/studies/import-suggest';
-	import { bibleBookFromRules, testamentOfBibleBook } from '$lib/studies/resource-sets';
-	import { GENRES } from '$lib/types/library';
-	import { cn } from '$lib/utils';
+	} from '#lib/studies/import-suggest.ts';
+	import { bibleBookFromRules, testamentOfBibleBook } from '#lib/studies/resource-sets.ts';
+	import { GENRES } from '#lib/types/library.ts';
+	import { cn } from '#lib/utils.ts';
 	import ChevronDown from '@lucide/svelte/icons/chevron-down';
 	import ChevronRight from '@lucide/svelte/icons/chevron-right';
 

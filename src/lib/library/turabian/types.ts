@@ -4,7 +4,7 @@ import type {
 	Language,
 	ReviewSlice,
 	WorkType
-} from '$lib/types/library';
+} from '#lib/types/library.ts';
 
 export type { ReviewSlice };
 

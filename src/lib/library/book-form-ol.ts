@@ -1,12 +1,12 @@
-import type { OlApplyKey } from '$lib/components/book-ol-refresh-dialog.svelte';
-import type { OpenLibraryBookPrefill } from '$lib/library/open-library-prefill';
+import type { OlApplyKey } from '#lib/components/book-ol-refresh-dialog.svelte';
+import type { OpenLibraryBookPrefill } from '#lib/library/open-library-prefill.ts';
 import {
 	matchPersonExact,
 	matchPersonFuzzyCandidates,
 	matchSeries,
 	splitAuthorString
-} from '$lib/library/match';
-import type { AuthorRole, PersonRow, SeriesRow } from '$lib/types/library';
+} from '#lib/library/match.ts';
+import type { AuthorRole, PersonRow, SeriesRow } from '#lib/types/library.ts';
 
 export type BookAuthorRow = {
 	key: string;

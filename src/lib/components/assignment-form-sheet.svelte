@@ -4,12 +4,12 @@
 	import type { SubmitFunction } from '@sveltejs/kit';
 	import { untrack } from 'svelte';
 	import FileText from '@lucide/svelte/icons/file-text';
-	import { Button } from '$lib/components/ui/button';
-	import { Input } from '$lib/components/ui/input';
-	import { Label } from '$lib/components/ui/label';
-	import * as Sheet from '$lib/components/ui/sheet';
-	import * as Select from '$lib/components/ui/select';
-	import { parentPickerOptions } from '$lib/classwork/parent-picker';
+	import { Button } from '#lib/components/ui/button/index.ts';
+	import { Input } from '#lib/components/ui/input/index.ts';
+	import { Label } from '#lib/components/ui/label/index.ts';
+	import * as Sheet from '#lib/components/ui/sheet/index.ts';
+	import * as Select from '#lib/components/ui/select/index.ts';
+	import { parentPickerOptions } from '#lib/classwork/parent-picker.ts';
 	import {
 		ASSIGNMENT_KINDS,
 		ASSIGNMENT_KIND_LABELS,
@@ -19,7 +19,7 @@
 		type AssignmentListRow,
 		type AssignmentStatus,
 		type CourseRow
-	} from '$lib/types/classwork';
+	} from '#lib/types/classwork.ts';
 
 	const NONE = '__none__';
 

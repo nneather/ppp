@@ -9,8 +9,8 @@ import {
 	type ProjectFilters,
 	type ProjectNode,
 	type TrendDirection
-} from '$lib/types/projects';
-import { isProjectDeferred } from '$lib/projects/deferred';
+} from '#lib/types/projects.ts';
+import { isProjectDeferred } from '#lib/projects/deferred.ts';
 
 export const ATTENTION_HEALTH = new Set<HealthStatus>(['watch', 'serious', 'critical']);
 

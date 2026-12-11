@@ -1,6 +1,6 @@
 <script lang="ts">
-	import PageHeader from '$lib/components/page-header.svelte';
-	import ResourceSetReview from '$lib/components/resource-set-review.svelte';
+	import PageHeader from '#lib/components/page-header.svelte';
+	import ResourceSetReview from '#lib/components/resource-set-review.svelte';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();

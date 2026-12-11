@@ -17,22 +17,22 @@ import {
 	softDeletePaperGroupAction,
 	updatePaperAction,
 	updatePaperSourceNotesAction
-} from '$lib/studies/server/paper-actions';
+} from '#lib/studies/server/paper-actions.ts';
 import {
 	setCommentaryRatingAction,
 	setCommentaryShelfAction
-} from '$lib/sermons/server/commentary-shelf-actions';
-import { loadPaperDetail } from '$lib/studies/server/paper-loaders';
-import { runStudyNoteAction } from '$lib/studies/server/note-route';
-import { loadStudyWorkspace } from '$lib/studies/server/study-workspace';
+} from '#lib/sermons/server/commentary-shelf-actions.ts';
+import { loadPaperDetail } from '#lib/studies/server/paper-loaders.ts';
+import { runStudyNoteAction } from '#lib/studies/server/note-route.ts';
+import { loadStudyWorkspace } from '#lib/studies/server/study-workspace.ts';
 import {
 	createResourceSetAction,
 	removeSetMemberAction,
 	restoreSetMemberAction,
 	saveGroupAsSetAction
-} from '$lib/studies/server/resource-set-actions';
-import { loadAssignments, loadCourses } from '$lib/classwork/server/loaders';
-import { ymdInChicago } from '$lib/invoicing/chicago-date';
+} from '#lib/studies/server/resource-set-actions.ts';
+import { loadAssignments, loadCourses } from '#lib/classwork/server/loaders.ts';
+import { ymdInChicago } from '#lib/invoicing/chicago-date.ts';
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 

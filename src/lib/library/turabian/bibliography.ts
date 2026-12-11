@@ -1,4 +1,4 @@
-import { titleSortKey } from '$lib/library/title-sort';
+import { titleSortKey } from '#lib/library/title-sort.ts';
 import { formatBibliography } from './format';
 import { bibliographySortLastName } from './names';
 import type { BibliographySortKey, BookCitationInput, CitationFormatted } from './types';

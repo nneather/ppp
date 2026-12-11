@@ -7,8 +7,8 @@ import {
 	summarizeAnalyticsSeries,
 	sumOneOffMoney,
 	type AnalyticsEntryInput
-} from '$lib/invoicing/analytics';
-import { ymdInChicago } from '$lib/invoicing/chicago-date';
+} from '#lib/invoicing/analytics.ts';
+import { ymdInChicago } from '#lib/invoicing/chicago-date.ts';
 import type { PageServerLoad } from './$types';
 
 export type AnalyticsClientOption = {

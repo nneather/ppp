@@ -1,4 +1,4 @@
-import { normalizePublisherLocationTurabian } from '$lib/library/publisher-location';
+import { normalizePublisherLocationTurabian } from '#lib/library/publisher-location.ts';
 import { resolveCitationSourceType } from './dispatch';
 import type { BookCitationInput } from './types';
 

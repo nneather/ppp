@@ -1,6 +1,6 @@
 import { error, redirect } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
-import { buildLibraryBooksTsv } from '$lib/library/server/books-csv';
+import { buildLibraryBooksTsv } from '#lib/library/server/books-csv.ts';
 
 export const GET: RequestHandler = async ({ locals }) => {
 	const { user } = await locals.safeGetSession();

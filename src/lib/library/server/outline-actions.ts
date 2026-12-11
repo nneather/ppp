@@ -1,6 +1,6 @@
 import { fail } from '@sveltejs/kit';
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { parseOutlineTsv } from '$lib/library/outline';
+import { parseOutlineTsv } from '#lib/library/outline.ts';
 
 /**
  * Server helpers for `book_outline_sections` — per-volume TOC nodes

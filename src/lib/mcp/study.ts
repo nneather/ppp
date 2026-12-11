@@ -3,7 +3,7 @@
  * Exact id, then unique exact / prefix / substring on the label, title, passage, or topic.
  */
 
-import { paperDisplayLead } from '$lib/studies/paper-display';
+import { paperDisplayLead } from '#lib/studies/paper-display.ts';
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 

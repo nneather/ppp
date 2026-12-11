@@ -1,6 +1,6 @@
 import { error, json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
-import { loadAllTopicCounts } from '$lib/library/server/loaders';
+import { loadAllTopicCounts } from '#lib/library/server/loaders.ts';
 
 /** Global topic vocabulary for `<BookTopicForm>` typo gate — lazy-loaded from book detail. */
 export const GET: RequestHandler = async ({ locals }) => {

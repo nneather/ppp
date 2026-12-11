@@ -1,7 +1,7 @@
 import { error, json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
-import { loadStudyImportMeta } from '$lib/studies/server/study-workspace';
-import type { StudyParent } from '$lib/studies/study-parent';
+import { loadStudyImportMeta } from '#lib/studies/server/study-workspace.ts';
+import type { StudyParent } from '#lib/studies/study-parent.ts';
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 

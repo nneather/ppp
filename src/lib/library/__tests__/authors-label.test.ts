@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { authorsLabelForBook } from '$lib/library/authors-label';
-import type { PersonRow } from '$lib/types/library';
+import { authorsLabelForBook } from '#lib/library/authors-label.ts';
+import type { PersonRow } from '#lib/types/library.ts';
 
 function person(id: string, last: string, first?: string): PersonRow {
 	return {

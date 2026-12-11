@@ -1,9 +1,9 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
 	import { invalidate } from '$app/navigation';
-	import { Button } from '$lib/components/ui/button';
-	import { SPORTS_LEAGUE_LABELS, type SportsTeamRow } from '$lib/types/sports';
-	import { cn } from '$lib/utils';
+	import { Button } from '#lib/components/ui/button/index.ts';
+	import { SPORTS_LEAGUE_LABELS, type SportsTeamRow } from '#lib/types/sports.ts';
+	import { cn } from '#lib/utils.ts';
 	import Star from '@lucide/svelte/icons/star';
 
 	let { teams, isOwner }: { teams: SportsTeamRow[]; isOwner: boolean } = $props();

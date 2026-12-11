@@ -5,7 +5,7 @@
  *   "Proverbs 14:17, 29; 15:1; 16:32" (book once, chapter:verse clusters).
  */
 
-import { BIBLE_BOOK_NAMES } from '$lib/library/bible-book-names';
+import { BIBLE_BOOK_NAMES } from '#lib/library/bible-book-names.ts';
 
 export type ParsedSermonPassage = {
 	bible_book: string;

@@ -1,7 +1,7 @@
 <script lang="ts">
 	import Sparkles from '@lucide/svelte/icons/sparkles';
-	import { GENRES } from '$lib/types/library';
-	import type { Genre } from '$lib/types/library';
+	import { GENRES } from '#lib/types/library.ts';
+	import type { Genre } from '#lib/types/library.ts';
 
 	/**
 	 * Genre Sprint fast lane: one tap on a chip both sets the genre and

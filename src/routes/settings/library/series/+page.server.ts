@@ -1,12 +1,12 @@
 import { redirect, fail } from '@sveltejs/kit';
 import type { Actions, PageServerLoad } from './$types';
-import type { SeriesRow } from '$lib/types/library';
-import { fetchLiveBookCountsBySeriesId } from '$lib/library/server/series-settings-book-counts';
+import type { SeriesRow } from '#lib/types/library.ts';
+import { fetchLiveBookCountsBySeriesId } from '#lib/library/server/series-settings-book-counts.ts';
 import {
 	createSeriesSettingsAction,
 	softDeleteSeriesSettingsAction,
 	updateSeriesSettingsAction
-} from '$lib/library/server/series-settings-actions';
+} from '#lib/library/server/series-settings-actions.ts';
 
 export type SeriesSettingsListRow = SeriesRow & {
 	book_count: number;

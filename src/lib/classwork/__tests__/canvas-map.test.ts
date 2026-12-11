@@ -9,7 +9,7 @@ import {
 	parseCanvasCourseName,
 	skipAssignment,
 	skipCourse
-} from '$lib/classwork/canvas-map';
+} from '#lib/classwork/canvas-map.ts';
 
 describe('formatCanvasTerm', () => {
 	it('maps FA-26 to Fall 2026', () => {

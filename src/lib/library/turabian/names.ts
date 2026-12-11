@@ -1,4 +1,4 @@
-import type { BookAuthorAssignment } from '$lib/types/library';
+import type { BookAuthorAssignment } from '#lib/types/library.ts';
 
 export type ParsedName = {
 	first: string;

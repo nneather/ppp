@@ -1,4 +1,4 @@
-import { citeableSetMembers, type ResolvedMember } from '$lib/studies/resource-sets';
+import { citeableSetMembers, type ResolvedMember } from '#lib/studies/resource-sets.ts';
 
 export type DefaultAttachSource = {
 	bookId: string | null;

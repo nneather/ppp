@@ -1,4 +1,4 @@
-import type { AssignmentListRow } from '$lib/types/classwork';
+import type { AssignmentListRow } from '#lib/types/classwork.ts';
 
 export type PickerOption = { value: string; label: string; hint?: string };
 

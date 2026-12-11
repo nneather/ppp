@@ -3,18 +3,18 @@
 	import { enhance } from '$app/forms';
 	import type { SubmitFunction } from '@sveltejs/kit';
 	import ChevronRight from '@lucide/svelte/icons/chevron-right';
-	import { Button } from '$lib/components/ui/button';
-	import { Input } from '$lib/components/ui/input';
-	import { Label } from '$lib/components/ui/label';
+	import { Button } from '#lib/components/ui/button/index.ts';
+	import { Input } from '#lib/components/ui/input/index.ts';
+	import { Label } from '#lib/components/ui/label/index.ts';
 	import {
 		filterResourceSetItems,
 		resourceSetListLabel,
 		testamentOfBibleBook,
 		type ResourceSetListItem,
 		type ResourceSetSectionGroup
-	} from '$lib/studies/resource-sets';
-	import { GENRES } from '$lib/types/library';
-	import { cn } from '$lib/utils';
+	} from '#lib/studies/resource-sets.ts';
+	import { GENRES } from '#lib/types/library.ts';
+	import { cn } from '#lib/utils.ts';
 
 	type FormState = {
 		kind?: string;

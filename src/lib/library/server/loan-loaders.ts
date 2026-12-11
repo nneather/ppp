@@ -1,7 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
-import type { Database } from '$lib/types/database';
-import { canCheckOutCopy } from '$lib/email/loans';
-import type { LoanBookHit, LoanCardModel, LoanContactHit, LoanReminderModel } from '$lib/types/loans';
+import type { Database } from '#lib/types/database.ts';
+import { canCheckOutCopy } from '#lib/email/loans.ts';
+import type { LoanBookHit, LoanCardModel, LoanContactHit, LoanReminderModel } from '#lib/types/loans.ts';
 
 type Db = SupabaseClient<Database>;
 

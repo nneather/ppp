@@ -2,10 +2,10 @@
 	import { beforeNavigate, goto, invalidate } from '$app/navigation';
 	import { browser } from '$app/environment';
 	import { page } from '$app/state';
-	import BookForm from '$lib/components/book-form.svelte';
-	import ConfirmDialog from '$lib/components/confirm-dialog.svelte';
+	import BookForm from '#lib/components/book-form.svelte';
+	import ConfirmDialog from '#lib/components/confirm-dialog.svelte';
 	import Pencil from '@lucide/svelte/icons/pencil';
-	import PageHeader from '$lib/components/page-header.svelte';
+	import PageHeader from '#lib/components/page-header.svelte';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();

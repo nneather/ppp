@@ -1,4 +1,4 @@
-import type { HealthStatus } from '$lib/types/projects';
+import type { HealthStatus } from '#lib/types/projects.ts';
 
 /** Raw doc hexes — reference + reused for trend arrows. */
 export const HEALTH_HEX: Record<HealthStatus, string> = {

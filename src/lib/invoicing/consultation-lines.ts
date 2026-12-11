@@ -1,8 +1,8 @@
 import {
 	calendarMonthContainingYmd,
 	mondaySundayWeekContainingYmd
-} from '$lib/invoicing/chicago-date';
-import type { BillingCadence, ConsultationGrouping } from '$lib/types/invoicing';
+} from '#lib/invoicing/chicago-date.ts';
+import type { BillingCadence, ConsultationGrouping } from '#lib/types/invoicing.ts';
 
 export const DEFAULT_SERVICE_LABEL = 'Consultation Services';
 

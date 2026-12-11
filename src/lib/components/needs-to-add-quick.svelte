@@ -8,7 +8,7 @@
 	import { enhance } from '$app/forms';
 	import { tick } from 'svelte';
 	import type { SubmitFunction } from '@sveltejs/kit';
-	import { cn } from '$lib/utils';
+	import { cn } from '#lib/utils.ts';
 	import X from '@lucide/svelte/icons/x';
 
 	const CHIPS = ['spouse', 'kid', 'kids'] as const;

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildDomainColorByProjectId } from '$lib/projects/project-colors';
+import { buildDomainColorByProjectId } from '#lib/projects/project-colors.ts';
 
 describe('buildDomainColorByProjectId', () => {
 	it('maps children to root domain color', () => {

@@ -1,10 +1,10 @@
 <script lang="ts">
 	import ChevronDown from '@lucide/svelte/icons/chevron-down';
-	import OutlineSectionBranch from '$lib/components/outline-section-branch.svelte';
-	import OutlineSectionForm from '$lib/components/outline-section-form.svelte';
-	import { Button } from '$lib/components/ui/button/index.js';
-	import type { OutlineBookSpan, OutlineTreeNode } from '$lib/library/outline';
-	import { cn } from '$lib/utils.js';
+	import OutlineSectionBranch from '#lib/components/outline-section-branch.svelte';
+	import OutlineSectionForm from '#lib/components/outline-section-form.svelte';
+	import { Button } from '#lib/components/ui/button/index.js';
+	import type { OutlineBookSpan, OutlineTreeNode } from '#lib/library/outline.ts';
+	import { cn } from '#lib/utils.js';
 
 	type FormMessage = { message?: string } | null | undefined;
 

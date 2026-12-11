@@ -1,6 +1,6 @@
 <script lang="ts">
-	import { Input } from '$lib/components/ui/input';
-	import { filterPickerOptions, type PickerOption } from '$lib/classwork/paper-pickers';
+	import { Input } from '#lib/components/ui/input/index.ts';
+	import { filterPickerOptions, type PickerOption } from '#lib/classwork/paper-pickers.ts';
 
 	/**
 	 * Inline searchable single-select. A trigger shows the current choice; opening it

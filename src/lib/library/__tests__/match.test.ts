@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { matchPublisher, normalizePublisherName } from '$lib/library/match';
-import { publisherDefaultLocationForRow } from '$lib/library/publisher-resolve';
-import type { PublisherRow } from '$lib/types/library';
+import { matchPublisher, normalizePublisherName } from '#lib/library/match.ts';
+import { publisherDefaultLocationForRow } from '#lib/library/publisher-resolve.ts';
+import type { PublisherRow } from '#lib/types/library.ts';
 
 const rows: PublisherRow[] = [
 	{

@@ -1,6 +1,6 @@
 /** Closed enums and view-models for the contacts / CRM module. */
 
-import type { AddressStatus } from '$lib/contacts/address-status';
+import type { AddressStatus } from '#lib/contacts/address-status.ts';
 
 /** @deprecated Rolling cadence — replaced by ContactFrequency ([210]). Kept for legacy columns. */
 export const DEFAULT_CONTACT_CADENCE_DAYS = 90;

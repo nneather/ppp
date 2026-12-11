@@ -5,7 +5,7 @@
 	import { page } from '$app/state';
 	import type { SubmitFunction } from '@sveltejs/kit';
 	import { onMount, tick, untrack } from 'svelte';
-	import TurabianCitationBlock from '$lib/components/turabian-citation-block.svelte';
+	import TurabianCitationBlock from '#lib/components/turabian-citation-block.svelte';
 	import {
 		endSprint,
 		formatBibliography,
@@ -27,10 +27,10 @@
 		SPRINT_CHOICES,
 		startSprint,
 		type SprintState
-	} from '$lib/library/turabian';
-	import { matchPublisher } from '$lib/library/match';
-	import { publisherDefaultLocationForRow } from '$lib/library/publisher-resolve';
-	import { defaultReviewSlice } from '$lib/library/turabian/review-progress';
+	} from '#lib/library/turabian/index.ts';
+	import { matchPublisher } from '#lib/library/match.ts';
+	import { publisherDefaultLocationForRow } from '#lib/library/publisher-resolve.ts';
+	import { defaultReviewSlice } from '#lib/library/turabian/review-progress.ts';
 	import {
 		hasReviewDeckParams,
 		isReviewDeckActive,
@@ -38,22 +38,22 @@
 		REVIEW_TOP_GENRES,
 		reviewDeckSearchParams,
 		type ReviewDeckKey
-	} from '$lib/library/review-decks';
-	import { hasVisibleProposalFields } from '$lib/library/proposal-filter';
-	import { editionHintFromNote } from '$lib/library/review';
-	import { createReviewSwipe } from '$lib/library/review-swipe';
-	import { Button } from '$lib/components/ui/button';
-	import { Input } from '$lib/components/ui/input';
-	import HotkeyLabel from '$lib/components/hotkey-label.svelte';
-	import ConfirmDialog from '$lib/components/confirm-dialog.svelte';
-	import ReviewDeckPicker from '$lib/components/review-deck-picker.svelte';
-	import ReviewSprintHud from '$lib/components/review-sprint-hud.svelte';
-	import ReviewGenreChips from '$lib/components/review-genre-chips.svelte';
-	import ReviewMilestoneCard from '$lib/components/review-milestone-card.svelte';
-	import ReviewSprintSummary from '$lib/components/review-sprint-summary.svelte';
-	import ReviewProposalPanel from '$lib/components/review-proposal-panel.svelte';
+	} from '#lib/library/review-decks.ts';
+	import { hasVisibleProposalFields } from '#lib/library/proposal-filter.ts';
+	import { editionHintFromNote } from '#lib/library/review.ts';
+	import { createReviewSwipe } from '#lib/library/review-swipe.ts';
+	import { Button } from '#lib/components/ui/button/index.ts';
+	import { Input } from '#lib/components/ui/input/index.ts';
+	import HotkeyLabel from '#lib/components/hotkey-label.svelte';
+	import ConfirmDialog from '#lib/components/confirm-dialog.svelte';
+	import ReviewDeckPicker from '#lib/components/review-deck-picker.svelte';
+	import ReviewSprintHud from '#lib/components/review-sprint-hud.svelte';
+	import ReviewGenreChips from '#lib/components/review-genre-chips.svelte';
+	import ReviewMilestoneCard from '#lib/components/review-milestone-card.svelte';
+	import ReviewSprintSummary from '#lib/components/review-sprint-summary.svelte';
+	import ReviewProposalPanel from '#lib/components/review-proposal-panel.svelte';
 	import AlertCircle from '@lucide/svelte/icons/alert-circle';
-	import PageHeader from '$lib/components/page-header.svelte';
+	import PageHeader from '#lib/components/page-header.svelte';
 	import ArrowLeft from '@lucide/svelte/icons/arrow-left';
 	import CheckCircle2 from '@lucide/svelte/icons/check-circle-2';
 	import ChevronRight from '@lucide/svelte/icons/chevron-right';
@@ -71,7 +71,7 @@
 		READING_STATUS_LABELS,
 		WORK_TYPES,
 		WORK_TYPE_LABELS
-	} from '$lib/types/library';
+	} from '#lib/types/library.ts';
 	import type {
 		Genre,
 		ImportMatchType,
@@ -81,7 +81,7 @@
 		ReviewCard,
 		ReviewSlice,
 		WorkType
-	} from '$lib/types/library';
+	} from '#lib/types/library.ts';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();

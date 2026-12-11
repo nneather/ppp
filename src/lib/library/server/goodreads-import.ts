@@ -1,5 +1,5 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { parseDelimitedRows } from '$lib/library/server/books-csv';
+import { parseDelimitedRows } from '#lib/library/server/books-csv.ts';
 import {
 	headerIndex,
 	matchGoodreadsRatings,
@@ -9,7 +9,7 @@ import {
 	type GoodreadsBookCandidate,
 	type GoodreadsExportRow,
 	type GoodreadsMatchSummary
-} from '$lib/library/goodreads-csv';
+} from '#lib/library/goodreads-csv.ts';
 
 function cell(row: string[], idx: number): string {
 	if (idx < 0 || idx >= row.length) return '';

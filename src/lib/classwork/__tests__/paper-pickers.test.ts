@@ -3,8 +3,8 @@ import {
 	assignmentsForCourse,
 	filterPickerOptions,
 	reconcileAssignmentForCourse
-} from '$lib/classwork/paper-pickers';
-import type { AssignmentListRow } from '$lib/types/classwork';
+} from '#lib/classwork/paper-pickers.ts';
+import type { AssignmentListRow } from '#lib/types/classwork.ts';
 
 const a = (id: string, course_id: string) => ({ id, course_id }) as AssignmentListRow;
 const rows = [a('a1', 'c1'), a('a2', 'c1'), a('a3', 'c2')];

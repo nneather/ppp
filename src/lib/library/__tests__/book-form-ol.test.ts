@@ -4,9 +4,9 @@ import {
 	applyOlRefreshPatch,
 	authorNamesFromPrefill,
 	buildOlAuthorRows
-} from '$lib/library/book-form-ol';
-import type { OpenLibraryBookPrefill } from '$lib/library/open-library-prefill';
-import type { PersonRow, SeriesRow } from '$lib/types/library';
+} from '#lib/library/book-form-ol.ts';
+import type { OpenLibraryBookPrefill } from '#lib/library/open-library-prefill.ts';
+import type { PersonRow, SeriesRow } from '#lib/types/library.ts';
 
 const people: PersonRow[] = [
 	{

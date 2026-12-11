@@ -3,7 +3,7 @@ import {
 	startDateInSundayWeek,
 	sundayWeekEndYmd,
 	WEEKLY_PROJECT_CHECKIN_RITUAL
-} from '$lib/projects/ritual-checkin';
+} from '#lib/projects/ritual-checkin.ts';
 
 describe('ritual-checkin', () => {
 	it('exports the weekly check-in ritual kind', () => {

@@ -3,12 +3,12 @@
 	import { enhance } from '$app/forms';
 	import type { SubmitFunction } from '@sveltejs/kit';
 	import { untrack } from 'svelte';
-	import { Button } from '$lib/components/ui/button';
-	import ContactListToggles from '$lib/components/contact-list-toggles.svelte';
-	import { Input } from '$lib/components/ui/input';
-	import { Label } from '$lib/components/ui/label';
-	import * as Sheet from '$lib/components/ui/sheet';
-	import * as Select from '$lib/components/ui/select';
+	import { Button } from '#lib/components/ui/button/index.ts';
+	import ContactListToggles from '#lib/components/contact-list-toggles.svelte';
+	import { Input } from '#lib/components/ui/input/index.ts';
+	import { Label } from '#lib/components/ui/label/index.ts';
+	import * as Sheet from '#lib/components/ui/sheet/index.ts';
+	import * as Select from '#lib/components/ui/select/index.ts';
 	import {
 		CONTACT_FREQUENCIES,
 		CONTACT_FREQUENCY_LABELS,
@@ -19,7 +19,7 @@
 		type ContactListRow,
 		type ContactStatus,
 		type HouseholdRow
-	} from '$lib/types/contacts';
+	} from '#lib/types/contacts.ts';
 
 	const NONE = '__none__';
 

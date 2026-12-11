@@ -9,9 +9,9 @@ import {
 	matchesFilter,
 	computeVisibleNodeIds,
 	countMissingWeekCheckIns
-} from '$lib/projects/filter';
-import { DEFAULT_VISIBLE_LIFECYCLES } from '$lib/types/projects';
-import type { LatestHealth, ProjectNode } from '$lib/types/projects';
+} from '#lib/projects/filter.ts';
+import { DEFAULT_VISIBLE_LIFECYCLES } from '#lib/types/projects.ts';
+import type { LatestHealth, ProjectNode } from '#lib/types/projects.ts';
 
 function node(
 	overrides: Partial<ProjectNode> & Pick<ProjectNode, 'id' | 'name'>

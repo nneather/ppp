@@ -1,6 +1,6 @@
 import { fail } from '@sveltejs/kit';
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { normalizeSeriesName } from '$lib/library/match';
+import { normalizeSeriesName } from '#lib/library/match.ts';
 
 export type SeriesSettingsActionKind = 'createSeries' | 'updateSeries' | 'softDeleteSeries';
 

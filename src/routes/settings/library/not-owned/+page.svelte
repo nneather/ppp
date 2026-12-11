@@ -4,13 +4,13 @@
 	import { invalidate } from '$app/navigation';
 	import type { SubmitFunction } from '@sveltejs/kit';
 	import { onMount } from 'svelte';
-	import { Button } from '$lib/components/ui/button';
+	import { Button } from '#lib/components/ui/button/index.ts';
 	import {
 		dismissKey,
 		loadDismissedKeys,
 		restoreKey,
 		saveDismissedKeys
-	} from '$lib/library/not-owned-dismiss';
+	} from '#lib/library/not-owned-dismiss.ts';
 	import AlertCircle from '@lucide/svelte/icons/alert-circle';
 	import ChevronDown from '@lucide/svelte/icons/chevron-down';
 	import type { PageProps } from './$types';

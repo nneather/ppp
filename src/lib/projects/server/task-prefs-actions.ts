@@ -5,7 +5,7 @@ import {
 	TASK_VIEW_MODES,
 	type TaskSavedView,
 	type TaskViewMode
-} from '$lib/projects/task-views';
+} from '#lib/projects/task-views.ts';
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 

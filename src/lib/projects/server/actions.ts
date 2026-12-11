@@ -7,21 +7,21 @@ import {
 	type LifecycleStatus,
 	type HealthStatus,
 	type WeeklyDraftRow
-} from '$lib/types/projects';
+} from '#lib/types/projects.ts';
 import {
 	collectDescendantIds,
 	loadProjectRows,
 	loadWeekUpdatesForSave
-} from '$lib/projects/server/loaders';
+} from '#lib/projects/server/loaders.ts';
 import {
 	DEFAULT_PROGRESS_MAX,
 	parseProgressMax,
 	parseProgressValue
-} from '$lib/projects/progress';
-import { parseProjectColorKey } from '$lib/projects/project-colors';
-import { parseYmd, sundayContaining } from '$lib/projects/week';
-import { ymdInChicago } from '$lib/invoicing/chicago-date';
-import { reconcileWeeklyCheckinRitual } from '$lib/projects/server/ritual-checkin-reconcile';
+} from '#lib/projects/progress.ts';
+import { parseProjectColorKey } from '#lib/projects/project-colors.ts';
+import { parseYmd, sundayContaining } from '#lib/projects/week.ts';
+import { ymdInChicago } from '#lib/invoicing/chicago-date.ts';
+import { reconcileWeeklyCheckinRitual } from '#lib/projects/server/ritual-checkin-reconcile.ts';
 
 export type ProjectsActionKind =
 	| 'saveCheckin'

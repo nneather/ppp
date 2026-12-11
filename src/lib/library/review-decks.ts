@@ -1,5 +1,5 @@
-import type { Genre, ReviewQueueFilters, ReviewSlice } from '$lib/types/library';
-import { defaultReviewSlice } from '$lib/library/turabian/review-progress';
+import type { Genre, ReviewQueueFilters, ReviewSlice } from '#lib/types/library.ts';
+import { defaultReviewSlice } from '#lib/library/turabian/review-progress.ts';
 
 /**
  * Deck routing for `/library/review` — each deck is a named, pre-baked filter

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
 	editionLineFromEdition,
 	isLikelyOlBindingEditionJunk
-} from '$lib/library/open-library-prefill';
+} from '#lib/library/open-library-prefill.ts';
 
 describe('editionLineFromEdition', () => {
 	it('returns null for Paperback + numeric revision (old OL bug)', () => {

@@ -1,12 +1,12 @@
 import { fail, redirect } from '@sveltejs/kit';
 import type { Actions, PageServerLoad } from './$types';
-import { loadBookFormPageData, loadPeople } from '$lib/library/server/loaders';
+import { loadBookFormPageData, loadPeople } from '#lib/library/server/loaders.ts';
 import {
 	createBookAction,
 	createPersonAction
-} from '$lib/library/server/book-actions';
-import { updatePersonSettingsAction } from '$lib/library/server/people-settings-actions';
-import { createSeriesSettingsAction } from '$lib/library/server/series-settings-actions';
+} from '#lib/library/server/book-actions.ts';
+import { updatePersonSettingsAction } from '#lib/library/server/people-settings-actions.ts';
+import { createSeriesSettingsAction } from '#lib/library/server/series-settings-actions.ts';
 
 export const load: PageServerLoad = async ({ locals, depends, parent }) => {
 	const { user } = await locals.safeGetSession();

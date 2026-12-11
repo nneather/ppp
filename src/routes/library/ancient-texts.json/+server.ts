@@ -1,6 +1,6 @@
 import { error, json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
-import { loadAncientTexts } from '$lib/library/server/loaders';
+import { loadAncientTexts } from '#lib/library/server/loaders.ts';
 
 /** Full ancient-texts list for the coverage editor — lazy-loaded from book detail. */
 export const GET: RequestHandler = async ({ locals }) => {

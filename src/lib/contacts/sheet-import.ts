@@ -8,8 +8,8 @@ import {
 	type ContactFrequency,
 	type GivingGrade,
 	type RelationshipGrade
-} from '$lib/types/contacts';
-import { isGivingGrade, isRelationshipGrade } from '$lib/contacts/names';
+} from '#lib/types/contacts.ts';
+import { isGivingGrade, isRelationshipGrade } from '#lib/contacts/names.ts';
 
 export type SheetPerson = {
 	first_name: string;

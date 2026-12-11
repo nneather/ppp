@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
 	computeMissingImportant,
 	parseAuthorsJsonString
-} from '$lib/library/server/book-actions';
+} from '#lib/library/server/book-actions.ts';
 
 describe('parseAuthorsJsonString', () => {
 	it('accepts person_id entries', () => {

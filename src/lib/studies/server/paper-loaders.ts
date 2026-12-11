@@ -1,16 +1,16 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { loadBooksByIds } from '$lib/library/server/loaders';
-import { bookDetailToCitationInput } from '$lib/library/turabian';
-import type { BookAuthorAssignment, BookDetail, PersonRow } from '$lib/types/library';
+import { loadBooksByIds } from '#lib/library/server/loaders.ts';
+import { bookDetailToCitationInput } from '#lib/library/turabian/index.ts';
+import type { BookAuthorAssignment, BookDetail, PersonRow } from '#lib/types/library.ts';
 import {
 	PAPER_STATUSES,
 	type PaperListRow,
 	type PaperRow,
 	type PaperStatus
-} from '$lib/types/classwork';
-import type { PaperGroupView, PaperSourceView, OrphanPaperSource } from '$lib/studies/paper-sources';
-import { parseStudyUsage } from '$lib/studies/source-usage';
-import type { StudyParent } from '$lib/studies/study-parent';
+} from '#lib/types/classwork.ts';
+import type { PaperGroupView, PaperSourceView, OrphanPaperSource } from '#lib/studies/paper-sources.ts';
+import { parseStudyUsage } from '#lib/studies/source-usage.ts';
+import type { StudyParent } from '#lib/studies/study-parent.ts';
 
 const PAPER_COLUMNS =
 	'id, title, status, course_id, assignment_id, due_date, topic, passage_display, topical, notes, sort_order, created_at';

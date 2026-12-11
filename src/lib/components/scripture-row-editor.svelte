@@ -1,9 +1,9 @@
 <script lang="ts">
-	import * as Select from '$lib/components/ui/select/index.js';
-	import { Button } from '$lib/components/ui/button/index.js';
-	import { Input } from '$lib/components/ui/input/index.js';
-	import { Label } from '$lib/components/ui/label/index.js';
-	import { cn } from '$lib/utils.js';
+	import * as Select from '#lib/components/ui/select/index.js';
+	import { Button } from '#lib/components/ui/button/index.js';
+	import { Input } from '#lib/components/ui/input/index.js';
+	import { Label } from '#lib/components/ui/label/index.js';
+	import { cn } from '#lib/utils.js';
 	import Copy from '@lucide/svelte/icons/copy';
 	import X from '@lucide/svelte/icons/x';
 	import MessageSquare from '@lucide/svelte/icons/message-square';
@@ -16,7 +16,7 @@
 		isDraftRowSaveable,
 		rowShowsPageEdge,
 		type ScriptureDraftRow
-	} from '$lib/library/scripture-draft-row';
+	} from '#lib/library/scripture-draft-row.ts';
 
 	let {
 		row = $bindable() as ScriptureDraftRow,

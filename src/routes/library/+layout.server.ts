@@ -1,7 +1,7 @@
 import { redirect } from '@sveltejs/kit';
 import type { LayoutServerLoad } from './$types';
-import { getBibleBookNames } from '$lib/library/bible-book-names';
-import { loadSeries } from '$lib/library/server/loaders';
+import { getBibleBookNames } from '#lib/library/bible-book-names.ts';
+import { loadSeries } from '#lib/library/server/loaders.ts';
 
 export const load: LayoutServerLoad = async ({ locals, depends }) => {
 	const { user } = await locals.safeGetSession();

@@ -1,4 +1,4 @@
-import type { Language } from '$lib/types/library';
+import type { Language } from '#lib/types/library.ts';
 
 const RE_EN_ARTICLE = /^(the|a|an)\s+/i;
 /** German definite + indefinite articles as whole words at title start. */

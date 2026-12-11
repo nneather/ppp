@@ -1,9 +1,9 @@
 <script lang="ts">
-	import * as Select from '$lib/components/ui/select/index.js';
-	import { Label } from '$lib/components/ui/label/index.js';
-	import { FEATURE_ESSAYS_UI } from '$lib/library/polymorphic';
-	import type { PolymorphicParent } from '$lib/library/polymorphic';
-	import type { BookListRow } from '$lib/types/library';
+	import * as Select from '#lib/components/ui/select/index.js';
+	import { Label } from '#lib/components/ui/label/index.js';
+	import { FEATURE_ESSAYS_UI } from '#lib/library/polymorphic.ts';
+	import type { PolymorphicParent } from '#lib/library/polymorphic.ts';
+	import type { BookListRow } from '#lib/types/library.ts';
 
 	/**
 	 * SourcePicker — the polymorphic `(book_id OR essay_id)` chooser per

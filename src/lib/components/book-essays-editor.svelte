@@ -2,9 +2,9 @@
 	import { browser } from '$app/environment';
 	import { enhance } from '$app/forms';
 	import type { SubmitFunction } from '@sveltejs/kit';
-	import { Button } from '$lib/components/ui/button/index.js';
-	import { Input } from '$lib/components/ui/input/index.js';
-	import { Label } from '$lib/components/ui/label/index.js';
+	import { Button } from '#lib/components/ui/button/index.js';
+	import { Input } from '#lib/components/ui/input/index.js';
+	import { Label } from '#lib/components/ui/label/index.js';
 	import Plus from '@lucide/svelte/icons/plus';
 	import Pencil from '@lucide/svelte/icons/pencil';
 	import Trash2 from '@lucide/svelte/icons/trash-2';
@@ -12,24 +12,24 @@
 	import ChevronUp from '@lucide/svelte/icons/chevron-up';
 	import ChevronDown from '@lucide/svelte/icons/chevron-down';
 	import X from '@lucide/svelte/icons/x';
-	import PersonAutocomplete from '$lib/components/person-autocomplete.svelte';
+	import PersonAutocomplete from '#lib/components/person-autocomplete.svelte';
 	import PersonEditDialog, {
 		type PersonNamePrefill
-	} from '$lib/components/person-edit-dialog.svelte';
-	import ConfirmDialog from '$lib/components/confirm-dialog.svelte';
-	import type { BookCitationInput, EssayCitationInput } from '$lib/library/turabian';
+	} from '#lib/components/person-edit-dialog.svelte';
+	import ConfirmDialog from '#lib/components/confirm-dialog.svelte';
+	import type { BookCitationInput, EssayCitationInput } from '#lib/library/turabian/index.ts';
 	import {
 		copyCitationToClipboard,
 		essayRowToCitationInput,
 		formatEssayBibliography,
 		formatEssayFootnote,
 		normalizeCitationText
-	} from '$lib/library/turabian';
+	} from '#lib/library/turabian/index.ts';
 	import { invalidate } from '$app/navigation';
 	import { page } from '$app/state';
-	import type { EssayRow, PersonRow } from '$lib/types/library';
-	import { essayCreditsLabel } from '$lib/library/essay-credits-label';
-	import { cn } from '$lib/utils.js';
+	import type { EssayRow, PersonRow } from '#lib/types/library.ts';
+	import { essayCreditsLabel } from '#lib/library/essay-credits-label.ts';
+	import { cn } from '#lib/utils.js';
 
 	/**
 	 * Essays & articles CRUD on book detail (reference_work, edited_volume, and

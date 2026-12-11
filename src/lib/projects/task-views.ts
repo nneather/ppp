@@ -4,7 +4,7 @@ import {
 	type ProjectRow,
 	type ProjectTaskView,
 	type TaskPriority
-} from '$lib/types/projects';
+} from '#lib/types/projects.ts';
 
 export const TASK_VIEW_MODES = ['include', 'exclude', 'only'] as const;
 export type TaskViewMode = (typeof TASK_VIEW_MODES)[number];

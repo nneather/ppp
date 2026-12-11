@@ -1,6 +1,6 @@
 import { fail } from '@sveltejs/kit';
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { addDaysYmd, utcNoonFromYmd, ymdInChicago } from '$lib/invoicing/chicago-date';
+import { addDaysYmd, utcNoonFromYmd, ymdInChicago } from '#lib/invoicing/chicago-date.ts';
 import {
 	bookTitleSummary,
 	canCheckOutCopy,
@@ -9,7 +9,7 @@ import {
 	parseLoanInterval,
 	parseReminderLead,
 	resolveCheckoutEmail
-} from '$lib/email/loans';
+} from '#lib/email/loans.ts';
 import {
 	contactFullName,
 	daysBetweenYmd,
@@ -20,15 +20,15 @@ import {
 	withLoanBookList,
 	type EmailMergeValues,
 	type LoanBookLine
-} from '$lib/email/render';
-import { sanitizeEmailHtml } from '$lib/email/sanitize';
+} from '#lib/email/render.ts';
+import { sanitizeEmailHtml } from '#lib/email/sanitize.ts';
 import {
 	DEFAULT_REMINDER_LEAD_DAYS,
 	LIBRARY_LOAN_CHECKOUT_KEY,
 	LIBRARY_LOAN_REMINDER_KEY,
 	unknownEmailTokens
-} from '$lib/email/variables';
-import type { Database } from '$lib/types/database';
+} from '#lib/email/variables.ts';
+import type { Database } from '#lib/types/database.ts';
 
 type Db = SupabaseClient<Database>;
 

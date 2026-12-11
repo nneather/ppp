@@ -2,17 +2,17 @@
 	import { browser } from '$app/environment';
 	import { enhance } from '$app/forms';
 	import type { SubmitFunction } from '@sveltejs/kit';
-	import * as Sheet from '$lib/components/ui/sheet/index.js';
-	import * as Select from '$lib/components/ui/select/index.js';
-	import { Button } from '$lib/components/ui/button/index.js';
-	import ConfirmDialog from '$lib/components/confirm-dialog.svelte';
-	import { Input } from '$lib/components/ui/input/index.js';
-	import { Label } from '$lib/components/ui/label/index.js';
-	import { cn } from '$lib/utils.js';
-	import { ymdInChicago } from '$lib/invoicing/chicago-date';
-	import { formatHoursForInput, parseHoursInput } from '$lib/invoicing/hours';
-	import { lineTotalFromHoursRate } from '$lib/invoicing/one-off';
-	import type { ClientOption, TimeEntryRow } from '$lib/types/invoicing';
+	import * as Sheet from '#lib/components/ui/sheet/index.js';
+	import * as Select from '#lib/components/ui/select/index.js';
+	import { Button } from '#lib/components/ui/button/index.js';
+	import ConfirmDialog from '#lib/components/confirm-dialog.svelte';
+	import { Input } from '#lib/components/ui/input/index.js';
+	import { Label } from '#lib/components/ui/label/index.js';
+	import { cn } from '#lib/utils.js';
+	import { ymdInChicago } from '#lib/invoicing/chicago-date.ts';
+	import { formatHoursForInput, parseHoursInput } from '#lib/invoicing/hours.ts';
+	import { lineTotalFromHoursRate } from '#lib/invoicing/one-off.ts';
+	import type { ClientOption, TimeEntryRow } from '#lib/types/invoicing.ts';
 
 	type FormMessage = { message?: string } | null | undefined;
 	type EntryKind = 'hours' | 'one_off';

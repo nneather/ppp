@@ -1,6 +1,6 @@
 import { AlignmentType, Document, Packer, Paragraph, TextRun } from 'docx';
-import { parseCitationHtmlSegments } from '$lib/library/turabian/html-segments';
-import type { CitationFormatted } from '$lib/library/turabian/types';
+import { parseCitationHtmlSegments } from '#lib/library/turabian/html-segments.ts';
+import type { CitationFormatted } from '#lib/library/turabian/types.ts';
 
 export type BibliographyDocxSection = {
 	heading: string | null;

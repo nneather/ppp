@@ -28,7 +28,7 @@
  * Later writes win.
  */
 
-import type { AuthorRole, Genre, Language, ReadingStatus } from '$lib/types/library';
+import type { AuthorRole, Genre, Language, ReadingStatus } from '#lib/types/library.ts';
 
 // ---------------------------------------------------------------------------
 // Override types

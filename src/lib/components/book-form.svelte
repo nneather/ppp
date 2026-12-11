@@ -4,17 +4,17 @@
 	import { enhance, deserialize } from '$app/forms';
 	import { invalidate } from '$app/navigation';
 	import type { ActionResult, SubmitFunction } from '@sveltejs/kit';
-	import * as Select from '$lib/components/ui/select/index.js';
-	import * as Dialog from '$lib/components/ui/dialog/index.js';
-	import { Button } from '$lib/components/ui/button/index.js';
-	import HotkeyLabel from '$lib/components/hotkey-label.svelte';
-	import { Input } from '$lib/components/ui/input/index.js';
-	import { Label } from '$lib/components/ui/label/index.js';
-	import BookFormAuthors from '$lib/components/book-form-authors.svelte';
+	import * as Select from '#lib/components/ui/select/index.js';
+	import * as Dialog from '#lib/components/ui/dialog/index.js';
+	import { Button } from '#lib/components/ui/button/index.js';
+	import HotkeyLabel from '#lib/components/hotkey-label.svelte';
+	import { Input } from '#lib/components/ui/input/index.js';
+	import { Label } from '#lib/components/ui/label/index.js';
+	import BookFormAuthors from '#lib/components/book-form-authors.svelte';
 	import BookFormPublication, {
 		type BookPublicationFields
-	} from '$lib/components/book-form-publication.svelte';
-	import BookRatingScale from '$lib/components/book-rating-scale.svelte';
+	} from '#lib/components/book-form-publication.svelte';
+	import BookRatingScale from '#lib/components/book-rating-scale.svelte';
 	import {
 		GENRES,
 		LANGUAGES,
@@ -23,7 +23,7 @@
 		READING_STATUS_LABELS,
 		WORK_TYPES,
 		WORK_TYPE_LABELS
-	} from '$lib/types/library';
+	} from '#lib/types/library.ts';
 	import type {
 		BookDetail,
 		SeriesRow,
@@ -33,16 +33,16 @@
 		Language,
 		ReadingStatus,
 		WorkType
-	} from '$lib/types/library';
-	import type { OpenLibraryBookPrefill } from '$lib/library/open-library-prefill';
+	} from '#lib/types/library.ts';
+	import type { OpenLibraryBookPrefill } from '#lib/library/open-library-prefill.ts';
 	import {
 		applyOlPrefillFields,
 		applyOlRefreshPatch,
 		type BookAuthorRow,
 		type BookOlPrefillFieldPatch
-	} from '$lib/library/book-form-ol';
-	import { detectBibleBookFromTitle } from '$lib/library/match';
-	import type { OlApplyKey } from '$lib/components/book-ol-refresh-dialog.svelte';
+	} from '#lib/library/book-form-ol.ts';
+	import { detectBibleBookFromTitle } from '#lib/library/match.ts';
+	import type { OlApplyKey } from '#lib/components/book-ol-refresh-dialog.svelte';
 	import X from '@lucide/svelte/icons/x';
 	import Plus from '@lucide/svelte/icons/plus';
 	import ScanBarcode from '@lucide/svelte/icons/scan-barcode';
@@ -595,7 +595,7 @@
 		</Button>
 	</div>
 	{#if olRefreshOpen}
-		{#await import('$lib/components/book-ol-refresh-dialog.svelte') then mod}
+		{#await import('#lib/components/book-ol-refresh-dialog.svelte') then mod}
 			<mod.default
 				bind:open={olRefreshOpen}
 				initialIsbn={pub.isbn}

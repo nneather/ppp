@@ -51,7 +51,7 @@ npx tsx scripts/ppp-mcp/smoke.ts list_now_tasks search_library list_commentaries
 
 ## Cursor wiring
 
-Add to `~/.cursor/mcp.json` — **use npm `--prefix` so cwd is always the repo** (required for `$lib` path aliases):
+Add to `~/.cursor/mcp.json` — **use npm `--prefix` so cwd is always the repo** (required for `#lib` path aliases):
 
 ```json
 {

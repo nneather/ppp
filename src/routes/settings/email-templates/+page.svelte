@@ -1,10 +1,10 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
-	import ConfirmDialog from '$lib/components/confirm-dialog.svelte';
-	import { Button } from '$lib/components/ui/button';
-	import { Input } from '$lib/components/ui/input';
-	import { Label } from '$lib/components/ui/label';
-	import { EMAIL_TEMPLATE_USES, emailUseLabel } from '$lib/email/variables';
+	import ConfirmDialog from '#lib/components/confirm-dialog.svelte';
+	import { Button } from '#lib/components/ui/button/index.ts';
+	import { Input } from '#lib/components/ui/input/index.ts';
+	import { Label } from '#lib/components/ui/label/index.ts';
+	import { EMAIL_TEMPLATE_USES, emailUseLabel } from '#lib/email/variables.ts';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();

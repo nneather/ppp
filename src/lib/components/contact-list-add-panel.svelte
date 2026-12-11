@@ -1,16 +1,16 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
 	import type { SubmitFunction } from '@sveltejs/kit';
-	import { Button } from '$lib/components/ui/button';
-	import { Input } from '$lib/components/ui/input';
+	import { Button } from '#lib/components/ui/button/index.ts';
+	import { Input } from '#lib/components/ui/input/index.ts';
 	import {
 		filterContactListCandidates,
 		filterHouseholdListCandidates,
 		type ContactListCandidate,
 		type HouseholdListCandidate,
 		type ListAddCandidateScope
-	} from '$lib/contacts/list-candidates';
-	import { cn } from '$lib/utils';
+	} from '#lib/contacts/list-candidates.ts';
+	import { cn } from '#lib/utils.ts';
 
 	let {
 		listId,

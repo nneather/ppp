@@ -12,7 +12,7 @@ import {
 	isScheduledFrequency,
 	touchFulfillsPeriod,
 	type PeriodWindow
-} from '$lib/contacts/period';
+} from '#lib/contacts/period.ts';
 import {
 	CONTACT_FREQUENCY_SHORT_LABELS,
 	type ContactDueRow,
@@ -20,7 +20,7 @@ import {
 	type ContactsPaceSummary,
 	type GivingGrade,
 	type RelationshipGrade
-} from '$lib/types/contacts';
+} from '#lib/types/contacts.ts';
 
 export type ContactDueCandidate = {
 	id: string;

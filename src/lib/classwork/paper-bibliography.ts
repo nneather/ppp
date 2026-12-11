@@ -4,5 +4,5 @@ export {
 	compileSectionedBibliography,
 	sectionPaperBibliography,
 	bibliographyDownloadName
-} from '$lib/studies/paper-bibliography';
-export type { BibliographySection } from '$lib/studies/paper-bibliography';
+} from '#lib/studies/paper-bibliography.ts';
+export type { BibliographySection } from '#lib/studies/paper-bibliography.ts';

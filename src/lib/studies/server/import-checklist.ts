@@ -8,24 +8,24 @@ import {
 	importGroupName,
 	type ImportCandidate,
 	type ImportChecklistRow
-} from '$lib/studies/import-suggest';
-import type { PaperSourceView } from '$lib/studies/paper-sources';
+} from '#lib/studies/import-suggest.ts';
+import type { PaperSourceView } from '#lib/studies/paper-sources.ts';
 import {
 	PASSAGE_SECTION_GROUP_NAME,
 	passageSectionImportCandidates
-} from '$lib/studies/passage-section-suggest';
-import { studyPassageRanges } from '$lib/studies/passage-ranges';
+} from '#lib/studies/passage-section-suggest.ts';
+import { studyPassageRanges } from '#lib/studies/passage-ranges.ts';
 import {
 	loadOverlappingPassageSections,
 	loadPrimaryStudyPassages
-} from '$lib/studies/server/passage-section-suggest';
+} from '#lib/studies/server/passage-section-suggest.ts';
 import {
 	authorLabelsForRefs,
 	loadResourceSetDetail
-} from '$lib/studies/server/resource-set-loaders';
-import { loadPaperDetail, loadStudySourceViews } from '$lib/studies/server/paper-loaders';
-import { citeableSetMembers, refKey } from '$lib/studies/resource-sets';
-import type { StudyParent } from '$lib/studies/study-parent';
+} from '#lib/studies/server/resource-set-loaders.ts';
+import { loadPaperDetail, loadStudySourceViews } from '#lib/studies/server/paper-loaders.ts';
+import { citeableSetMembers, refKey } from '#lib/studies/resource-sets.ts';
+import type { StudyParent } from '#lib/studies/study-parent.ts';
 
 export type ImportChecklistPayload = {
 	key: string;

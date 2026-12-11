@@ -7,7 +7,7 @@ import {
 	resolveCheckoutEmail,
 	nextReminderYmd,
 	parseLoanInterval
-} from '$lib/email/loans';
+} from '#lib/email/loans.ts';
 import {
 	daysBetweenYmd,
 	loanBooksHtml,
@@ -15,9 +15,9 @@ import {
 	reminderDateAfter,
 	renderEmailTemplate,
 	withLoanBookList
-} from '$lib/email/render';
-import { inlineEmailButtonStyles, sanitizeEmailHtml, styleEmailDocument } from '$lib/email/sanitize';
-import { unknownEmailTokens } from '$lib/email/variables';
+} from '#lib/email/render.ts';
+import { inlineEmailButtonStyles, sanitizeEmailHtml, styleEmailDocument } from '#lib/email/sanitize.ts';
+import { unknownEmailTokens } from '#lib/email/variables.ts';
 
 describe('email templates', () => {
 	it('renders known tokens and leaves unknown ones', () => {

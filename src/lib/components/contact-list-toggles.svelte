@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { ContactListDef } from '$lib/types/contacts';
+	import type { ContactListDef } from '#lib/types/contacts.ts';
 
 	let {
 		lists,

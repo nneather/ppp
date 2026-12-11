@@ -3,9 +3,9 @@
  * Explicit volume token wins; else page falls inside outline bounds; else default.
  */
 
-import { locatorCoversSectionPointer, pageNumberFromText } from '$lib/library/outline';
-import { parseSectionPointer } from '$lib/library/section-pointer';
-import { editionMarkerIn } from '$lib/library/scripture-index-qualifiers';
+import { locatorCoversSectionPointer, pageNumberFromText } from '#lib/library/outline.ts';
+import { parseSectionPointer } from '#lib/library/section-pointer.ts';
+import { editionMarkerIn } from '#lib/library/scripture-index-qualifiers.ts';
 
 export type SetVolumeBook = {
 	bookId: string;

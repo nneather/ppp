@@ -2,14 +2,14 @@
 	import { enhance } from '$app/forms';
 	import { goto, invalidate, replaceState } from '$app/navigation';
 	import { page } from '$app/state';
-	import PageHeader from '$lib/components/page-header.svelte';
-	import SportsOrgSelects from '$lib/components/sports-org-selects.svelte';
-	import SportsScoreList from '$lib/components/sports-score-list.svelte';
-	import SportsStandingsTable from '$lib/components/sports-standings-table.svelte';
-	import SportsTeamList from '$lib/components/sports-team-list.svelte';
-	import SportsViewToggle from '$lib/components/sports-view-toggle.svelte';
-	import { Button } from '$lib/components/ui/button';
-	import { Input } from '$lib/components/ui/input';
+	import PageHeader from '#lib/components/page-header.svelte';
+	import SportsOrgSelects from '#lib/components/sports-org-selects.svelte';
+	import SportsScoreList from '#lib/components/sports-score-list.svelte';
+	import SportsStandingsTable from '#lib/components/sports-standings-table.svelte';
+	import SportsTeamList from '#lib/components/sports-team-list.svelte';
+	import SportsViewToggle from '#lib/components/sports-view-toggle.svelte';
+	import { Button } from '#lib/components/ui/button/index.ts';
+	import { Input } from '#lib/components/ui/input/index.ts';
 	import {
 		compareStandingRows,
 		filterTeamsForOrg,
@@ -17,10 +17,10 @@
 		resolveSportsOrg,
 		standingsInOrg,
 		type SportsOrgSelectId
-	} from '$lib/sports/standings';
-	import type { SyncNowResult, ToggleFollowedResult } from '$lib/sports/server/actions';
-	import { SPORTS_LEAGUE_LABELS, SPORTS_LEAGUES, type SportsLeague } from '$lib/types/sports';
-	import { cn } from '$lib/utils';
+	} from '#lib/sports/standings.ts';
+	import type { SyncNowResult, ToggleFollowedResult } from '#lib/sports/server/actions.ts';
+	import { SPORTS_LEAGUE_LABELS, SPORTS_LEAGUES, type SportsLeague } from '#lib/types/sports.ts';
+	import { cn } from '#lib/utils.ts';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();

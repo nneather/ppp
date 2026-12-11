@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
 	computeMissingImportant,
 	incompleteCitationCaption
-} from '$lib/library/missing-important';
+} from '#lib/library/missing-important.ts';
 
 describe('computeMissingImportant', () => {
 	it('flags missing monograph author and publisher', () => {

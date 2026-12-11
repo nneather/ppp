@@ -3,9 +3,9 @@
  * CSV matrix parsing lives in `server/goodreads-import.ts` (reuses books-csv delimiter parser).
  */
 
-import { isbnMatchKeys, normalizeIsbnDigits } from '$lib/library/isbn';
-import { normalizePersonName } from '$lib/library/match';
-import { stripArticlesForImporterMatchKey } from '$lib/library/title-sort';
+import { isbnMatchKeys, normalizeIsbnDigits } from '#lib/library/isbn.ts';
+import { normalizePersonName } from '#lib/library/match.ts';
+import { stripArticlesForImporterMatchKey } from '#lib/library/title-sort.ts';
 
 export type GoodreadsExportRow = {
 	line: number;

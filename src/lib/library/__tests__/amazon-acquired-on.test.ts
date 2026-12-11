@@ -11,7 +11,7 @@ import {
 	parseAmazonOrdersCsv,
 	type AmazonOrderRow,
 	type LibraryAcquiredBook
-} from '$lib/library/amazon-acquired-on';
+} from '#lib/library/amazon-acquired-on.ts';
 
 const ISBN10 = '0310205719';
 const ISBN13 = '9780310205715';

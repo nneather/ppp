@@ -2,9 +2,9 @@
  * MYN task recurrence — weekly/monthly rules, civil YYYY-MM-DD arithmetic.
  * Instances spawn on complete; this module is pure date/rule math.
  */
-import { utcNoonFromYmd, ymdFromUtcNoon } from '$lib/invoicing/chicago-date';
-import { parseYmd } from '$lib/projects/week';
-import type { TaskPriority } from '$lib/types/projects';
+import { utcNoonFromYmd, ymdFromUtcNoon } from '#lib/invoicing/chicago-date.ts';
+import { parseYmd } from '#lib/projects/week.ts';
+import type { TaskPriority } from '#lib/types/projects.ts';
 
 export const RECURRENCE_FREQS = ['weekly', 'monthly'] as const;
 export type RecurrenceFreq = (typeof RECURRENCE_FREQS)[number];

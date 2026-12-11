@@ -1,8 +1,8 @@
 import { error, redirect } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
-import { loadBookCitationInputs } from '$lib/library/server/loaders';
-import { buildBibliographyDocx } from '$lib/library/server/bibliography-docx';
-import { formatBibliographyEntries } from '$lib/library/turabian';
+import { loadBookCitationInputs } from '#lib/library/server/loaders.ts';
+import { buildBibliographyDocx } from '#lib/library/server/bibliography-docx.ts';
+import { formatBibliographyEntries } from '#lib/library/turabian/index.ts';
 
 export const GET: RequestHandler = async ({ locals, url }) => {
 	const { user } = await locals.safeGetSession();

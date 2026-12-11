@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { suggestHouseholdName } from '$lib/contacts/names';
+import { suggestHouseholdName } from '#lib/contacts/names.ts';
 
 const p = (first_name: string, last_name: string | null = null) => ({ first_name, last_name });
 

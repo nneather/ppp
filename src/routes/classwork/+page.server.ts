@@ -1,6 +1,6 @@
 import { fail, redirect } from '@sveltejs/kit';
 import type { Actions, PageServerLoad } from './$types';
-import { ymdInChicago } from '$lib/invoicing/chicago-date';
+import { ymdInChicago } from '#lib/invoicing/chicago-date.ts';
 import {
 	completeAssignmentAction,
 	createAssignmentAction,
@@ -12,7 +12,7 @@ import {
 	uncompleteAssignmentAction,
 	updateAssignmentAction,
 	updateCourseAction
-} from '$lib/classwork/server/actions';
+} from '#lib/classwork/server/actions.ts';
 import {
 	groupAssignmentsByCourse,
 	groupAssignmentsByDate,
@@ -20,7 +20,7 @@ import {
 	loadClassworkProjectOptions,
 	loadCourses,
 	parseClassworkListFilters
-} from '$lib/classwork/server/loaders';
+} from '#lib/classwork/server/loaders.ts';
 
 export const load: PageServerLoad = async ({ locals, url, depends }) => {
 	const { user } = await locals.safeGetSession();

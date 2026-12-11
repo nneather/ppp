@@ -4,8 +4,8 @@
  * Import on-ramp: Q→Q4 2026 (extended from Jul 1); S→H2 2026; A→2027.
  */
 
-import { utcNoonFromYmd, ymdFromUtcNoon } from '$lib/invoicing/chicago-date';
-import type { ContactFrequency } from '$lib/types/contacts';
+import { utcNoonFromYmd, ymdFromUtcNoon } from '#lib/invoicing/chicago-date.ts';
+import type { ContactFrequency } from '#lib/types/contacts.ts';
 
 function daysBetweenYmd(laterYmd: string, earlierYmd: string): number {
 	const later = Date.parse(`${laterYmd}T12:00:00Z`);

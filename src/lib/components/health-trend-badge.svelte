@@ -1,8 +1,8 @@
 <script lang="ts">
-	import HealthStatusIcon from '$lib/components/health-status-icon.svelte';
-	import HealthTrendArrow from '$lib/components/health-trend-arrow.svelte';
-	import { cn } from '$lib/utils';
-	import { HEALTH_STATUS_LABELS, type HealthStatus, type TrendDirection } from '$lib/types/projects';
+	import HealthStatusIcon from '#lib/components/health-status-icon.svelte';
+	import HealthTrendArrow from '#lib/components/health-trend-arrow.svelte';
+	import { cn } from '#lib/utils.ts';
+	import { HEALTH_STATUS_LABELS, type HealthStatus, type TrendDirection } from '#lib/types/projects.ts';
 
 	let {
 		health,

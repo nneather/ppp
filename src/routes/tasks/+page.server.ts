@@ -5,13 +5,13 @@ import {
 	flattenProjectTree,
 	loadProjectTree,
 	collectDescendantIds
-} from '$lib/projects/server/loaders';
-import { attachTaskDomainColors, loadTasks, loadTaskSeriesByIds } from '$lib/projects/server/task-loaders';
-import { buildDomainColorByProjectId } from '$lib/projects/project-colors';
+} from '#lib/projects/server/loaders.ts';
+import { attachTaskDomainColors, loadTasks, loadTaskSeriesByIds } from '#lib/projects/server/task-loaders.ts';
+import { buildDomainColorByProjectId } from '#lib/projects/project-colors.ts';
 import {
 	parseTaskSavedViews,
 	resolveTaskViewProjectIds
-} from '$lib/projects/task-views';
+} from '#lib/projects/task-views.ts';
 import {
 	createTaskAction,
 	updateTaskAction,
@@ -22,8 +22,8 @@ import {
 	raisePriorityAction,
 	softDeleteTaskAction,
 	undoSoftDeleteTaskAction
-} from '$lib/projects/server/task-actions';
-import { reconcileWeeklyCheckinRitual } from '$lib/projects/server/ritual-checkin-reconcile';
+} from '#lib/projects/server/task-actions.ts';
+import { reconcileWeeklyCheckinRitual } from '#lib/projects/server/ritual-checkin-reconcile.ts';
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 

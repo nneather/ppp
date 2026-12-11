@@ -5,20 +5,20 @@
 	import ChevronRight from '@lucide/svelte/icons/chevron-right';
 	import Plus from '@lucide/svelte/icons/plus';
 	import CircleCheck from '@lucide/svelte/icons/circle-check';
-	import { cn } from '$lib/utils';
-	import { Button } from '$lib/components/ui/button';
-	import { Badge } from '$lib/components/ui/badge';
-	import { Separator } from '$lib/components/ui/separator';
-	import PageHeader from '$lib/components/page-header.svelte';
-	import InvoicingViewToggle from '$lib/components/invoicing-view-toggle.svelte';
-	import TimeEntrySheet from '$lib/components/time-entry-sheet.svelte';
+	import { cn } from '#lib/utils.ts';
+	import { Button } from '#lib/components/ui/button/index.ts';
+	import { Badge } from '#lib/components/ui/badge/index.ts';
+	import { Separator } from '#lib/components/ui/separator/index.ts';
+	import PageHeader from '#lib/components/page-header.svelte';
+	import InvoicingViewToggle from '#lib/components/invoicing-view-toggle.svelte';
+	import TimeEntrySheet from '#lib/components/time-entry-sheet.svelte';
 	import {
 		formatYmdLongChicago,
 		formatYmdMonthYearChicago,
 		formatYmdShortChicago
-	} from '$lib/invoicing/chicago-date';
+	} from '#lib/invoicing/chicago-date.ts';
 	import type { PageProps } from './$types';
-	import type { PeriodView, TimeEntryRow } from '$lib/types/invoicing';
+	import type { PeriodView, TimeEntryRow } from '#lib/types/invoicing.ts';
 
 	let { data, form }: PageProps = $props();
 

@@ -1,7 +1,7 @@
 <script lang="ts">
-	import { Input } from '$lib/components/ui/input';
-	import { Label } from '$lib/components/ui/label';
-	import * as Select from '$lib/components/ui/select';
+	import { Input } from '#lib/components/ui/input/index.ts';
+	import { Label } from '#lib/components/ui/label/index.ts';
+	import * as Select from '#lib/components/ui/select/index.ts';
 	import {
 		CONTEXT_TYPES,
 		CONTEXT_TYPE_LABELS,
@@ -9,7 +9,7 @@
 		HYMNAL_LABELS,
 		type ContextType,
 		type Hymnal
-	} from '$lib/types/sermons';
+	} from '#lib/types/sermons.ts';
 
 	let {
 		idPrefix,

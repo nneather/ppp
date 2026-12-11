@@ -2,7 +2,7 @@
  * Due-date presets for assignment reschedule (mirrors task Defer presets,
  * but mutates assignments.due_date — past dates allowed).
  */
-import { addDaysYmd, nextMondayYmdChicago } from '$lib/invoicing/chicago-date';
+import { addDaysYmd, nextMondayYmdChicago } from '#lib/invoicing/chicago-date.ts';
 
 export type AssignmentDuePreset = 'tomorrow' | 'monday' | 'week';
 

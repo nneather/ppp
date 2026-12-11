@@ -5,10 +5,10 @@ import {
 	markInvoicePaidAction,
 	parseInvoiceId,
 	unmarkInvoicePaidAction
-} from '$lib/invoicing/mark-paid';
+} from '#lib/invoicing/mark-paid.ts';
 import type { Actions, PageServerLoad } from './$types';
-import type { InvoiceDetail, InvoiceLineItemRow } from '$lib/types/invoicing';
-export type { InvoiceDetail } from '$lib/types/invoicing';
+import type { InvoiceDetail, InvoiceLineItemRow } from '#lib/types/invoicing.ts';
+export type { InvoiceDetail } from '#lib/types/invoicing.ts';
 
 /** Edge Functions return `{ error: string }` JSON; supabase-js may put that on `data` when status is non-2xx. */
 function dataErrorMessage(data: unknown): string | null {

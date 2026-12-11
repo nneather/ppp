@@ -10,13 +10,13 @@
  * `lastReviewedAt` null means the set has never been marked reviewed, so
  * nothing counts as "new" (the seed would otherwise badge the whole catalog).
  */
-import { BIBLE_BOOK_NAMES } from '$lib/library/bible-book-names';
-import { titleSortKey } from '$lib/library/title-sort';
+import { BIBLE_BOOK_NAMES } from '#lib/library/bible-book-names.ts';
+import { titleSortKey } from '#lib/library/title-sort.ts';
 import {
 	collapseCommentaryHits,
 	commentaryCollapseKey
-} from '$lib/sermons/by-book';
-import type { ByBookShelfHit } from '$lib/types/sermons';
+} from '#lib/sermons/by-book.ts';
+import type { ByBookShelfHit } from '#lib/types/sermons.ts';
 
 export const RESOURCE_SET_RULE_KINDS = ['bible_book', 'genre', 'topic'] as const;
 export type ResourceSetRuleKind = (typeof RESOURCE_SET_RULE_KINDS)[number];

@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { page } from '$app/state';
-	import type { SportsView } from '$lib/types/sports';
-	import { cn } from '$lib/utils';
+	import type { SportsView } from '#lib/types/sports.ts';
+	import { cn } from '#lib/utils.ts';
 
 	let { view }: { view: SportsView } = $props();
 

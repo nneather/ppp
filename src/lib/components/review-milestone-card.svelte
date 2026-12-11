@@ -1,6 +1,6 @@
 <script lang="ts">
 	import Trophy from '@lucide/svelte/icons/trophy';
-	import { Button } from '$lib/components/ui/button';
+	import { Button } from '#lib/components/ui/button/index.ts';
 
 	/**
 	 * One-time milestone interstitial (slice-percent thresholds + every 100

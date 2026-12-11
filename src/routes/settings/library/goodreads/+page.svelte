@@ -3,9 +3,9 @@
 	import FileUp from '@lucide/svelte/icons/file-up';
 	import Loader2 from '@lucide/svelte/icons/loader-2';
 	import { enhance } from '$app/forms';
-	import ConfirmDialog from '$lib/components/confirm-dialog.svelte';
-	import { Button } from '$lib/components/ui/button';
-	import { Label } from '$lib/components/ui/label';
+	import ConfirmDialog from '#lib/components/confirm-dialog.svelte';
+	import { Button } from '#lib/components/ui/button/index.ts';
+	import { Label } from '#lib/components/ui/label/index.ts';
 	import type { PageProps } from './$types';
 	import type { SubmitFunction } from '@sveltejs/kit';
 

@@ -1,4 +1,4 @@
-import { GENRES, type Genre } from '$lib/types/library';
+import { GENRES, type Genre } from '#lib/types/library.ts';
 
 /**
  * Primary genre chips on `/library` filters. Full `GENRES` stays behind

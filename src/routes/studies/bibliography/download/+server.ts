@@ -1,16 +1,16 @@
 import { error, redirect } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
-import { buildBibliographyDocx } from '$lib/library/server/bibliography-docx';
-import { loadSermonById } from '$lib/sermons/server/loaders';
-import { paperDisplayLead } from '$lib/studies/paper-display';
+import { buildBibliographyDocx } from '#lib/library/server/bibliography-docx.ts';
+import { loadSermonById } from '#lib/sermons/server/loaders.ts';
+import { paperDisplayLead } from '#lib/studies/paper-display.ts';
 import {
 	bibliographyDownloadName,
 	formatPaperBibliographyEntries,
 	sectionPaperBibliography
-} from '$lib/studies/paper-bibliography';
-import { loadPaperDetail, loadStudyGroups, loadStudySourceViews } from '$lib/studies/server/paper-loaders';
-import { includeInCompiledBibliography } from '$lib/studies/source-usage';
-import type { StudyParent } from '$lib/studies/study-parent';
+} from '#lib/studies/paper-bibliography.ts';
+import { loadPaperDetail, loadStudyGroups, loadStudySourceViews } from '#lib/studies/server/paper-loaders.ts';
+import { includeInCompiledBibliography } from '#lib/studies/source-usage.ts';
+import type { StudyParent } from '#lib/studies/study-parent.ts';
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 

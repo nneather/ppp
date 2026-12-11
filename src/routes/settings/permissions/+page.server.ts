@@ -1,6 +1,6 @@
 import { fail, redirect } from '@sveltejs/kit';
 import type { Actions, PageServerLoad } from './$types';
-import { upsertUserPermissionAction } from '$lib/library/server/permissions-actions';
+import { upsertUserPermissionAction } from '#lib/library/server/permissions-actions.ts';
 import { MODULE_SLUGS, type ModuleSlug } from './module-slugs';
 
 export type ViewerRow = {

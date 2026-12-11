@@ -1,7 +1,7 @@
 import { fail } from '@sveltejs/kit';
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { normalizePageLabel, pageLabelBefore, pageLabelKind } from '$lib/library/page-label';
-import { normalizeCitationText } from '$lib/library/turabian/text-normalize';
+import { normalizePageLabel, pageLabelBefore, pageLabelKind } from '#lib/library/page-label.ts';
+import { normalizeCitationText } from '#lib/library/turabian/text-normalize.ts';
 
 /**
  * Server-side helpers for `essays` + `essay_authors`. Mirrors scripture-actions

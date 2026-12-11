@@ -1,4 +1,4 @@
-import { HYMNALS, HYMNAL_LABELS, type Hymnal } from '$lib/types/sermons';
+import { HYMNALS, HYMNAL_LABELS, type Hymnal } from '#lib/types/sermons.ts';
 
 const CLOCK_RE = /^(\d{1,2}):(\d{2})(?::(\d{2}))?$/;
 const DRIVE_MIN = 1;

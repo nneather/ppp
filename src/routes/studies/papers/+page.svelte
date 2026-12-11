@@ -1,13 +1,13 @@
 <script lang="ts">
 	import { invalidate } from '$app/navigation';
-	import PageHeader from '$lib/components/page-header.svelte';
-	import PaperFormSheet from '$lib/components/paper-form-sheet.svelte';
-	import { Button } from '$lib/components/ui/button';
-	import { Badge } from '$lib/components/ui/badge';
-	import HotkeyLabel from '$lib/components/hotkey-label.svelte';
-	import { paperDisplayLead } from '$lib/studies/paper-display';
-	import { PAPER_STATUS_LABELS, type PaperListRow, type PaperStatus } from '$lib/types/classwork';
-	import { cn } from '$lib/utils';
+	import PageHeader from '#lib/components/page-header.svelte';
+	import PaperFormSheet from '#lib/components/paper-form-sheet.svelte';
+	import { Button } from '#lib/components/ui/button/index.ts';
+	import { Badge } from '#lib/components/ui/badge/index.ts';
+	import HotkeyLabel from '#lib/components/hotkey-label.svelte';
+	import { paperDisplayLead } from '#lib/studies/paper-display.ts';
+	import { PAPER_STATUS_LABELS, type PaperListRow, type PaperStatus } from '#lib/types/classwork.ts';
+	import { cn } from '#lib/utils.ts';
 	import FileText from '@lucide/svelte/icons/file-text';
 	import Pencil from '@lucide/svelte/icons/pencil';
 	import Plus from '@lucide/svelte/icons/plus';

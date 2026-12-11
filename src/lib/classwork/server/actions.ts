@@ -7,12 +7,12 @@ import {
 	type AssignmentKind,
 	type AssignmentStatus,
 	type CourseStatus
-} from '$lib/types/classwork';
+} from '#lib/types/classwork.ts';
 import {
 	dueDateForPreset,
 	parseAssignmentDuePreset
-} from '$lib/classwork/due-presets';
-import { ymdInChicago } from '$lib/invoicing/chicago-date';
+} from '#lib/classwork/due-presets.ts';
+import { ymdInChicago } from '#lib/invoicing/chicago-date.ts';
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;

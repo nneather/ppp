@@ -1,5 +1,5 @@
 /** Weekends module view-models (decision 369). */
-import type { BusyLevel } from '$lib/weekends/weeks';
+import type { BusyLevel } from '#lib/weekends/weeks.ts';
 
 export type WeekendItemRow = {
 	id: string;

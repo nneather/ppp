@@ -1,18 +1,18 @@
 import { fail, redirect } from '@sveltejs/kit';
-import { buildConsultationLines } from '$lib/invoicing/consultation-lines';
-import { utcNoonFromYmd } from '$lib/invoicing/chicago-date';
+import { buildConsultationLines } from '#lib/invoicing/consultation-lines.ts';
+import { utcNoonFromYmd } from '#lib/invoicing/chicago-date.ts';
 import {
 	failMarkPaidAuth,
 	failMarkPaidMissing,
 	markInvoicePaidAction,
 	parseInvoiceId,
 	unmarkInvoicePaidAction
-} from '$lib/invoicing/mark-paid';
+} from '#lib/invoicing/mark-paid.ts';
 import {
 	oneOffLineFromLedgerEntry,
 	parseOneOffsJson,
 	roundMoney
-} from '$lib/invoicing/one-off';
+} from '#lib/invoicing/one-off.ts';
 import type { Actions, PageServerLoad } from './$types';
 import type {
 	ClientOption,
@@ -21,8 +21,8 @@ import type {
 	UnbilledBounds,
 	UnbilledEntryPreview,
 	UnbilledCount
-} from '$lib/types/invoicing';
-import { parseBillingCadence, parseConsultationGrouping } from '$lib/types/invoicing';
+} from '#lib/types/invoicing.ts';
+import { parseBillingCadence, parseConsultationGrouping } from '#lib/types/invoicing.ts';
 export type {
 	ClientOption,
 	InvoiceRow,
@@ -30,7 +30,7 @@ export type {
 	UnbilledBounds,
 	UnbilledEntryPreview,
 	UnbilledCount
-} from '$lib/types/invoicing';
+} from '#lib/types/invoicing.ts';
 
 function isValidYmd(s: string): boolean {
 	return utcNoonFromYmd(s) !== null;

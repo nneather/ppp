@@ -1,8 +1,8 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import type { Editor } from '@tiptap/core';
-	import { Button } from '$lib/components/ui/button';
-	import { sanitizeHref } from '$lib/email/sanitize';
+	import { Button } from '#lib/components/ui/button/index.ts';
+	import { sanitizeHref } from '#lib/email/sanitize.ts';
 
 	let {
 		html = $bindable(''),

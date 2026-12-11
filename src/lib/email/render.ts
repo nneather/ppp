@@ -1,5 +1,5 @@
-import { addDaysYmd, utcNoonFromYmd } from '$lib/invoicing/chicago-date';
-import { EMAIL_VARIABLE_TOKENS } from '$lib/email/variables';
+import { addDaysYmd, utcNoonFromYmd } from '#lib/invoicing/chicago-date.ts';
+import { EMAIL_VARIABLE_TOKENS } from '#lib/email/variables.ts';
 
 const TOKEN_RE = /\{\{\s*([a-z0-9_.]+)\s*\}\}/gi;
 

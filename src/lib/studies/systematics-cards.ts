@@ -3,8 +3,8 @@ import {
 	groupSystematicPointersByVerse,
 	type SystematicPointer,
 	type SystematicSetBlock
-} from '$lib/library/outline';
-import { visibleSystematicRefs } from '$lib/studies/systematics-dismiss';
+} from '#lib/library/outline.ts';
+import { visibleSystematicRefs } from '#lib/studies/systematics-dismiss.ts';
 
 export type SystematicPassageHit = {
 	key: string;

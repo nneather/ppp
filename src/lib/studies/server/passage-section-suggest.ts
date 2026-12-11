@@ -7,11 +7,11 @@
  * assignment does not drop a section because an index hit exists.
  */
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { effectiveSeriesAbbreviation } from '$lib/library/citation-abbreviation';
-import { rangesOverlap, searchPassageAbsBounds } from '$lib/library/passage-search-bands';
-import type { OverlappingSection } from '$lib/studies/passage-section-suggest';
-import type { StructuredStudyPassage, StudyPassageRange } from '$lib/studies/passage-ranges';
-import type { StudyParent } from '$lib/studies/study-parent';
+import { effectiveSeriesAbbreviation } from '#lib/library/citation-abbreviation.ts';
+import { rangesOverlap, searchPassageAbsBounds } from '#lib/library/passage-search-bands.ts';
+import type { OverlappingSection } from '#lib/studies/passage-section-suggest.ts';
+import type { StructuredStudyPassage, StudyPassageRange } from '#lib/studies/passage-ranges.ts';
+import type { StudyParent } from '#lib/studies/study-parent.ts';
 
 export type PassageSectionOverlap = {
 	sections: OverlappingSection[];

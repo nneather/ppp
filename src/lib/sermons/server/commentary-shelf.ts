@@ -3,18 +3,18 @@
  * and hit rate as `/studies/by-book`, scoped to those books.
  */
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { authorsLabelForBook } from '$lib/library/authors-label';
-import { uniqueBibleBooks } from '$lib/sermons/commentary-books';
-import { ownedCommentaryBook, ownedCommentaryEssay } from '$lib/sermons/commentary-owned';
-import { collapseCommentaryHits, sortShelfHits } from '$lib/sermons/by-book';
-import { hitRateKey } from '$lib/studies/hit-rate';
+import { authorsLabelForBook } from '#lib/library/authors-label.ts';
+import { uniqueBibleBooks } from '#lib/sermons/commentary-books.ts';
+import { ownedCommentaryBook, ownedCommentaryEssay } from '#lib/sermons/commentary-owned.ts';
+import { collapseCommentaryHits, sortShelfHits } from '#lib/sermons/by-book.ts';
+import { hitRateKey } from '#lib/studies/hit-rate.ts';
 import {
 	hitRatesForCoverage,
 	loadAcquiredOn,
 	loadCanonStudyFacts
-} from '$lib/studies/server/hit-rate-loaders';
-import type { PersonRow } from '$lib/types/library';
-import type { ByBookShelfHit, SermonCommentaryShelf } from '$lib/types/sermons';
+} from '#lib/studies/server/hit-rate-loaders.ts';
+import type { PersonRow } from '#lib/types/library.ts';
+import type { ByBookShelfHit, SermonCommentaryShelf } from '#lib/types/sermons.ts';
 
 type SeriesEmbed = {
 	id: string;

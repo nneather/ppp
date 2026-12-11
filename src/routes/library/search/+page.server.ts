@@ -4,8 +4,8 @@ import {
 	essaySearchHasCriteria,
 	ESSAY_SEARCH_PAGE_SIZE,
 	parseEssaySearchParams
-} from '$lib/library/essay-search';
-import { loadEssaySeriesOptions, searchEssays } from '$lib/library/server/essay-search';
+} from '#lib/library/essay-search.ts';
+import { loadEssaySeriesOptions, searchEssays } from '#lib/library/server/essay-search.ts';
 
 export const load: PageServerLoad = async ({ locals, url }) => {
 	const { user } = await locals.safeGetSession();

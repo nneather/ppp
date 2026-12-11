@@ -3,7 +3,7 @@
  * Two or three columns, from the ink histogram ([column-spans.ts]). Browser-only.
  */
 
-import { columnSpansFromInk } from '$lib/library/column-spans';
+import { columnSpansFromInk } from '#lib/library/column-spans.ts';
 
 /**
  * Reading-order column JPEGs. Overlap sits in the gutter so a wrapped token

@@ -10,7 +10,7 @@
 import {
 	TASK_PRIORITY_ORDER,
 	type TaskPriority
-} from '$lib/types/projects';
+} from '#lib/types/projects.ts';
 
 export const WEEK_TASK_DAYS_DEFAULT = 7;
 export const WEEK_TASK_DAYS_MIN = 1;

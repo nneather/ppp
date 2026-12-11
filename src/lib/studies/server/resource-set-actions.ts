@@ -6,8 +6,8 @@ import {
 	slugifyResourceName,
 	type CatalogRef,
 	type ResourceSetKind
-} from '$lib/studies/resource-sets';
-import { GENRES, type Genre } from '$lib/types/library';
+} from '#lib/studies/resource-sets.ts';
+import { GENRES, type Genre } from '#lib/types/library.ts';
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 

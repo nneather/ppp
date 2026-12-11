@@ -1,9 +1,9 @@
 import { redirect } from '@sveltejs/kit';
 import type { PageServerLoad } from './$types';
-import { ymdInChicago } from '$lib/invoicing/chicago-date';
-import { loadPapers } from '$lib/studies/server/paper-loaders';
-import { loadUpcomingSermons } from '$lib/sermons/server/loaders';
-import type { PaperStatus } from '$lib/types/classwork';
+import { ymdInChicago } from '#lib/invoicing/chicago-date.ts';
+import { loadPapers } from '#lib/studies/server/paper-loaders.ts';
+import { loadUpcomingSermons } from '#lib/sermons/server/loaders.ts';
+import type { PaperStatus } from '#lib/types/classwork.ts';
 
 const ACTIVE: PaperStatus[] = ['researching', 'drafting', 'submitted'];
 

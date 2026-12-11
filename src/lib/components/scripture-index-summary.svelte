@@ -3,20 +3,20 @@
 	import ChevronDown from '@lucide/svelte/icons/chevron-down';
 	import Image from '@lucide/svelte/icons/image';
 	import Plus from '@lucide/svelte/icons/plus';
-	import { Button } from '$lib/components/ui/button';
-	import ScriptureIndexRow from '$lib/components/scripture-index-row.svelte';
+	import { Button } from '#lib/components/ui/button/index.ts';
+	import ScriptureIndexRow from '#lib/components/scripture-index-row.svelte';
 	import {
 		aggregateScriptureCounts,
 		shouldUseInlineList,
 		type BibleBookTally,
 		type ScriptureCountRow,
 		type ScriptureIndexScope
-	} from '$lib/library/scripture-index';
+	} from '#lib/library/scripture-index.ts';
 	import type {
 		ScriptureImageThumb,
 		ScriptureIndexRefRow
-	} from '$lib/library/server/scripture-index-loaders';
-	import { cn } from '$lib/utils.js';
+	} from '#lib/library/server/scripture-index-loaders.ts';
+	import { cn } from '#lib/utils.js';
 
 	let {
 		bookId,

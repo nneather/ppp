@@ -1,16 +1,16 @@
 <script lang="ts">
 	import '../app.css';
-	import favicon from '$lib/assets/favicon.svg';
+	import favicon from '#lib/assets/favicon.svg';
 	import { page } from '$app/state';
 	import { browser } from '$app/environment';
 	import { onMount } from 'svelte';
 	import { goto, preloadData } from '$app/navigation';
 	import { navigating } from '$app/state';
-	import NavModuleSkeleton from '$lib/components/nav-module-skeleton.svelte';
-	import { cn } from '$lib/utils';
-	import { createClient } from '$lib/supabase/client';
-	import { Button } from '$lib/components/ui/button';
-	import HotkeyLabel from '$lib/components/hotkey-label.svelte';
+	import NavModuleSkeleton from '#lib/components/nav-module-skeleton.svelte';
+	import { cn } from '#lib/utils.ts';
+	import { createClient } from '#lib/supabase/client.ts';
+	import { Button } from '#lib/components/ui/button/index.ts';
+	import HotkeyLabel from '#lib/components/hotkey-label.svelte';
 	import LayoutDashboard from '@lucide/svelte/icons/layout-dashboard';
 	import Receipt from '@lucide/svelte/icons/receipt';
 	import BookOpen from '@lucide/svelte/icons/book-open';
@@ -310,7 +310,7 @@
 				aria-label="Now tasks"
 			>
 				{#if isDesktop}
-					{#await import('$lib/components/desktop-task-rail.svelte') then { default: DesktopTaskRail }}
+					{#await import('#lib/components/desktop-task-rail.svelte') then { default: DesktopTaskRail }}
 						<DesktopTaskRail bind:collapsed={tasksCollapsed} />
 					{/await}
 				{:else}
@@ -339,7 +339,7 @@
 {/if}
 
 {#if browser}
-	{#await import('$lib/components/PwaReloadToast.svelte') then { default: PwaReloadToast }}
+	{#await import('#lib/components/PwaReloadToast.svelte') then { default: PwaReloadToast }}
 		<PwaReloadToast />
 	{/await}
 {/if}

@@ -1,4 +1,4 @@
-import type { BookAuthorAssignment, EssayRow } from '$lib/types/library';
+import type { BookAuthorAssignment, EssayRow } from '#lib/types/library.ts';
 import { resolveCitationSourceType } from './dispatch';
 import { formatBibliography } from './format';
 import {

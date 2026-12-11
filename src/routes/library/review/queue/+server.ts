@@ -1,7 +1,7 @@
 import { error, json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
-import { countReviewQueue, loadPeople, loadReviewQueue } from '$lib/library/server/loaders';
-import { parseReviewFilters, withReviewShelfDefault } from '$lib/library/review';
+import { countReviewQueue, loadPeople, loadReviewQueue } from '#lib/library/server/loaders.ts';
+import { parseReviewFilters, withReviewShelfDefault } from '#lib/library/review.ts';
 
 /**
  * Incremental refetch endpoint for `/library/review`. Returns the next batch

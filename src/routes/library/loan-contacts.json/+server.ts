@@ -1,6 +1,6 @@
 import { error, json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
-import { searchLoanContacts } from '$lib/library/server/loan-loaders';
+import { searchLoanContacts } from '#lib/library/server/loan-loaders.ts';
 
 export const GET: RequestHandler = async ({ locals, url }) => {
 	const { user } = await locals.safeGetSession();

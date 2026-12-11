@@ -1,6 +1,6 @@
 import { error, json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
-import { loadPeople, loadPersonBookCounts } from '$lib/library/server/loaders';
+import { loadPeople, loadPersonBookCounts } from '#lib/library/server/loaders.ts';
 
 /** Facet author picker — avoids shipping ~1k people on every `/library/*` layout load. */
 export const GET: RequestHandler = async ({ locals, url }) => {

@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { addDaysYmd, nextMondayYmdChicago } from '$lib/invoicing/chicago-date';
+import { addDaysYmd, nextMondayYmdChicago } from '#lib/invoicing/chicago-date.ts';
 import {
 	parseTaskSavedViews,
 	resolveTaskViewProjectIds,
 	truncateTasksToSoftCap,
 	type TaskSavedView
-} from '$lib/projects/task-views';
-import type { ProjectRow, ProjectTaskView, TaskPriority } from '$lib/types/projects';
+} from '#lib/projects/task-views.ts';
+import type { ProjectRow, ProjectTaskView, TaskPriority } from '#lib/types/projects.ts';
 
 describe('nextMondayYmdChicago', () => {
 	it('from Sunday returns the next day Monday', () => {

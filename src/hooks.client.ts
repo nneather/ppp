@@ -1,5 +1,5 @@
 import type { HandleClientError } from '@sveltejs/kit';
-import { installClientRecovery } from '$lib/pwa/client-recovery';
+import { installClientRecovery } from '#lib/pwa/client-recovery.ts';
 
 installClientRecovery();
 

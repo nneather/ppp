@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { essayCreditsLabel } from '$lib/library/essay-credits-label';
+import { essayCreditsLabel } from '#lib/library/essay-credits-label.ts';
 
 describe('essayCreditsLabel', () => {
 	it('returns null with no credits', () => {

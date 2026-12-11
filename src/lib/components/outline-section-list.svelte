@@ -1,7 +1,7 @@
 <script lang="ts">
-	import OutlineSectionBranch from '$lib/components/outline-section-branch.svelte';
-	import { buildOutlineTree, type OutlineBookSpan } from '$lib/library/outline';
-	import type { OutlineSectionRow } from '$lib/types/library';
+	import OutlineSectionBranch from '#lib/components/outline-section-branch.svelte';
+	import { buildOutlineTree, type OutlineBookSpan } from '#lib/library/outline.ts';
+	import type { OutlineSectionRow } from '#lib/types/library.ts';
 
 	type FormMessage = { message?: string } | null | undefined;
 

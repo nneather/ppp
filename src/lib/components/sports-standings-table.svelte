@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { SportsStandingRow } from '$lib/types/sports';
+	import type { SportsStandingRow } from '#lib/types/sports.ts';
 
 	let { title, rows }: { title: string; rows: SportsStandingRow[] } = $props();
 </script>

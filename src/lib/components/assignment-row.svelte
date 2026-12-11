@@ -2,21 +2,21 @@
 	import { enhance } from '$app/forms';
 	import { invalidate } from '$app/navigation';
 	import type { SubmitFunction } from '@sveltejs/kit';
-	import { Button } from '$lib/components/ui/button';
-	import * as Dialog from '$lib/components/ui/dialog/index.js';
-	import { Input } from '$lib/components/ui/input/index.js';
-	import { Label } from '$lib/components/ui/label/index.js';
-	import * as Select from '$lib/components/ui/select/index.js';
-	import { addDaysYmd, nextMondayYmdChicago } from '$lib/invoicing/chicago-date';
-	import { dueDateForPreset } from '$lib/classwork/due-presets';
+	import { Button } from '#lib/components/ui/button/index.ts';
+	import * as Dialog from '#lib/components/ui/dialog/index.js';
+	import { Input } from '#lib/components/ui/input/index.js';
+	import { Label } from '#lib/components/ui/label/index.js';
+	import * as Select from '#lib/components/ui/select/index.js';
+	import { addDaysYmd, nextMondayYmdChicago } from '#lib/invoicing/chicago-date.ts';
+	import { dueDateForPreset } from '#lib/classwork/due-presets.ts';
 	import {
 		ASSIGNMENT_KIND_LABELS,
 		ASSIGNMENT_STATUSES,
 		ASSIGNMENT_STATUS_LABELS,
 		type AssignmentListRow,
 		type AssignmentStatus
-	} from '$lib/types/classwork';
-	import { cn } from '$lib/utils';
+	} from '#lib/types/classwork.ts';
+	import { cn } from '#lib/utils.ts';
 	import CalendarClock from '@lucide/svelte/icons/calendar-clock';
 	import Pencil from '@lucide/svelte/icons/pencil';
 	import Trash2 from '@lucide/svelte/icons/trash-2';

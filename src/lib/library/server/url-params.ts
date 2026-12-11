@@ -13,9 +13,9 @@
  * pagination + `/library/books.json`.
  */
 
-import { BIBLE_BOOK_NAMES } from '$lib/library/bible-book-names';
-import { LANGUAGES, READING_STATUSES } from '$lib/types/library';
-import type { BookListFilters, Language, ReadingStatus } from '$lib/types/library';
+import { BIBLE_BOOK_NAMES } from '#lib/library/bible-book-names.ts';
+import { LANGUAGES, READING_STATUSES } from '#lib/types/library.ts';
+import type { BookListFilters, Language, ReadingStatus } from '#lib/types/library.ts';
 
 const BIBLE_BOOK_SET = new Set<string>(BIBLE_BOOK_NAMES);
 

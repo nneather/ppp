@@ -4,9 +4,9 @@
  * primary Bible book. A sticky "reading now" source is applied by the caller
  * when the line does not name one.
  */
-import { BIBLE_BOOK_NAMES } from '$lib/library/bible-book-names';
-import { authorsByRole, parseAuthorAssignment } from '$lib/library/turabian/names';
-import type { BookAuthorAssignment } from '$lib/types/library';
+import { BIBLE_BOOK_NAMES } from '#lib/library/bible-book-names.ts';
+import { authorsByRole, parseAuthorAssignment } from '#lib/library/turabian/names.ts';
+import type { BookAuthorAssignment } from '#lib/types/library.ts';
 import type { PaperSourceView } from './paper-sources';
 
 export type CaptureSource = {

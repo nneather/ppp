@@ -1,8 +1,8 @@
 import { inflateRawSync } from 'node:zlib';
 import { describe, expect, it } from 'vitest';
 import { buildBibliographyDocx } from '../bibliography-docx';
-import { formatBibliographyEntries } from '$lib/library/turabian';
-import { WAVE2_FIXTURES } from '$lib/library/turabian/__tests__/fixtures';
+import { formatBibliographyEntries } from '#lib/library/turabian/index.ts';
+import { WAVE2_FIXTURES } from '#lib/library/turabian/__tests__/fixtures.ts';
 
 function zipText(buffer: Uint8Array, name: string): string {
 	const b = Buffer.from(buffer);

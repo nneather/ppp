@@ -1,8 +1,8 @@
 import { error, json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
-import { parseImportTarget } from '$lib/studies/import-suggest';
-import { loadImportChecklistPayload } from '$lib/studies/server/import-checklist';
-import type { StudyParent } from '$lib/studies/study-parent';
+import { parseImportTarget } from '#lib/studies/import-suggest.ts';
+import { loadImportChecklistPayload } from '#lib/studies/server/import-checklist.ts';
+import type { StudyParent } from '#lib/studies/study-parent.ts';
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { parseEssayForm, parseEssaysBatchForm } from '../essay-actions';
-import { essayRowToCitationInput } from '$lib/library/turabian/article';
-import type { EssayRow } from '$lib/types/library';
+import { essayRowToCitationInput } from '#lib/library/turabian/article.ts';
+import type { EssayRow } from '#lib/types/library.ts';
 
 const PARENT_ID = 'aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee';
 const ESSAY_ID = '11111111-2222-3333-4444-555555555555';

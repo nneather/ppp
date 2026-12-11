@@ -1,13 +1,13 @@
 import { redirect, fail } from '@sveltejs/kit';
 import type { Actions, PageServerLoad } from './$types';
-import type { AncientTextRow } from '$lib/types/library';
-import { fetchCoverageCountsByAncientTextId } from '$lib/library/server/ancient-texts-settings-book-counts';
+import type { AncientTextRow } from '#lib/types/library.ts';
+import { fetchCoverageCountsByAncientTextId } from '#lib/library/server/ancient-texts-settings-book-counts.ts';
 import {
 	createAncientTextSettingsAction,
 	mergeAncientTextsSettingsAction,
 	softDeleteAncientTextSettingsAction,
 	updateAncientTextSettingsAction
-} from '$lib/library/server/ancient-texts-settings-actions';
+} from '#lib/library/server/ancient-texts-settings-actions.ts';
 
 export type AncientTextsSettingsListRow = AncientTextRow & {
 	coverage_count: number;

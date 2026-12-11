@@ -2,14 +2,14 @@
 	import { browser } from '$app/environment';
 	import { enhance } from '$app/forms';
 	import type { SubmitFunction } from '@sveltejs/kit';
-	import { Button } from '$lib/components/ui/button';
-	import { Input } from '$lib/components/ui/input';
-	import { Label } from '$lib/components/ui/label';
-	import * as Sheet from '$lib/components/ui/sheet';
-	import * as Select from '$lib/components/ui/select';
-	import * as Dialog from '$lib/components/ui/dialog';
-	import { cn } from '$lib/utils';
-	import { ymdInChicago } from '$lib/invoicing/chicago-date';
+	import { Button } from '#lib/components/ui/button/index.ts';
+	import { Input } from '#lib/components/ui/input/index.ts';
+	import { Label } from '#lib/components/ui/label/index.ts';
+	import * as Sheet from '#lib/components/ui/sheet/index.ts';
+	import * as Select from '#lib/components/ui/select/index.ts';
+	import * as Dialog from '#lib/components/ui/dialog/index.ts';
+	import { cn } from '#lib/utils.ts';
+	import { ymdInChicago } from '#lib/invoicing/chicago-date.ts';
 	import {
 		TASK_PRIORITIES,
 		TASK_PRIORITY_LABELS,
@@ -17,7 +17,7 @@
 		type ProjectTaskView,
 		type ProjectTaskSeriesView,
 		type ProjectFlatOption
-	} from '$lib/types/projects';
+	} from '#lib/types/projects.ts';
 	import {
 		defaultRuleFromStartDate,
 		formatRecurrenceSummary,
@@ -28,8 +28,8 @@
 		type RecurrenceFreq,
 		type RecurrenceRule,
 		type TaskSeriesScope
-	} from '$lib/projects/task-recurrence';
-	import { taskFormAction } from '$lib/projects/now-task-rail';
+	} from '#lib/projects/task-recurrence.ts';
+	import { taskFormAction } from '#lib/projects/now-task-rail.ts';
 
 	const WEEKDAY_OPTIONS: { value: IsoWeekday; label: string }[] = [
 		{ value: 1, label: 'Mon' },

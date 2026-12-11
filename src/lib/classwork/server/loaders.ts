@@ -1,12 +1,12 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { addDaysYmd } from '$lib/invoicing/chicago-date';
-import { findDomainRootId } from '$lib/projects/filter';
+import { addDaysYmd } from '#lib/invoicing/chicago-date.ts';
+import { findDomainRootId } from '#lib/projects/filter.ts';
 import {
 	collectDescendantIds,
 	flattenProjectTree,
 	loadProjectRows,
 	loadProjectTree
-} from '$lib/projects/server/loaders';
+} from '#lib/projects/server/loaders.ts';
 import {
 	ASSIGNMENT_KINDS,
 	ASSIGNMENT_STATUSES,
@@ -21,7 +21,7 @@ import {
 	type CourseRow,
 	type CourseStatus,
 	type DueSoonAssignment
-} from '$lib/types/classwork';
+} from '#lib/types/classwork.ts';
 
 const COURSE_COLUMNS =
 	'id, name, code, instructor, term, status, project_id, notes, sort_order';
@@ -432,4 +432,4 @@ export function groupAssignmentsByCourse(
 	return groups;
 }
 
-export { parentPickerOptions } from '$lib/classwork/parent-picker';
+export { parentPickerOptions } from '#lib/classwork/parent-picker.ts';

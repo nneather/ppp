@@ -2,7 +2,7 @@
 	import {
 		SPORTS_LEAGUE_LABELS,
 		type SportsGlanceGame
-	} from '$lib/types/sports';
+	} from '#lib/types/sports.ts';
 
 	let {
 		games

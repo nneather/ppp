@@ -4,7 +4,7 @@
  * (dictionary articles, edited-volume chapters, Harvard Classics works) by title
  * and contributor name through the `search_essays()` SQL function.
  */
-import type { EssayContributor, EssaySearchKind } from '$lib/types/library';
+import type { EssayContributor, EssaySearchKind } from '#lib/types/library.ts';
 
 export const ESSAY_SEARCH_PAGE_SIZE = 50;
 

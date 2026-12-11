@@ -4,10 +4,10 @@
  */
 import { error, fail } from '@sveltejs/kit';
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { formatAddressOneLine } from '$lib/contacts/address-status';
-import { householdEligibleForCardList } from '$lib/contacts/due';
-import { isContactStatus } from '$lib/contacts/names';
-import { buildBackHtml, isPostcardSize, type PostcardSize } from '$lib/contacts/postcard-artwork';
+import { formatAddressOneLine } from '#lib/contacts/address-status.ts';
+import { householdEligibleForCardList } from '#lib/contacts/due.ts';
+import { isContactStatus } from '#lib/contacts/names.ts';
+import { buildBackHtml, isPostcardSize, type PostcardSize } from '#lib/contacts/postcard-artwork.ts';
 import {
 	batchIdempotencyKey,
 	defaultDesign,
@@ -20,14 +20,14 @@ import {
 	type LobAddressShape,
 	type PostcardDesign,
 	type PostcardRecipient
-} from '$lib/contacts/postcards';
+} from '#lib/contacts/postcards.ts';
 import {
 	createLobPostcard,
 	lobKey,
 	lobKeysConfigured,
 	type LobMode
-} from '$lib/contacts/server/lob';
-import { ymdInChicago } from '$lib/invoicing/chicago-date';
+} from '#lib/contacts/server/lob.ts';
+import { ymdInChicago } from '#lib/invoicing/chicago-date.ts';
 
 const BUCKET = 'postcard-artwork';
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;

@@ -3,14 +3,14 @@
 	import { enhance } from '$app/forms';
 	import type { SubmitFunction } from '@sveltejs/kit';
 	import { untrack } from 'svelte';
-	import { Button } from '$lib/components/ui/button';
-	import ContactListToggles from '$lib/components/contact-list-toggles.svelte';
-	import { Input } from '$lib/components/ui/input';
-	import { Label } from '$lib/components/ui/label';
-	import * as Select from '$lib/components/ui/select';
-	import * as Sheet from '$lib/components/ui/sheet';
-	import { formatYmdMediumChicago } from '$lib/invoicing/chicago-date';
-	import { contactDisplayName, suggestHouseholdName } from '$lib/contacts/names';
+	import { Button } from '#lib/components/ui/button/index.ts';
+	import ContactListToggles from '#lib/components/contact-list-toggles.svelte';
+	import { Input } from '#lib/components/ui/input/index.ts';
+	import { Label } from '#lib/components/ui/label/index.ts';
+	import * as Select from '#lib/components/ui/select/index.ts';
+	import * as Sheet from '#lib/components/ui/sheet/index.ts';
+	import { formatYmdMediumChicago } from '#lib/invoicing/chicago-date.ts';
+	import { contactDisplayName, suggestHouseholdName } from '#lib/contacts/names.ts';
 	import {
 		GIVING_GRADES,
 		RELATIONSHIP_GRADES,
@@ -21,7 +21,7 @@
 		type HouseholdGradeChangeRow,
 		type HouseholdRow,
 		type RelationshipGrade
-	} from '$lib/types/contacts';
+	} from '#lib/types/contacts.ts';
 
 	const NONE = '__none__';
 

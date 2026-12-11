@@ -1,18 +1,18 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
-import type { Language } from '$lib/types/library';
-import { titleSortKey } from '$lib/library/title-sort';
+import type { Language } from '#lib/types/library.ts';
+import { titleSortKey } from '#lib/library/title-sort.ts';
 import {
 	applyBookPayload,
 	ensureNoIsbnCollision,
 	parseBookForm,
 	type BookFormPayload
-} from '$lib/library/server/book-actions';
+} from '#lib/library/server/book-actions.ts';
 import {
 	loadPeople,
 	loadSeries,
 	personDisplayShort
-} from '$lib/library/server/loaders';
-import type { SeriesRow } from '$lib/types/library';
+} from '#lib/library/server/loaders.ts';
+import type { SeriesRow } from '#lib/types/library.ts';
 
 /** Max data rows per preview/apply (excluding header). */
 export const LIBRARY_IMPORT_MAX_ROWS = 1000;

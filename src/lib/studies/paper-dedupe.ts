@@ -4,8 +4,8 @@
  * ("Open Your Mouth…" vs the annotated Proverbs 31 title).
  * Passages match on Bible book + chapter, and on verse when both name one.
  */
-import { normalizeTitleKey } from '$lib/library/not-owned-queue';
-import { parsePassageDisplay } from '$lib/sermons/passage-parse';
+import { normalizeTitleKey } from '#lib/library/not-owned-queue.ts';
+import { parsePassageDisplay } from '#lib/sermons/passage-parse.ts';
 
 const MIN_PREFIX = 24;
 

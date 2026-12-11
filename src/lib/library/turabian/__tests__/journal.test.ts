@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { BookAuthorAssignment } from '$lib/types/library';
+import type { BookAuthorAssignment } from '#lib/types/library.ts';
 import { parseCitationHtmlSegments } from '../html-segments';
 import {
 	elideJournalPageEnd,

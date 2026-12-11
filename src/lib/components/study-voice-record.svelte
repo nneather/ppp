@@ -1,13 +1,13 @@
 <script lang="ts">
 	import { onDestroy } from 'svelte';
-	import { Button } from '$lib/components/ui/button';
-	import { createClient } from '$lib/supabase/client';
-	import { transcribeStudyAudio } from '$lib/studies/transcribe-client';
+	import { Button } from '#lib/components/ui/button/index.ts';
+	import { createClient } from '#lib/supabase/client.ts';
+	import { transcribeStudyAudio } from '#lib/studies/transcribe-client.ts';
 	import {
 		MAX_AUDIO_MS,
 		pickRecorderFormat,
 		recordingRejectReason
-	} from '$lib/studies/voice-capture';
+	} from '#lib/studies/voice-capture.ts';
 
 	let {
 		keywords,

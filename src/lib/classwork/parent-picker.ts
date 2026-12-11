@@ -1,4 +1,4 @@
-import type { AssignmentListRow } from '$lib/types/classwork';
+import type { AssignmentListRow } from '#lib/types/classwork.ts';
 
 function collectAssignmentDescendantIds(
 	rows: { id: string; parent_id: string | null }[],

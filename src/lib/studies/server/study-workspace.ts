@@ -1,39 +1,39 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { loadBookListFiltered, loadEssaySearchHits } from '$lib/library/server/loaders';
+import { loadBookListFiltered, loadEssaySearchHits } from '#lib/library/server/loaders.ts';
 import {
 	groupImportSetSections,
 	suggestResourceSets,
 	type ImportSetSection,
 	type SetSuggestion
-} from '$lib/studies/import-suggest';
-import { studyPassageRanges } from '$lib/studies/passage-ranges';
+} from '#lib/studies/import-suggest.ts';
+import { studyPassageRanges } from '#lib/studies/passage-ranges.ts';
 import {
 	footnotePagesByBook,
 	passageSectionImportCandidates
-} from '$lib/studies/passage-section-suggest';
+} from '#lib/studies/passage-section-suggest.ts';
 import {
 	loadOverlappingPassageSections,
 	loadPrimaryStudyPassages
-} from '$lib/studies/server/passage-section-suggest';
-import type { PaperGroupView, PaperSourceView, OrphanPaperSource } from '$lib/studies/paper-sources';
+} from '#lib/studies/server/passage-section-suggest.ts';
+import type { PaperGroupView, PaperSourceView, OrphanPaperSource } from '#lib/studies/paper-sources.ts';
 import {
 	loadImportCreateSections,
 	loadResourceSetSummaries
-} from '$lib/studies/server/resource-set-loaders';
-import type { StudyParent } from '$lib/studies/study-parent';
-import type { StudyNoteView } from '$lib/studies/study-note';
-import { loadStudyNotes } from '$lib/studies/server/note-loaders';
-import type { BookListRow, EssaySearchHit } from '$lib/types/library';
+} from '#lib/studies/server/resource-set-loaders.ts';
+import type { StudyParent } from '#lib/studies/study-parent.ts';
+import type { StudyNoteView } from '#lib/studies/study-note.ts';
+import { loadStudyNotes } from '#lib/studies/server/note-loaders.ts';
+import type { BookListRow, EssaySearchHit } from '#lib/types/library.ts';
 import {
 	loadStudyGroups,
 	loadStudySourceViews
-} from '$lib/studies/server/paper-loaders';
-import { loadSystematicsForPassage } from '$lib/library/server/systematics-loaders';
-import type { SystematicSetBlock } from '$lib/library/outline';
-import type { SystematicsPassageQuery } from '$lib/library/server/systematics-loaders';
-import { uniqueBibleBooks } from '$lib/sermons/commentary-books';
-import { loadCommentaryShelves } from '$lib/sermons/server/commentary-shelf';
-import type { SermonCommentaryShelf } from '$lib/types/sermons';
+} from '#lib/studies/server/paper-loaders.ts';
+import { loadSystematicsForPassage } from '#lib/library/server/systematics-loaders.ts';
+import type { SystematicSetBlock } from '#lib/library/outline.ts';
+import type { SystematicsPassageQuery } from '#lib/library/server/systematics-loaders.ts';
+import { uniqueBibleBooks } from '#lib/sermons/commentary-books.ts';
+import { loadCommentaryShelves } from '#lib/sermons/server/commentary-shelf.ts';
+import type { SermonCommentaryShelf } from '#lib/types/sermons.ts';
 
 const SOURCE_SEARCH_LIMIT = 8;
 

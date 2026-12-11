@@ -1,10 +1,10 @@
 import { error, fail, redirect } from '@sveltejs/kit';
 import type { Actions, PageServerLoad } from './$types';
-import { saveEmailTemplateAction } from '$lib/email/server/template-actions';
-import { buildLoanMergeValues } from '$lib/library/server/loan-actions';
-import { loadOpenLoans } from '$lib/library/server/loan-loaders';
-import { DEFAULT_REMINDER_LEAD_DAYS, emailUseLabel } from '$lib/email/variables';
-import { ymdInChicago } from '$lib/invoicing/chicago-date';
+import { saveEmailTemplateAction } from '#lib/email/server/template-actions.ts';
+import { buildLoanMergeValues } from '#lib/library/server/loan-actions.ts';
+import { loadOpenLoans } from '#lib/library/server/loan-loaders.ts';
+import { DEFAULT_REMINDER_LEAD_DAYS, emailUseLabel } from '#lib/email/variables.ts';
+import { ymdInChicago } from '#lib/invoicing/chicago-date.ts';
 
 const UUID_RE =
 	/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;

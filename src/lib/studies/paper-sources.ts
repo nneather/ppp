@@ -9,7 +9,7 @@ import type {
 	BookCitationInput,
 	EssayCitationInput,
 	JournalArticleCitationInput
-} from '$lib/library/turabian';
+} from '#lib/library/turabian/index.ts';
 import type { StudyUsage } from './source-usage';
 
 /** Live junction row whose catalog book, essay, or article was soft-deleted. */

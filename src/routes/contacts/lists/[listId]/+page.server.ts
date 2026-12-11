@@ -1,7 +1,7 @@
 import { error, redirect } from '@sveltejs/kit';
 import type { PageServerLoad } from './$types';
-import type { ContactListCandidate } from '$lib/contacts/list-candidates';
-import { contactDisplayName } from '$lib/contacts/names';
+import type { ContactListCandidate } from '#lib/contacts/list-candidates.ts';
+import { contactDisplayName } from '#lib/contacts/names.ts';
 import {
 	loadContactListMembers,
 	loadContactLists,
@@ -10,8 +10,8 @@ import {
 	loadHouseholds,
 	loadHouseholdSheetExtras,
 	loadListMembershipMaps
-} from '$lib/contacts/server/loaders';
-import { ymdInChicago } from '$lib/invoicing/chicago-date';
+} from '#lib/contacts/server/loaders.ts';
+import { ymdInChicago } from '#lib/invoicing/chicago-date.ts';
 
 /**
  * One list's own page. The form actions (confirm address, add/remove members,

@@ -1,14 +1,14 @@
 import { redirect, fail } from '@sveltejs/kit';
 import type { Actions, PageServerLoad } from './$types';
-import { loadPeople, personDisplayShort } from '$lib/library/server/loaders';
-import { filterPeople } from '$lib/library/person-search';
-import type { PersonRow } from '$lib/types/library';
-import { fetchLiveBookIdsByPersonId } from '$lib/library/server/people-settings-book-counts';
+import { loadPeople, personDisplayShort } from '#lib/library/server/loaders.ts';
+import { filterPeople } from '#lib/library/person-search.ts';
+import type { PersonRow } from '#lib/types/library.ts';
+import { fetchLiveBookIdsByPersonId } from '#lib/library/server/people-settings-book-counts.ts';
 import {
 	mergePeopleSettingsAction,
 	softDeletePersonSettingsAction,
 	updatePersonSettingsAction
-} from '$lib/library/server/people-settings-actions';
+} from '#lib/library/server/people-settings-actions.ts';
 
 const LIST_CAP = 500;
 

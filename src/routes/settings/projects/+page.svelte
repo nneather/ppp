@@ -4,17 +4,17 @@
 	import FolderKanban from '@lucide/svelte/icons/folder-kanban';
 	import Plus from '@lucide/svelte/icons/plus';
 	import Trash2 from '@lucide/svelte/icons/trash-2';
-	import PageHeader from '$lib/components/page-header.svelte';
-	import { Button } from '$lib/components/ui/button';
-	import { Input } from '$lib/components/ui/input';
-	import { Label } from '$lib/components/ui/label';
-	import * as Select from '$lib/components/ui/select';
-	import ConfirmDialog from '$lib/components/confirm-dialog.svelte';
+	import PageHeader from '#lib/components/page-header.svelte';
+	import { Button } from '#lib/components/ui/button/index.ts';
+	import { Input } from '#lib/components/ui/input/index.ts';
+	import { Label } from '#lib/components/ui/label/index.ts';
+	import * as Select from '#lib/components/ui/select/index.ts';
+	import ConfirmDialog from '#lib/components/confirm-dialog.svelte';
 	import {
 		TASK_VIEW_MODES,
 		type TaskSavedView,
 		type TaskViewMode
-	} from '$lib/projects/task-views';
+	} from '#lib/projects/task-views.ts';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();

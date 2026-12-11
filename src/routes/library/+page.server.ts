@@ -1,17 +1,17 @@
 import { fail, redirect } from '@sveltejs/kit';
 import type { Actions, PageServerLoad } from './$types';
-import { countLiveBooks, loadBookListFiltered } from '$lib/library/server/loaders';
-import { countEssayMatches } from '$lib/library/server/essay-search';
+import { countLiveBooks, loadBookListFiltered } from '#lib/library/server/loaders.ts';
+import { countEssayMatches } from '#lib/library/server/essay-search.ts';
 import {
 	createPersonAction,
 	softDeleteBookAction,
 	undoSoftDeleteBookAction,
 	updateReadingStatusAction,
 	bulkUpdateBooksAction
-} from '$lib/library/server/book-actions';
-import { checkoutBookAction } from '$lib/library/server/loan-actions';
-import { bookListFiltersAreDefault, parseBookListFilters } from '$lib/library/server/url-params';
-import { LIBRARY_PAGE_SIZE } from '$lib/types/library';
+} from '#lib/library/server/book-actions.ts';
+import { checkoutBookAction } from '#lib/library/server/loan-actions.ts';
+import { bookListFiltersAreDefault, parseBookListFilters } from '#lib/library/server/url-params.ts';
+import { LIBRARY_PAGE_SIZE } from '#lib/types/library.ts';
 
 export const load: PageServerLoad = async ({ locals, url, parent, depends }) => {
 	const { user } = await locals.safeGetSession();

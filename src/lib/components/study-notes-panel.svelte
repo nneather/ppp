@@ -2,21 +2,21 @@
 	import { enhance } from '$app/forms';
 	import type { SubmitFunction } from '@sveltejs/kit';
 	import { tick, untrack } from 'svelte';
-	import StudyAddSourceSheet from '$lib/components/study-add-source-sheet.svelte';
-	import StudyNoteRow from '$lib/components/study-note-row.svelte';
-	import StudyVoiceRecord from '$lib/components/study-voice-record.svelte';
-	import { Button } from '$lib/components/ui/button';
+	import StudyAddSourceSheet from '#lib/components/study-add-source-sheet.svelte';
+	import StudyNoteRow from '#lib/components/study-note-row.svelte';
+	import StudyVoiceRecord from '#lib/components/study-voice-record.svelte';
+	import { Button } from '#lib/components/ui/button/index.ts';
 	import {
 		captureSourceFromView,
 		captureSourcesFromView,
 		interpretNoteCapture,
 		type InterpretedNote
-	} from '$lib/studies/note-capture';
-	import { paperSourceTitle, type PaperSourceView } from '$lib/studies/paper-sources';
-	import { formatStudyNotesCopy } from '$lib/studies/notes-copy';
-	import { mergeTranscript, sanitizeVoiceKeywords } from '$lib/studies/voice-capture';
-	import { loadReadingNow, readingNowPage, saveReadingNow } from '$lib/studies/reading-now';
-	import type { StudyNoteView } from '$lib/studies/study-note';
+	} from '#lib/studies/note-capture.ts';
+	import { paperSourceTitle, type PaperSourceView } from '#lib/studies/paper-sources.ts';
+	import { formatStudyNotesCopy } from '#lib/studies/notes-copy.ts';
+	import { mergeTranscript, sanitizeVoiceKeywords } from '#lib/studies/voice-capture.ts';
+	import { loadReadingNow, readingNowPage, saveReadingNow } from '#lib/studies/reading-now.ts';
+	import type { StudyNoteView } from '#lib/studies/study-note.ts';
 
 	let {
 		parentKind,

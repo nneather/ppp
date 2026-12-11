@@ -1,6 +1,6 @@
 import { fail } from '@sveltejs/kit';
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { runSportsSync, type SyncResult } from '$lib/sports/server/sync';
+import { runSportsSync, type SyncResult } from '#lib/sports/server/sync.ts';
 
 export type ToggleFollowedResult = {
 	kind: 'toggleFollowed';

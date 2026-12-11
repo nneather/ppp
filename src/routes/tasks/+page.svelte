@@ -2,16 +2,16 @@
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import { invalidate } from '$app/navigation';
-	import { Button } from '$lib/components/ui/button';
-	import { Label } from '$lib/components/ui/label';
-	import * as Select from '$lib/components/ui/select';
-	import PageHeader from '$lib/components/page-header.svelte';
-	import ProjectTaskList from '$lib/components/project-task-list.svelte';
-	import ProjectTaskSheet from '$lib/components/project-task-sheet.svelte';
+	import { Button } from '#lib/components/ui/button/index.ts';
+	import { Label } from '#lib/components/ui/label/index.ts';
+	import * as Select from '#lib/components/ui/select/index.ts';
+	import PageHeader from '#lib/components/page-header.svelte';
+	import ProjectTaskList from '#lib/components/project-task-list.svelte';
+	import ProjectTaskSheet from '#lib/components/project-task-sheet.svelte';
 	import ListTodo from '@lucide/svelte/icons/list-todo';
 	import Plus from '@lucide/svelte/icons/plus';
 	import type { PageProps } from './$types';
-	import type { ProjectTaskView } from '$lib/types/projects';
+	import type { ProjectTaskView } from '#lib/types/projects.ts';
 
 	let { data, form }: PageProps = $props();
 

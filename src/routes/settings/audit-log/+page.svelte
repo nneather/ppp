@@ -2,11 +2,11 @@
 	import { enhance } from '$app/forms';
 	import type { SubmitFunction } from '@sveltejs/kit';
 	import ChevronLeft from '@lucide/svelte/icons/chevron-left';
-	import { Button } from '$lib/components/ui/button';
-	import { Input } from '$lib/components/ui/input';
-	import { Label } from '$lib/components/ui/label';
-	import AuditRow from '$lib/components/audit-row.svelte';
-	import ConfirmDialog from '$lib/components/confirm-dialog.svelte';
+	import { Button } from '#lib/components/ui/button/index.ts';
+	import { Input } from '#lib/components/ui/input/index.ts';
+	import { Label } from '#lib/components/ui/label/index.ts';
+	import AuditRow from '#lib/components/audit-row.svelte';
+	import ConfirmDialog from '#lib/components/confirm-dialog.svelte';
 	import type { PageProps } from './$types';
 	import type { AuditLogRow } from './+page.server';
 

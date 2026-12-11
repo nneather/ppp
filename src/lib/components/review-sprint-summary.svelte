@@ -2,8 +2,8 @@
 	import CheckCircle2 from '@lucide/svelte/icons/check-circle-2';
 	import Timer from '@lucide/svelte/icons/timer';
 	import SkipForward from '@lucide/svelte/icons/skip-forward';
-	import { Button } from '$lib/components/ui/button';
-	import { formatSprintElapsed, type SprintState } from '$lib/library/turabian';
+	import { Button } from '#lib/components/ui/button/index.ts';
+	import { formatSprintElapsed, type SprintState } from '#lib/library/turabian/index.ts';
 
 	/**
 	 * End-of-sprint card: cleared / skipped / elapsed, the deck's updated

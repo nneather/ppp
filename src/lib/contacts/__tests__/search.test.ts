@@ -6,7 +6,7 @@ import {
 	nameLetterHeader,
 	queryMatchesHaystack,
 	tokenizeContactQuery
-} from '$lib/contacts/search';
+} from '#lib/contacts/search.ts';
 
 const tom = {
 	display_name: 'Tom Jones',

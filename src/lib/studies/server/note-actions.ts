@@ -1,8 +1,8 @@
 import { fail } from '@sveltejs/kit';
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { BIBLE_BOOK_NAMES } from '$lib/library/bible-book-names';
-import type { StudyNoteAnchorFields } from '$lib/studies/study-note';
-import type { StudyParent } from '$lib/studies/study-parent';
+import { BIBLE_BOOK_NAMES } from '#lib/library/bible-book-names.ts';
+import type { StudyNoteAnchorFields } from '#lib/studies/study-note.ts';
+import type { StudyParent } from '#lib/studies/study-parent.ts';
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 

@@ -6,27 +6,27 @@
 	import ChevronDownIcon from '@lucide/svelte/icons/chevron-down';
 	import type { SubmitFunction } from '@sveltejs/kit';
 	import { onDestroy, onMount, untrack } from 'svelte';
-	import PaperImportDialog from '$lib/components/paper-import-dialog.svelte';
-	import PaperSourceRow from '$lib/components/paper-source-row.svelte';
-	import PaperAddSourcePanel from '$lib/components/paper-add-source-panel.svelte';
-	import PaperFindSources from '$lib/components/paper-find-sources.svelte';
-	import PaperGroupHeader from '$lib/components/paper-group-header.svelte';
-	import SermonCommentaries from '$lib/components/sermon-commentaries.svelte';
-	import SystematicsOnPassage from '$lib/components/systematics-on-passage.svelte';
-	import ConfirmDialog from '$lib/components/confirm-dialog.svelte';
-	import type { SystematicSetBlock } from '$lib/library/outline';
-	import HotkeyLabel from '$lib/components/hotkey-label.svelte';
-	import { Button } from '$lib/components/ui/button';
-	import { Input } from '$lib/components/ui/input';
+	import PaperImportDialog from '#lib/components/paper-import-dialog.svelte';
+	import PaperSourceRow from '#lib/components/paper-source-row.svelte';
+	import PaperAddSourcePanel from '#lib/components/paper-add-source-panel.svelte';
+	import PaperFindSources from '#lib/components/paper-find-sources.svelte';
+	import PaperGroupHeader from '#lib/components/paper-group-header.svelte';
+	import SermonCommentaries from '#lib/components/sermon-commentaries.svelte';
+	import SystematicsOnPassage from '#lib/components/systematics-on-passage.svelte';
+	import ConfirmDialog from '#lib/components/confirm-dialog.svelte';
+	import type { SystematicSetBlock } from '#lib/library/outline.ts';
+	import HotkeyLabel from '#lib/components/hotkey-label.svelte';
+	import { Button } from '#lib/components/ui/button/index.ts';
+	import { Input } from '#lib/components/ui/input/index.ts';
 	import {
 		compilePaperBibliography,
 		compileSectionedBibliography
-	} from '$lib/studies/paper-bibliography';
+	} from '#lib/studies/paper-bibliography.ts';
 	import {
 		setIdForGroupName,
 		type ImportSetSection,
 		type SetSuggestion
-	} from '$lib/studies/import-suggest';
+	} from '#lib/studies/import-suggest.ts';
 	import {
 		groupPaperSources,
 		paperSourceCatalog,
@@ -34,15 +34,15 @@
 		type OrphanPaperSource,
 		type PaperGroupView,
 		type PaperSourceView
-	} from '$lib/studies/paper-sources';
+	} from '#lib/studies/paper-sources.ts';
 	import {
 		compiledBibliographyStartsWithCandidates,
 		includeInCompiledBibliography
-	} from '$lib/studies/source-usage';
-	import { copyCitationToClipboard } from '$lib/library/turabian';
-	import type { StudyNoteView } from '$lib/studies/study-note';
-	import type { BookListRow, EssaySearchHit } from '$lib/types/library';
-	import type { SermonCommentaryShelf } from '$lib/types/sermons';
+	} from '#lib/studies/source-usage.ts';
+	import { copyCitationToClipboard } from '#lib/library/turabian/index.ts';
+	import type { StudyNoteView } from '#lib/studies/study-note.ts';
+	import type { BookListRow, EssaySearchHit } from '#lib/types/library.ts';
+	import type { SermonCommentaryShelf } from '#lib/types/sermons.ts';
 	import ClipboardList from '@lucide/svelte/icons/clipboard-list';
 	import Download from '@lucide/svelte/icons/download';
 	import FolderInput from '@lucide/svelte/icons/folder-input';

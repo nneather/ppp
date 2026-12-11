@@ -3,7 +3,7 @@
  * Passage books come from the server. Extra books on a topical sermon
  * stay in localStorage so a refresh keeps the shelves you added.
  */
-import { BIBLE_BOOK_NAMES } from '$lib/library/bible-book-names';
+import { BIBLE_BOOK_NAMES } from '#lib/library/bible-book-names.ts';
 
 const CANON = new Set<string>(BIBLE_BOOK_NAMES);
 

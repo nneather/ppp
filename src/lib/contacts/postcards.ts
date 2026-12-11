@@ -2,12 +2,12 @@
  * Pure helpers for the postcard screen (no I/O) — address mapping, the Lob
  * request shape, and which households a batch may mail.
  */
-import { addressIsComplete, addressStatus, type AddressStatus } from '$lib/contacts/address-status';
+import { addressIsComplete, addressStatus, type AddressStatus } from '#lib/contacts/address-status.ts';
 import {
 	buildBackHtml,
 	LOB_HTML_MAX_CHARS,
 	type PostcardSize
-} from '$lib/contacts/postcard-artwork';
+} from '#lib/contacts/postcard-artwork.ts';
 
 export type PostcardDesign = {
 	id: string | null;

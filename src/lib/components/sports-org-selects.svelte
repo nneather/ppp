@@ -1,6 +1,6 @@
 <script lang="ts">
-	import * as Select from '$lib/components/ui/select/index.js';
-	import type { SportsOrgSelect, SportsOrgSelectId } from '$lib/sports/standings';
+	import * as Select from '#lib/components/ui/select/index.js';
+	import type { SportsOrgSelect, SportsOrgSelectId } from '#lib/sports/standings.ts';
 
 	let {
 		selects,

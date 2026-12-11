@@ -4,7 +4,7 @@ import { matchPrecache, precacheAndRoute } from 'workbox-precaching';
 import { NavigationRoute, registerRoute, setCatchHandler } from 'workbox-routing';
 import { NetworkOnly, StaleWhileRevalidate } from 'workbox-strategies';
 import { ExpirationPlugin } from 'workbox-expiration';
-import { LIBRARY_VOCAB_CACHE_PATHS } from '$lib/library/vocab-cache-paths';
+import { LIBRARY_VOCAB_CACHE_PATHS } from '#lib/library/vocab-cache-paths.ts';
 
 declare const self: ServiceWorkerGlobalScope & {
 	__WB_MANIFEST: Array<PrecacheEntry | string>;

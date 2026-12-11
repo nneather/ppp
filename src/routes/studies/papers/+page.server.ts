@@ -1,16 +1,16 @@
 import { fail, redirect } from '@sveltejs/kit';
 import type { Actions, PageServerLoad } from './$types';
-import { ymdInChicago } from '$lib/invoicing/chicago-date';
+import { ymdInChicago } from '#lib/invoicing/chicago-date.ts';
 import {
 	createPaperAction,
 	openResearchPaperAction,
 	softDeletePaperAction,
 	updatePaperAction
-} from '$lib/studies/server/paper-actions';
-import { loadPapers } from '$lib/studies/server/paper-loaders';
-import { loadAssignments, loadCourses } from '$lib/classwork/server/loaders';
-import { parsePaperListShow } from '$lib/studies/import-suggest';
-import { BIBLE_BOOK_NAMES } from '$lib/library/bible-book-names';
+} from '#lib/studies/server/paper-actions.ts';
+import { loadPapers } from '#lib/studies/server/paper-loaders.ts';
+import { loadAssignments, loadCourses } from '#lib/classwork/server/loaders.ts';
+import { parsePaperListShow } from '#lib/studies/import-suggest.ts';
+import { BIBLE_BOOK_NAMES } from '#lib/library/bible-book-names.ts';
 
 export const load: PageServerLoad = async ({ locals, url, depends }) => {
 	const { user } = await locals.safeGetSession();

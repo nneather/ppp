@@ -1,4 +1,4 @@
-import type { BookAuthorAssignment } from '$lib/types/library';
+import type { BookAuthorAssignment } from '#lib/types/library.ts';
 import { formatAuthorsBibliography, formatAuthorsNote, parseAuthorAssignment } from './names';
 import { normalizeCitationText } from './text-normalize';
 import type { CitationFormatted } from './types';

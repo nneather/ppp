@@ -1,9 +1,9 @@
 <script lang="ts">
 	import { get } from 'svelte/store';
 	import { useRegisterSW } from 'virtual:pwa-register/svelte';
-	import { Button } from '$lib/components/ui/button';
-	import HotkeyLabel from '$lib/components/hotkey-label.svelte';
-	import { isUserBusy } from '$lib/pwa/user-busy';
+	import { Button } from '#lib/components/ui/button/index.ts';
+	import HotkeyLabel from '#lib/components/hotkey-label.svelte';
+	import { isUserBusy } from '#lib/pwa/user-busy.ts';
 
 	const SW_UPDATE_INTERVAL_MS = 60 * 60 * 1000;
 

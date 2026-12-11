@@ -2,10 +2,10 @@
 	import { browser } from '$app/environment';
 	import Copy from '@lucide/svelte/icons/copy';
 	import Download from '@lucide/svelte/icons/download';
-	import { Button } from '$lib/components/ui/button';
-	import PageHeader from '$lib/components/page-header.svelte';
-	import { copyCitationToClipboard } from '$lib/library/turabian/clipboard';
-	import { parseCitationHtmlSegments } from '$lib/library/turabian/html-segments';
+	import { Button } from '#lib/components/ui/button/index.ts';
+	import PageHeader from '#lib/components/page-header.svelte';
+	import { copyCitationToClipboard } from '#lib/library/turabian/clipboard.ts';
+	import { parseCitationHtmlSegments } from '#lib/library/turabian/html-segments.ts';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();

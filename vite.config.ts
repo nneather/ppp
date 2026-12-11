@@ -1,10 +1,9 @@
+import adapter from '@sveltejs/adapter-auto';
 import tailwindcss from '@tailwindcss/vite';
-import { sveltekit } from '@sveltejs/kit/vite';
-import { SvelteKitPWA } from '@vite-pwa/sveltekit';
+import { withPwa } from '@vite-pwa/sveltekit';
 import { execSync } from 'node:child_process';
 import { defineConfig } from 'vite';
 import { visualizer } from 'rollup-plugin-visualizer';
-import { patchSvelteKitPwaPlugins } from './src/lib/vite/patch-sveltekit-pwa';
 
 const VIZ = process.env.PPP_BUNDLE_VIZ === '1';
 
@@ -18,27 +17,6 @@ function resolveAppBuild(): string {
 
 const APP_BUILD = resolveAppBuild();
 
-const pwaPlugins = patchSvelteKitPwaPlugins([
-	SvelteKitPWA({
-		strategies: 'injectManifest',
-		srcDir: 'src',
-		filename: 'service-worker',
-		registerType: 'prompt',
-		manifest: false,
-		devOptions: {
-			enabled: false
-		},
-		injectManifest: {
-			globPatterns: ['client/**/*.{js,css,ico,svg,webp,woff,woff2}', 'client/offline.html'],
-			globIgnores: [
-				'client/manifest.webmanifest',
-				'client/icon-*.png',
-				'client/apple-touch-icon.png'
-			]
-		}
-	})
-]);
-
 export default defineConfig(() => ({
 	define: {
 		'process.env.NODE_ENV':
@@ -47,8 +25,37 @@ export default defineConfig(() => ({
 	},
 	plugins: [
 		tailwindcss(),
-		sveltekit(),
-		...pwaPlugins,
+		// Kit 3: SvelteKit options live here (svelte.config.js is gone). withPwa wraps sveltekit()
+		// and builds the Workbox service worker (src/sw.ts -> /service-worker.js) before the adapter runs.
+		withPwa(
+			{
+				compilerOptions: {
+					// Force runes mode for the project, except for libraries. Can be removed in svelte 6.
+					runes: ({ filename }) =>
+						filename.split(/[/\\]/).includes('node_modules') ? undefined : true
+				},
+				// adapter-auto picks adapter-vercel on Vercel.
+				adapter: adapter()
+			},
+			{
+				strategies: 'buildSW',
+				filename: 'service-worker.js',
+				registerType: 'prompt',
+				manifest: false,
+				devOptions: {
+					enabled: false
+				},
+				buildSW: {
+					swSrc: 'src/sw.ts',
+					globPatterns: ['client/**/*.{js,css,ico,svg,webp,woff,woff2}', 'client/offline.html'],
+					globIgnores: [
+						'client/manifest.webmanifest',
+						'client/icon-*.png',
+						'client/apple-touch-icon.png'
+					]
+				}
+			}
+		),
 		...(VIZ
 			? [
 					visualizer({

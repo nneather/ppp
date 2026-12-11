@@ -1,5 +1,5 @@
-import { addDaysYmd } from '$lib/invoicing/chicago-date';
-import { DEFAULT_LOAN_INTERVAL_DAYS, DEFAULT_REMINDER_LEAD_DAYS } from '$lib/email/variables';
+import { addDaysYmd } from '#lib/invoicing/chicago-date.ts';
+import { DEFAULT_LOAN_INTERVAL_DAYS, DEFAULT_REMINDER_LEAD_DAYS } from '#lib/email/variables.ts';
 
 export type LoanMessageStatus = 'queued' | 'sending' | 'sent' | 'failed' | 'cancelled';
 

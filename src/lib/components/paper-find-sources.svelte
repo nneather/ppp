@@ -2,9 +2,9 @@
 	import { browser } from '$app/environment';
 	import { enhance } from '$app/forms';
 	import type { SubmitFunction } from '@sveltejs/kit';
-	import { Button } from '$lib/components/ui/button';
-	import { Input } from '$lib/components/ui/input';
-	import * as Sheet from '$lib/components/ui/sheet';
+	import { Button } from '#lib/components/ui/button/index.ts';
+	import { Input } from '#lib/components/ui/input/index.ts';
+	import * as Sheet from '#lib/components/ui/sheet/index.ts';
 	import {
 		FIND_PAGE_SIZE,
 		FIND_REASON_LABELS,
@@ -13,7 +13,7 @@
 		type FindHit,
 		type FindReason,
 		type FindSourcesResult
-	} from '$lib/studies/find-sources';
+	} from '#lib/studies/find-sources.ts';
 	import Search from '@lucide/svelte/icons/search';
 
 	let {

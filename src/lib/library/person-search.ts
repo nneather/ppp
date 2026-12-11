@@ -4,9 +4,9 @@
  * are omitted from the compact key so "John Doe" matches "John T. Doe".
  */
 
-import { similarityApprox } from '$lib/library/fuzzy';
-import { formatPersonFullName } from '$lib/library/match';
-import type { PersonRow } from '$lib/types/library';
+import { similarityApprox } from '#lib/library/fuzzy.ts';
+import { formatPersonFullName } from '#lib/library/match.ts';
+import type { PersonRow } from '#lib/types/library.ts';
 
 function normToken(s: string): string {
 	return s

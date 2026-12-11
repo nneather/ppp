@@ -6,15 +6,15 @@ import {
 	loadPersonBookCounts,
 	loadPeople,
 	loadPublishers
-} from '$lib/library/server/loaders';
+} from '#lib/library/server/loaders.ts';
 import {
 	createPersonAction,
 	softDeleteBookAction,
 	undoSoftDeleteBookAction,
 	updateBookAction
-} from '$lib/library/server/book-actions';
-import { updatePersonSettingsAction } from '$lib/library/server/people-settings-actions';
-import { createSeriesSettingsAction } from '$lib/library/server/series-settings-actions';
+} from '#lib/library/server/book-actions.ts';
+import { updatePersonSettingsAction } from '#lib/library/server/people-settings-actions.ts';
+import { createSeriesSettingsAction } from '#lib/library/server/series-settings-actions.ts';
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 

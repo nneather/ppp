@@ -1,9 +1,9 @@
-import { titleSortKey } from '$lib/library/title-sort';
+import { titleSortKey } from '#lib/library/title-sort.ts';
 import type {
 	AuthorRole,
 	BookAuthorAssignment,
 	BookSiblingRow
-} from '$lib/types/library';
+} from '#lib/types/library.ts';
 
 /** Prefer authors, else editors; never translators when either exists. */
 export function primaryAuthorPersonIds(

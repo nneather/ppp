@@ -1,21 +1,21 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
 	import ChartIcon from '@lucide/svelte/icons/chart-column';
-	import { cn } from '$lib/utils';
-	import PageHeader from '$lib/components/page-header.svelte';
-	import InvoicingViewToggle from '$lib/components/invoicing-view-toggle.svelte';
-	import InvoicingAnalyticsChart from '$lib/components/invoicing-analytics-chart.svelte';
+	import { cn } from '#lib/utils.ts';
+	import PageHeader from '#lib/components/page-header.svelte';
+	import InvoicingViewToggle from '#lib/components/invoicing-view-toggle.svelte';
+	import InvoicingAnalyticsChart from '#lib/components/invoicing-analytics-chart.svelte';
 	import {
 		analyticsHref,
 		type AnalyticsGrain,
 		type AnalyticsMetric,
 		type AnalyticsRangePreset
-	} from '$lib/invoicing/analytics';
+	} from '#lib/invoicing/analytics.ts';
 	import {
 		formatYmdMediumChicago,
 		formatYmdMonthYearChicago,
 		ymdInChicago
-	} from '$lib/invoicing/chicago-date';
+	} from '#lib/invoicing/chicago-date.ts';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();

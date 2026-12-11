@@ -4,15 +4,15 @@
 	import { goto, invalidate } from '$app/navigation';
 	import { page } from '$app/state';
 	import type { SubmitFunction } from '@sveltejs/kit';
-	import PageHeader from '$lib/components/page-header.svelte';
-	import ContactFormSheet from '$lib/components/contact-form-sheet.svelte';
-	import ContactsListsPanel from '$lib/components/contacts-lists-panel.svelte';
-	import HouseholdFormSheet from '$lib/components/household-form-sheet.svelte';
-	import LogContactDialog from '$lib/components/log-contact-dialog.svelte';
-	import ConfirmDialog from '$lib/components/confirm-dialog.svelte';
-	import { Button } from '$lib/components/ui/button';
-	import HotkeyLabel from '$lib/components/hotkey-label.svelte';
-	import { Input } from '$lib/components/ui/input';
+	import PageHeader from '#lib/components/page-header.svelte';
+	import ContactFormSheet from '#lib/components/contact-form-sheet.svelte';
+	import ContactsListsPanel from '#lib/components/contacts-lists-panel.svelte';
+	import HouseholdFormSheet from '#lib/components/household-form-sheet.svelte';
+	import LogContactDialog from '#lib/components/log-contact-dialog.svelte';
+	import ConfirmDialog from '#lib/components/confirm-dialog.svelte';
+	import { Button } from '#lib/components/ui/button/index.ts';
+	import HotkeyLabel from '#lib/components/hotkey-label.svelte';
+	import { Input } from '#lib/components/ui/input/index.ts';
 	import {
 		CONTACT_FREQUENCY_SHORT_LABELS,
 		CONTACT_SORT_KEY_LABELS,
@@ -25,10 +25,10 @@
 		type ContactSortKey,
 		type ContactsListFilters,
 		type HouseholdRow
-	} from '$lib/types/contacts';
-	import { groupContactsDueByFrequency, stepScheduledFrequency } from '$lib/contacts/due';
-	import { formatHouseholdAddress } from '$lib/contacts/names';
-	import { contactMatchesQuery, householdMatchesQuery } from '$lib/contacts/search';
+	} from '#lib/types/contacts.ts';
+	import { groupContactsDueByFrequency, stepScheduledFrequency } from '#lib/contacts/due.ts';
+	import { formatHouseholdAddress } from '#lib/contacts/names.ts';
+	import { contactMatchesQuery, householdMatchesQuery } from '#lib/contacts/search.ts';
 	import {
 		applicableSortKeys,
 		buildSortContext,
@@ -42,8 +42,8 @@
 		sortContacts,
 		sortHouseholds,
 		uniqueGroupHeaders
-	} from '$lib/contacts/sort';
-	import { cn } from '$lib/utils';
+	} from '#lib/contacts/sort.ts';
+	import { cn } from '#lib/utils.ts';
 	import ChevronDown from '@lucide/svelte/icons/chevron-down';
 	import ChevronRight from '@lucide/svelte/icons/chevron-right';
 	import ChevronUp from '@lucide/svelte/icons/chevron-up';
@@ -55,7 +55,7 @@
 	import Search from '@lucide/svelte/icons/search';
 	import Trash2 from '@lucide/svelte/icons/trash-2';
 	import UserPlus from '@lucide/svelte/icons/user-plus';
-	import NeedsToAddQuick from '$lib/components/needs-to-add-quick.svelte';
+	import NeedsToAddQuick from '#lib/components/needs-to-add-quick.svelte';
 	import Users from '@lucide/svelte/icons/users';
 	import X from '@lucide/svelte/icons/x';
 	import type { PageProps } from './$types';

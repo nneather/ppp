@@ -1,6 +1,6 @@
 import { error } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
-import { applyPreparedLibraryCsv, prepareLibraryBooksImport } from '$lib/library/server/books-csv';
+import { applyPreparedLibraryCsv, prepareLibraryBooksImport } from '#lib/library/server/books-csv.ts';
 
 export const POST: RequestHandler = async ({ request, locals }) => {
 	const { user } = await locals.safeGetSession();

@@ -4,9 +4,9 @@ import {
 	groupAssignmentsByCourse,
 	groupAssignmentsByDate,
 	selectDueSoon
-} from '$lib/classwork/server/loaders';
-import { parentPickerOptions } from '$lib/classwork/parent-picker';
-import type { AssignmentListRow, CourseRow } from '$lib/types/classwork';
+} from '#lib/classwork/server/loaders.ts';
+import { parentPickerOptions } from '#lib/classwork/parent-picker.ts';
+import type { AssignmentListRow, CourseRow } from '#lib/types/classwork.ts';
 
 function row(partial: Partial<AssignmentListRow> & { id: string }): AssignmentListRow {
 	return {

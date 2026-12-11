@@ -1,6 +1,6 @@
 import { fail, redirect } from '@sveltejs/kit';
 import type { Actions, PageServerLoad } from './$types';
-import { prepareLibraryBooksImport } from '$lib/library/server/books-csv';
+import { prepareLibraryBooksImport } from '#lib/library/server/books-csv.ts';
 
 export const load: PageServerLoad = async ({ locals, parent }) => {
 	const { user } = await locals.safeGetSession();

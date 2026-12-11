@@ -1,12 +1,12 @@
-import { essayCreditsLabel } from '$lib/library/essay-credits-label';
+import { essayCreditsLabel } from '#lib/library/essay-credits-label.ts';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import {
 	publisherCanonicalText,
 	publisherEffectiveLocation,
 	type PublisherJoin
-} from '$lib/library/publisher-resolve';
-import { normalizePublisherLocationOrNull } from '$lib/library/publisher-location';
-import { effectiveSeriesAbbreviation } from '$lib/library/citation-abbreviation';
+} from '#lib/library/publisher-resolve.ts';
+import { normalizePublisherLocationOrNull } from '#lib/library/publisher-location.ts';
+import { effectiveSeriesAbbreviation } from '#lib/library/citation-abbreviation.ts';
 import type {
 	BookListFilters,
 	BookListRow,
@@ -35,33 +35,33 @@ import type {
 	TopicCount,
 	EssayRow,
 	EssaySearchHit
-} from '$lib/types/library';
-import { compareSiblingBooks } from '$lib/library/book-detail-related';
-import { comparePageLabels } from '$lib/library/page-label';
+} from '#lib/types/library.ts';
+import { compareSiblingBooks } from '#lib/library/book-detail-related.ts';
+import { comparePageLabels } from '#lib/library/page-label.ts';
 import {
 	rangesOverlap,
 	searchPassageAbsBounds
-} from '$lib/library/passage-search-bands';
+} from '#lib/library/passage-search-bands.ts';
 import {
 	SCRIPTURE_IMAGES_BUCKET,
 	SCRIPTURE_IMAGES_SIGNED_URL_TTL
-} from '$lib/library/storage';
-import { signStorageUrlsLimited } from '$lib/library/sign-storage-urls';
-import { titleSortKey } from '$lib/library/title-sort';
+} from '#lib/library/storage.ts';
+import { signStorageUrlsLimited } from '#lib/library/sign-storage-urls.ts';
+import { titleSortKey } from '#lib/library/title-sort.ts';
 import {
 	formatScriptureRefPageSummary,
 	formatScriptureRefRangeDisplay
-} from '$lib/library/scripture-ref-format';
-import { applyReviewDeckFilters, applyReviewSliceGenreFilter } from '$lib/library/review';
-import { REVIEW_DECKS, type ReviewDeckKey } from '$lib/library/review-decks';
+} from '#lib/library/scripture-ref-format.ts';
+import { applyReviewDeckFilters, applyReviewSliceGenreFilter } from '#lib/library/review.ts';
+import { REVIEW_DECKS, type ReviewDeckKey } from '#lib/library/review-decks.ts';
 import {
 	bookDetailToCitationInput,
 	type BookCitationInput
-} from '$lib/library/turabian';
-import { authorsLabelForBook } from '$lib/library/authors-label';
-import { toLibrarySearchTsQuery } from '$lib/library/search-tsquery';
-import { filterProposalForBook } from '$lib/library/proposal-filter';
-import { getBibleBookNames } from '$lib/library/bible-book-names';
+} from '#lib/library/turabian/index.ts';
+import { authorsLabelForBook } from '#lib/library/authors-label.ts';
+import { toLibrarySearchTsQuery } from '#lib/library/search-tsquery.ts';
+import { filterProposalForBook } from '#lib/library/proposal-filter.ts';
+import { getBibleBookNames } from '#lib/library/bible-book-names.ts';
 
 /**
  * Shared load helpers for book list + detail pages.
@@ -2450,7 +2450,7 @@ export async function loadBookCitationInputs(
 /** Count needs_review rows in a slice (for dashboard burndown denominators). */
 export async function countReviewQueueBySlice(
 	supabase: SupabaseClient,
-	slice: import('$lib/types/library').ReviewSlice
+	slice: import('#lib/types/library.ts').ReviewSlice
 ): Promise<number> {
 	return countReviewQueue(supabase, { slice });
 }

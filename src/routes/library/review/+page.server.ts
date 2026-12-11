@@ -7,19 +7,19 @@ import {
 	loadPublishers,
 	loadReviewQueue,
 	loadScriptureRefsNeedingReview
-} from '$lib/library/server/loaders';
-import { SLICE_DENOMINATORS } from '$lib/library/turabian';
-import { defaultReviewSlice } from '$lib/library/turabian/review-progress';
-import type { ReviewSlice } from '$lib/types/library';
+} from '#lib/library/server/loaders.ts';
+import { SLICE_DENOMINATORS } from '#lib/library/turabian/index.ts';
+import { defaultReviewSlice } from '#lib/library/turabian/review-progress.ts';
+import type { ReviewSlice } from '#lib/types/library.ts';
 import {
 	reviewSaveAction,
 	undoReviewSaveAction,
 	markNeedsShelfAction,
 	softDeleteBookAction
-} from '$lib/library/server/book-actions';
-import { resolveProposalAction } from '$lib/library/server/proposal-actions';
-import { parseReviewFilters, withReviewShelfDefault } from '$lib/library/review';
-import { hasReviewDeckParams, sliceForReviewFilters } from '$lib/library/review-decks';
+} from '#lib/library/server/book-actions.ts';
+import { resolveProposalAction } from '#lib/library/server/proposal-actions.ts';
+import { parseReviewFilters, withReviewShelfDefault } from '#lib/library/review.ts';
+import { hasReviewDeckParams, sliceForReviewFilters } from '#lib/library/review-decks.ts';
 
 const QUEUE_PAGE_SIZE = 10;
 

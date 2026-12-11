@@ -3,19 +3,19 @@
 	import { invalidate } from '$app/navigation';
 	import type { SubmitFunction } from '@sveltejs/kit';
 	import { untrack } from 'svelte';
-	import ConfirmDialog from '$lib/components/confirm-dialog.svelte';
-	import { Badge } from '$lib/components/ui/badge';
-	import { Button } from '$lib/components/ui/button';
-	import { Input } from '$lib/components/ui/input';
-	import { Label } from '$lib/components/ui/label';
+	import ConfirmDialog from '#lib/components/confirm-dialog.svelte';
+	import { Badge } from '#lib/components/ui/badge/index.ts';
+	import { Button } from '#lib/components/ui/button/index.ts';
+	import { Input } from '#lib/components/ui/input/index.ts';
+	import { Label } from '#lib/components/ui/label/index.ts';
 	import {
 		buildBackHtml,
 		inkFreeGuide,
 		POSTCARD_SIZES,
 		SIZE_DIMENSIONS,
 		type PostcardSize
-	} from '$lib/contacts/postcard-artwork';
-	import { defaultSelected } from '$lib/contacts/postcards';
+	} from '#lib/contacts/postcard-artwork.ts';
+	import { defaultSelected } from '#lib/contacts/postcards.ts';
 	import ArrowLeft from '@lucide/svelte/icons/arrow-left';
 	import type { PageProps } from './$types';
 

@@ -8,7 +8,7 @@ import {
 	sendProofsAction,
 	sendSelfAction,
 	uploadArtworkAction
-} from '$lib/contacts/server/postcards';
+} from '#lib/contacts/server/postcards.ts';
 
 /** Lob calls retry with 15s timeouts; give a chunk room so it isn't killed mid-send. */
 export const config = { maxDuration: 300 };

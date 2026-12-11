@@ -1,6 +1,6 @@
-import { resolveSessionUser, type SessionUser } from '$lib/server/auth-session';
-import { createPerfCollector, mergeServerTimingHeaders } from '$lib/server/perf';
-import { createClient } from '$lib/supabase/server';
+import { resolveSessionUser, type SessionUser } from '#lib/server/auth-session.ts';
+import { createPerfCollector, mergeServerTimingHeaders } from '#lib/server/perf.ts';
+import { createClient } from '#lib/supabase/server.ts';
 import { PUBLIC_SUPABASE_URL } from '$env/static/public';
 import type { Handle } from '@sveltejs/kit';
 

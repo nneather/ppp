@@ -1,7 +1,7 @@
 import { error, json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
-import { addDaysYmd, ymdInChicago } from '$lib/invoicing/chicago-date';
-import { DEFAULT_LOAN_DUE_DAYS } from '$lib/email/variables';
+import { addDaysYmd, ymdInChicago } from '#lib/invoicing/chicago-date.ts';
+import { DEFAULT_LOAN_DUE_DAYS } from '#lib/email/variables.ts';
 
 export const GET: RequestHandler = async ({ locals }) => {
 	const { user } = await locals.safeGetSession();

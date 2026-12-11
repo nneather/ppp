@@ -5,7 +5,7 @@
  * Name is always the last tiebreaker.
  */
 
-import { nameLetterHeader } from '$lib/contacts/search';
+import { nameLetterHeader } from '#lib/contacts/search.ts';
 import {
 	CONTACT_FREQUENCY_LABELS,
 	CONTACT_SORT_KEYS,
@@ -17,7 +17,7 @@ import {
 	type ContactsListFilters,
 	type HouseholdRow,
 	type ListMembershipMaps
-} from '$lib/types/contacts';
+} from '#lib/types/contacts.ts';
 
 const SORT_KEY_SET = new Set<string>(CONTACT_SORT_KEYS);
 const HOUSEHOLD_KEY_SET = new Set<string>(HOUSEHOLD_SORT_KEYS);

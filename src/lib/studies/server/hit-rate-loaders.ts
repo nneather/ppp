@@ -9,8 +9,8 @@ import {
 	type HitRate,
 	type HitRateBook,
 	type HitRateStudy
-} from '$lib/studies/hit-rate';
-import { parseStudyUsage, type StudyUsage } from '$lib/studies/source-usage';
+} from '#lib/studies/hit-rate.ts';
+import { parseStudyUsage, type StudyUsage } from '#lib/studies/source-usage.ts';
 
 const YMD_RE = /^\d{4}-\d{2}-\d{2}$/;
 

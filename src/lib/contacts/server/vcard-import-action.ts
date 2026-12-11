@@ -4,8 +4,8 @@
 
 import { fail } from '@sveltejs/kit';
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { matchVCardsToContacts, parseVCardFile } from '$lib/contacts/vcard';
-import { contactDisplayName } from '$lib/contacts/names';
+import { matchVCardsToContacts, parseVCardFile } from '#lib/contacts/vcard.ts';
+import { contactDisplayName } from '#lib/contacts/names.ts';
 
 export async function applyVCardImportAction(
 	supabase: SupabaseClient,

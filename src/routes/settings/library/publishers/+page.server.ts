@@ -1,14 +1,14 @@
 import { redirect, fail } from '@sveltejs/kit';
 import type { Actions, PageServerLoad } from './$types';
-import type { PublisherRow } from '$lib/types/library';
-import { loadPublishers } from '$lib/library/server/loaders';
-import { fetchLiveBookIdsByPublisherId } from '$lib/library/server/publishers-settings-book-counts';
+import type { PublisherRow } from '#lib/types/library.ts';
+import { loadPublishers } from '#lib/library/server/loaders.ts';
+import { fetchLiveBookIdsByPublisherId } from '#lib/library/server/publishers-settings-book-counts.ts';
 import {
 	createPublisherSettingsAction,
 	mergePublishersSettingsAction,
 	softDeletePublisherSettingsAction,
 	updatePublisherSettingsAction
-} from '$lib/library/server/publishers-settings-actions';
+} from '#lib/library/server/publishers-settings-actions.ts';
 
 export type PublishersSettingsListRow = PublisherRow & {
 	book_count: number;

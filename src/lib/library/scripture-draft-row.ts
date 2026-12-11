@@ -1,11 +1,11 @@
 import {
 	formatScriptureRefPageSummary,
 	formatScriptureRefRangeDisplay
-} from '$lib/library/scripture-ref-format';
-import type { OcrScriptureCandidate } from '$lib/library/ocr-scripture-refs';
-import { indexNoteNeedsReview } from '$lib/library/scripture-index-qualifiers';
-import type { ScriptureRefRow } from '$lib/types/library';
-import { continuationNeedsBookRow } from '$lib/library/scripture-batch-upload';
+} from '#lib/library/scripture-ref-format.ts';
+import type { OcrScriptureCandidate } from '#lib/library/ocr-scripture-refs.ts';
+import { indexNoteNeedsReview } from '#lib/library/scripture-index-qualifiers.ts';
+import type { ScriptureRefRow } from '#lib/types/library.ts';
+import { continuationNeedsBookRow } from '#lib/library/scripture-batch-upload.ts';
 
 export type PositionInPage = 'first' | 'middle' | 'last' | 'only';
 

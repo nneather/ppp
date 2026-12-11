@@ -2,36 +2,36 @@
 	import { browser } from '$app/environment';
 	import { invalidate } from '$app/navigation';
 	import { untrack } from 'svelte';
-	import { Button } from '$lib/components/ui/button';
-	import { Input } from '$lib/components/ui/input';
-	import { Label } from '$lib/components/ui/label';
+	import { Button } from '#lib/components/ui/button/index.ts';
+	import { Input } from '#lib/components/ui/input/index.ts';
+	import { Label } from '#lib/components/ui/label/index.ts';
 	import ChevronRight from '@lucide/svelte/icons/chevron-right';
 	import ChevronsDownUp from '@lucide/svelte/icons/chevrons-down-up';
 	import ChevronsUpDown from '@lucide/svelte/icons/chevrons-up-down';
 	import Pencil from '@lucide/svelte/icons/pencil';
 	import Plus from '@lucide/svelte/icons/plus';
 	import Trash2 from '@lucide/svelte/icons/trash-2';
-	import { cn } from '$lib/utils';
-	import HealthStatusIcon from '$lib/components/health-status-icon.svelte';
-	import HealthTrendBadge from '$lib/components/health-trend-badge.svelte';
-	import ProjectColorPicker from '$lib/components/project-color-picker.svelte';
-	import { computeVisibleNodeIds, trendDirection } from '$lib/projects/filter';
+	import { cn } from '#lib/utils.ts';
+	import HealthStatusIcon from '#lib/components/health-status-icon.svelte';
+	import HealthTrendBadge from '#lib/components/health-trend-badge.svelte';
+	import ProjectColorPicker from '#lib/components/project-color-picker.svelte';
+	import { computeVisibleNodeIds, trendDirection } from '#lib/projects/filter.ts';
 	import {
 		DEFAULT_PROGRESS_MAX,
 		formatProgressLabel,
 		isProgressEnabled
-	} from '$lib/projects/progress';
+	} from '#lib/projects/progress.ts';
 	import {
 		HEALTH_SEGMENT_SELECTED_CLASS,
 		LIFECYCLE_BADGE_CLASS
-	} from '$lib/projects/health-appearance';
+	} from '#lib/projects/health-appearance.ts';
 	import {
 		PROJECT_COLOR_DOT_CLASS,
 		PROJECT_COLOR_RAIL_CLASS,
 		PROJECT_COLOR_ROW_TINT_CLASS,
 		parseProjectColorKey,
 		type ProjectColorKey
-	} from '$lib/projects/project-colors';
+	} from '#lib/projects/project-colors.ts';
 	import {
 		HEALTH_STATUS_ORDER,
 		HEALTH_STATUS_LABELS,
@@ -43,7 +43,7 @@
 		type WeeklyDraftRow,
 		type LatestHealth,
 		type ProjectFilters
-	} from '$lib/types/projects';
+	} from '#lib/types/projects.ts';
 
 	type CarryForward = Pick<
 		ProjectUpdateRow,

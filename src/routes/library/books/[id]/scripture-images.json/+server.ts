@@ -1,6 +1,6 @@
 import { error, json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
-import { loadScriptureImagesForBook } from '$lib/library/server/scripture-index-loaders';
+import { loadScriptureImagesForBook } from '#lib/library/server/scripture-index-loaders.ts';
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 

@@ -2,15 +2,15 @@
 	import { enhance } from '$app/forms';
 	import { invalidate, invalidateAll } from '$app/navigation';
 	import type { SubmitFunction } from '@sveltejs/kit';
-	import ConfirmDialog from '$lib/components/confirm-dialog.svelte';
-	import PageHeader from '$lib/components/page-header.svelte';
-	import VenueFormFields from '$lib/components/venue-form-fields.svelte';
-	import { Button } from '$lib/components/ui/button';
-	import * as Dialog from '$lib/components/ui/dialog';
+	import ConfirmDialog from '#lib/components/confirm-dialog.svelte';
+	import PageHeader from '#lib/components/page-header.svelte';
+	import VenueFormFields from '#lib/components/venue-form-fields.svelte';
+	import { Button } from '#lib/components/ui/button/index.ts';
+	import * as Dialog from '#lib/components/ui/dialog/index.ts';
 	import Pencil from '@lucide/svelte/icons/pencil';
 	import Plus from '@lucide/svelte/icons/plus';
 	import Trash2 from '@lucide/svelte/icons/trash-2';
-	import { formatVenueLogistics } from '$lib/sermons/venue-logistics';
+	import { formatVenueLogistics } from '#lib/sermons/venue-logistics.ts';
 	import {
 		CONTEXT_TYPE_BADGE_CLASSES,
 		CONTEXT_TYPE_LABELS,
@@ -18,8 +18,8 @@
 		type ContextType,
 		type Hymnal,
 		type SermonVenueRow
-	} from '$lib/types/sermons';
-	import { cn } from '$lib/utils';
+	} from '#lib/types/sermons.ts';
+	import { cn } from '#lib/utils.ts';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();

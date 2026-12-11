@@ -1,15 +1,15 @@
 import { fail } from '@sveltejs/kit';
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { normalizeIsbnDigits } from '$lib/library/isbn';
-import { splitAuthorString } from '$lib/library/match';
-import { normalizeTitleKey } from '$lib/library/not-owned-queue';
-import { findOrCreatePerson, parseTypedName } from '$lib/library/server/people-actions';
-import { PAPER_STATUSES, type PaperStatus } from '$lib/types/classwork';
-import { sourcesForDefaultAttach } from '$lib/studies/default-attach';
-import { findLivePaperDuplicate } from '$lib/studies/server/paper-duplicate';
-import { parseStudyUsage, type StudyUsage } from '$lib/studies/source-usage';
-import type { StudyParent } from '$lib/studies/study-parent';
-import { loadResourceSetDetail } from '$lib/studies/server/resource-set-loaders';
+import { normalizeIsbnDigits } from '#lib/library/isbn.ts';
+import { splitAuthorString } from '#lib/library/match.ts';
+import { normalizeTitleKey } from '#lib/library/not-owned-queue.ts';
+import { findOrCreatePerson, parseTypedName } from '#lib/library/server/people-actions.ts';
+import { PAPER_STATUSES, type PaperStatus } from '#lib/types/classwork.ts';
+import { sourcesForDefaultAttach } from '#lib/studies/default-attach.ts';
+import { findLivePaperDuplicate } from '#lib/studies/server/paper-duplicate.ts';
+import { parseStudyUsage, type StudyUsage } from '#lib/studies/source-usage.ts';
+import type { StudyParent } from '#lib/studies/study-parent.ts';
+import { loadResourceSetDetail } from '#lib/studies/server/resource-set-loaders.ts';
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;

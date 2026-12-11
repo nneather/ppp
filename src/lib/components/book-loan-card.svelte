@@ -1,12 +1,12 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
-	import { Button } from '$lib/components/ui/button';
-	import { Input } from '$lib/components/ui/input';
-	import { Label } from '$lib/components/ui/label';
-	import LoanCheckoutSheet from '$lib/components/loan-checkout-sheet.svelte';
-	import LoanReminderSheet from '$lib/components/loan-reminder-sheet.svelte';
-	import { formatLoanDate } from '$lib/email/render';
-	import type { LoanCardModel } from '$lib/types/loans';
+	import { Button } from '#lib/components/ui/button/index.ts';
+	import { Input } from '#lib/components/ui/input/index.ts';
+	import { Label } from '#lib/components/ui/label/index.ts';
+	import LoanCheckoutSheet from '#lib/components/loan-checkout-sheet.svelte';
+	import LoanReminderSheet from '#lib/components/loan-reminder-sheet.svelte';
+	import { formatLoanDate } from '#lib/email/render.ts';
+	import type { LoanCardModel } from '#lib/types/loans.ts';
 
 	let {
 		loans,

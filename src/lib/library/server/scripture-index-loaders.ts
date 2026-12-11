@@ -4,20 +4,20 @@
  * PostgREST 1000-row default (systematics indexes).
  */
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { resolveOutlineForPointer } from '$lib/library/outline';
+import { resolveOutlineForPointer } from '#lib/library/outline.ts';
 import {
 	parsePageFilter,
 	parsePassageFilter,
 	type ScriptureCountRow,
 	type ScriptureManageFilters
-} from '$lib/library/scripture-index';
-import { signStorageUrlsLimited } from '$lib/library/sign-storage-urls';
+} from '#lib/library/scripture-index.ts';
+import { signStorageUrlsLimited } from '#lib/library/sign-storage-urls.ts';
 import {
 	SCRIPTURE_IMAGES_BUCKET,
 	SCRIPTURE_IMAGES_SIGNED_URL_TTL
-} from '$lib/library/storage';
-import type { ScriptureRefRow } from '$lib/types/library';
-import { loadOutlinesForBooks } from '$lib/library/server/systematics-loaders';
+} from '#lib/library/storage.ts';
+import type { ScriptureRefRow } from '#lib/types/library.ts';
+import { loadOutlinesForBooks } from '#lib/library/server/systematics-loaders.ts';
 
 const REF_SELECT = `
 	id,

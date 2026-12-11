@@ -7,7 +7,7 @@ import {
 	isInboundTaskRecipient,
 	stripHtmlToText,
 	TASK_TITLE_MAX
-} from '$lib/projects/email-inbound';
+} from '#lib/projects/email-inbound.ts';
 
 describe('cleanEmailSubject', () => {
 	it('strips Fwd/Re prefixes', () => {

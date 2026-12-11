@@ -3,10 +3,10 @@
  * Violations → needs_review with a reason string.
  */
 
-import { BIBLE_BOOK_NAMES } from '$lib/library/bible-book-names';
-import { pageNumberFromText } from '$lib/library/outline';
-import { parseSectionPointer } from '$lib/library/section-pointer';
-import { editionMarkerIn } from '$lib/library/scripture-index-qualifiers';
+import { BIBLE_BOOK_NAMES } from '#lib/library/bible-book-names.ts';
+import { pageNumberFromText } from '#lib/library/outline.ts';
+import { parseSectionPointer } from '#lib/library/section-pointer.ts';
+import { editionMarkerIn } from '#lib/library/scripture-index-qualifiers.ts';
 
 export type IndexValidateRow = {
 	bible_book: string;

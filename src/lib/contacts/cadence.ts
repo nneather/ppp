@@ -4,7 +4,7 @@
  * Convention: 1 month = 30 days, 1 year = 365 days (90d default = 3 months).
  */
 
-import { DEFAULT_CONTACT_CADENCE_DAYS } from '$lib/types/contacts';
+import { DEFAULT_CONTACT_CADENCE_DAYS } from '#lib/types/contacts.ts';
 
 export const CADENCE_UNITS = ['months', 'years'] as const;
 export type CadenceUnit = (typeof CADENCE_UNITS)[number];

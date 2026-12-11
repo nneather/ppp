@@ -1,7 +1,7 @@
 import { fail } from '@sveltejs/kit';
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { findQueueItem, normalizeTitleKey } from '$lib/library/not-owned-queue';
-import { findOrCreatePerson, parseTypedName } from '$lib/library/server/people-actions';
+import { findQueueItem, normalizeTitleKey } from '#lib/library/not-owned-queue.ts';
+import { findOrCreatePerson, parseTypedName } from '#lib/library/server/people-actions.ts';
 
 /**
  * Create a research/not-owned stub from the curated queue ([101]).

@@ -15,20 +15,20 @@
 <script lang="ts">
 	import { browser } from '$app/environment';
 	import { onMount } from 'svelte';
-	import * as Dialog from '$lib/components/ui/dialog/index.js';
-	import { Button } from '$lib/components/ui/button/index.js';
-	import { Input } from '$lib/components/ui/input/index.js';
-	import { Label } from '$lib/components/ui/label/index.js';
+	import * as Dialog from '#lib/components/ui/dialog/index.js';
+	import { Button } from '#lib/components/ui/button/index.js';
+	import { Input } from '#lib/components/ui/input/index.js';
+	import { Label } from '#lib/components/ui/label/index.js';
 	import {
 		fetchOpenLibraryPrefill,
 		type OpenLibraryBookPrefill
-	} from '$lib/library/open-library-prefill';
-	import type { PublisherRow } from '$lib/types/library';
-	import { parseIsbnWithChecksum } from '$lib/library/isbn';
+	} from '#lib/library/open-library-prefill.ts';
+	import type { PublisherRow } from '#lib/types/library.ts';
+	import { parseIsbnWithChecksum } from '#lib/library/isbn.ts';
 	import {
 		acquireCameraStream,
 		scheduleReleaseCameraStream
-	} from '$lib/library/camera-stream';
+	} from '#lib/library/camera-stream.ts';
 	import { BrowserMultiFormatReader } from '@zxing/browser';
 	import { BarcodeFormat, DecodeHintType, NotFoundException } from '@zxing/library';
 	import Loader2 from '@lucide/svelte/icons/loader-2';

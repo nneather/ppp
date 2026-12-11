@@ -1,10 +1,10 @@
 <script lang="ts">
-	import * as Select from '$lib/components/ui/select/index.js';
-	import { Input } from '$lib/components/ui/input/index.js';
-	import { Label } from '$lib/components/ui/label/index.js';
-	import { matchPublisher } from '$lib/library/match';
-	import { publisherDefaultLocationForRow } from '$lib/library/publisher-resolve';
-	import type { PublisherRow } from '$lib/types/library';
+	import * as Select from '#lib/components/ui/select/index.js';
+	import { Input } from '#lib/components/ui/input/index.js';
+	import { Label } from '#lib/components/ui/label/index.js';
+	import { matchPublisher } from '#lib/library/match.ts';
+	import { publisherDefaultLocationForRow } from '#lib/library/publisher-resolve.ts';
+	import type { PublisherRow } from '#lib/types/library.ts';
 
 	export type BookPublicationFields = {
 		publisher: string;

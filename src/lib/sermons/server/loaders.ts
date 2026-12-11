@@ -1,6 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { authorsLabelForBook } from '$lib/library/authors-label';
-import { BIBLE_BOOK_NAMES } from '$lib/library/bible-book-names';
+import { authorsLabelForBook } from '#lib/library/authors-label.ts';
+import { BIBLE_BOOK_NAMES } from '#lib/library/bible-book-names.ts';
 import {
 	collapseCommentaryHits,
 	emptyByBookRows,
@@ -10,18 +10,18 @@ import {
 	sortByBookRows,
 	sortShelfHits,
 	summarizeByBookRows
-} from '$lib/sermons/by-book';
-import { ownedCommentaryBook, ownedCommentaryEssay } from '$lib/sermons/commentary-owned';
-import { librarySearchHref } from '$lib/sermons/passage-parse';
-import { hitRateKey } from '$lib/studies/hit-rate';
+} from '#lib/sermons/by-book.ts';
+import { ownedCommentaryBook, ownedCommentaryEssay } from '#lib/sermons/commentary-owned.ts';
+import { librarySearchHref } from '#lib/sermons/passage-parse.ts';
+import { hitRateKey } from '#lib/studies/hit-rate.ts';
 import {
 	hitRatesForCoverage,
 	loadAcquiredOn,
 	loadCanonStudyFacts
-} from '$lib/studies/server/hit-rate-loaders';
-import { parseContextType } from '$lib/sermons/venue-context';
-import { clockForInput, formatVenueLogistics, parseHymnal } from '$lib/sermons/venue-logistics';
-import type { PersonRow } from '$lib/types/library';
+} from '#lib/studies/server/hit-rate-loaders.ts';
+import { parseContextType } from '#lib/sermons/venue-context.ts';
+import { clockForInput, formatVenueLogistics, parseHymnal } from '#lib/sermons/venue-logistics.ts';
+import type { PersonRow } from '#lib/types/library.ts';
 import {
 	CONTEXT_TYPES,
 	type ByBookListFilters,
@@ -34,7 +34,7 @@ import {
 	type SermonListRow,
 	type SermonPassageRow,
 	type SermonVenueRow
-} from '$lib/types/sermons';
+} from '#lib/types/sermons.ts';
 
 type VenueDb = {
 	id: string;

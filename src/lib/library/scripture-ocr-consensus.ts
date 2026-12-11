@@ -3,7 +3,7 @@
  * Exact-match rows pass; disagreements are flagged for review.
  */
 
-import type { OcrScriptureCandidate } from '$lib/library/ocr-scripture-refs';
+import type { OcrScriptureCandidate } from '#lib/library/ocr-scripture-refs.ts';
 
 export type ConsensusRow = OcrScriptureCandidate & {
 	/**

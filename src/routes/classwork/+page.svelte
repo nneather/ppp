@@ -2,20 +2,20 @@
 	import { enhance } from '$app/forms';
 	import { goto, invalidate } from '$app/navigation';
 	import type { SubmitFunction } from '@sveltejs/kit';
-	import PageHeader from '$lib/components/page-header.svelte';
-	import ClassworkViewToggle from '$lib/components/classwork-view-toggle.svelte';
-	import CourseFormSheet from '$lib/components/course-form-sheet.svelte';
-	import AssignmentFormSheet from '$lib/components/assignment-form-sheet.svelte';
-	import AssignmentRow from '$lib/components/assignment-row.svelte';
-	import ConfirmDialog from '$lib/components/confirm-dialog.svelte';
-	import { Button } from '$lib/components/ui/button';
-	import HotkeyLabel from '$lib/components/hotkey-label.svelte';
+	import PageHeader from '#lib/components/page-header.svelte';
+	import ClassworkViewToggle from '#lib/components/classwork-view-toggle.svelte';
+	import CourseFormSheet from '#lib/components/course-form-sheet.svelte';
+	import AssignmentFormSheet from '#lib/components/assignment-form-sheet.svelte';
+	import AssignmentRow from '#lib/components/assignment-row.svelte';
+	import ConfirmDialog from '#lib/components/confirm-dialog.svelte';
+	import { Button } from '#lib/components/ui/button/index.ts';
+	import HotkeyLabel from '#lib/components/hotkey-label.svelte';
 	import {
 		type AssignmentListRow,
 		type ClassworkGroup,
 		type CourseRow
-	} from '$lib/types/classwork';
-	import { cn } from '$lib/utils';
+	} from '#lib/types/classwork.ts';
+	import { cn } from '#lib/utils.ts';
 	import BookOpen from '@lucide/svelte/icons/book-open';
 	import GraduationCap from '@lucide/svelte/icons/graduation-cap';
 	import Pencil from '@lucide/svelte/icons/pencil';

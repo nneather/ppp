@@ -1,5 +1,5 @@
-import { normalizePublisherLocationTurabian } from '$lib/library/publisher-location';
-import type { BookAuthorAssignment, BookDetail } from '$lib/types/library';
+import { normalizePublisherLocationTurabian } from '#lib/library/publisher-location.ts';
+import type { BookAuthorAssignment, BookDetail } from '#lib/types/library.ts';
 
 /** "Last, First …" from a `personDisplayLong`-style label when possible. */
 export function authorLabelToLastCommaFirst(label: string): string {

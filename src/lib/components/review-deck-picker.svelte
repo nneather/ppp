@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { ReviewDeckKey } from '$lib/library/review-decks';
+	import type { ReviewDeckKey } from '#lib/library/review-decks.ts';
 
 	/**
 	 * Deck picker rail for `/library/review` — horizontal scroll of deck cards

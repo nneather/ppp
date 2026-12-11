@@ -2,14 +2,14 @@
 	import { enhance } from '$app/forms';
 	import type { SubmitFunction } from '@sveltejs/kit';
 	import AlertCircle from '@lucide/svelte/icons/alert-circle';
-	import { Button } from '$lib/components/ui/button';
-	import { Input } from '$lib/components/ui/input/index.js';
-	import { Label } from '$lib/components/ui/label';
-	import ConfirmDialog from '$lib/components/confirm-dialog.svelte';
-	import ScriptureIndexRow from '$lib/components/scripture-index-row.svelte';
-	import { formatVolumePage } from '$lib/library/scripture-index';
-	import type { ScriptureIndexRefRow } from '$lib/library/server/scripture-index-loaders';
-	import { cn } from '$lib/utils.js';
+	import { Button } from '#lib/components/ui/button/index.ts';
+	import { Input } from '#lib/components/ui/input/index.js';
+	import { Label } from '#lib/components/ui/label/index.ts';
+	import ConfirmDialog from '#lib/components/confirm-dialog.svelte';
+	import ScriptureIndexRow from '#lib/components/scripture-index-row.svelte';
+	import { formatVolumePage } from '#lib/library/scripture-index.ts';
+	import type { ScriptureIndexRefRow } from '#lib/library/server/scripture-index-loaders.ts';
+	import { cn } from '#lib/utils.js';
 
 	let {
 		rows,

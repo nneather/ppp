@@ -1,8 +1,8 @@
 import { timingSafeEqual } from 'node:crypto';
 import { json } from '@sveltejs/kit';
 import { env } from '$env/dynamic/private';
-import { createServiceRoleClient } from '$lib/supabase/admin';
-import { runSportsSync } from '$lib/sports/server/sync';
+import { createServiceRoleClient } from '#lib/supabase/admin.ts';
+import { runSportsSync } from '#lib/sports/server/sync.ts';
 import type { RequestHandler } from './$types';
 import type { SupabaseClient } from '@supabase/supabase-js';
 
