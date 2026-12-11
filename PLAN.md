@@ -190,10 +190,10 @@ Acceptance:
 ## Next up
 
 ### Do now (fall — [138](docs/decisions/138-fall-semester-priorities.md) / [139](docs/decisions/139-lightweight-crm-fall-priority.md))
-1. **Calvin review list** — 103 flagged index rows (Prefatory Address, plus Acts 14:16–17) in [docs/calvin-index-needs-review.md](docs/calvin-index-needs-review.md). van Mastricht is still not chosen ([267](docs/decisions/267-systematics-index-sources.md)). Do not start Bavinck.
+1. **Calvin review list** — 103 flagged index rows (Prefatory Address, plus Acts 14:16–17) in [docs/calvin-index-needs-review.md](docs/calvin-index-needs-review.md). van Mastricht is still not chosen ([267](docs/decisions/267-systematics-index-sources.md)).
 
 ### Next / parallel
-5. **Systematics capture** — Calvin index imported ([297](docs/decisions/297-calvin-index-import.md)). Next is van Mastricht, then Bavinck; sources in [267](docs/decisions/267-systematics-index-sources.md) and [docs/systematics-capture-checklist.md](docs/systematics-capture-checklist.md).
+5. **Systematics capture** — Calvin ([297](docs/decisions/297-calvin-index-import.md)) and Bavinck ([361](docs/decisions/361-bavinck-index-import.md)) indexes imported. Next is van Mastricht; sources in [267](docs/decisions/267-systematics-index-sources.md) and [docs/systematics-capture-checklist.md](docs/systematics-capture-checklist.md).
 6. **Library — ISBN prefill Google Books cross-check** ([151](docs/decisions/151-book-metadata-source-strategy.md)) — prompt above.
 7. **Security hardening (051 R2)** — open medium findings; prompt above.
 8. **Optional** — OCR matrix when next touching a scripture batch ([030](docs/decisions/030-ocr-pdf-input.md)).

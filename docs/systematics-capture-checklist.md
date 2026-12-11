@@ -7,9 +7,9 @@ Sources and the choice of which one to use: [267](decisions/267-systematics-inde
 1. **Calvin** — *Institutes* (Battles / McNeill). **Imported** from the Logos export of Index I ([297](decisions/297-calvin-index-import.md)): 6,672 section locators, volume 1 gets I.1–III.19, volume 2 gets III.20–IV.20. Re-run with `npm run calvin:import -- --docx <file>`.
 2. **Turretin** — *Institutes of Elenctic Theology* (P&R, 3 vols). **Parker’s English PDF**, tracked outside this repo. Same owner scan as the gold leaves. See the square-up below.
 3. **van Mastricht** — *Theoretical-Practical Theology* (RHB). Not chosen. Working theory is the Latin *index capitum* (each chapter already names its opening passage). Chapter-opening texts are `book_passage_sections`.
-4. **Bavinck** — *Reformed Dogmatics* (Baker, 4 vols). Not chosen. Working theory is the Dutch 4th-edition register (volume + page → § via that PDF’s table of contents).
+4. **Bavinck** — *Reformed Dogmatics* (Baker, 4 vols). **Imported** from the English combined scripture index (Logos `.docx`, OT + NT) ([361](decisions/361-bavinck-index-import.md)): 19,263 `vol.page` rows. Re-run with `npm run bavinck:import -- --docx <OT> --docx <NT>`.
 
-Do one set per session. Calvin and Turretin indexes are in. Do not start Bavinck while van Mastricht is in progress.
+Do one set per session. Calvin, Turretin and Bavinck indexes are in. van Mastricht is the one left.
 
 ## Turretin square-up
 
