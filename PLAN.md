@@ -49,6 +49,7 @@ Operating guide: [AGENTS.md](AGENTS.md). Cursor rules: [.cursor/rules/](.cursor/
 
 ## Recent decisions (last 5 — full archive in `docs/decisions/`)
 
+- [368 — Sports history cleanup](docs/decisions/368-sports-history-cleanup.md) (2026-12-11) — Owner-approved one-time delete of 75,563 no-op `sports_teams` audit rows + VACUUM FULL: audit_log 160 → 81 MB, database 206 → 127 MB. Other history untouched.
 - [367 — RLS initplan speedup (applied)](docs/decisions/367-rls-initplan-wrap.md) (2026-12-11) — 145 `ALTER POLICY` statements wrapping RLS helpers in `(SELECT …)`; independent review PASS, equivalence + rolled-back prod dry run PASS (identical row counts; all tables as Parker 19.6 s → ~0.06–0.5 s). Applied as `20261211142221`; owned-books count 524 ms → 20 ms.
 - [366 — Sports: skip no-op team writes](docs/decisions/366-sports-skip-noop-writes.md) (2026-12-11) — BEFORE UPDATE trigger on `sports_teams` skips rows that differ only by `updated_at`, so the daily sync stops adding ~860 identical audit_log rows/day (99.96% of the 75.6k team update rows were no-ops). History left untouched.
 - [365 — Page-number gaps](docs/decisions/365-library-page-gaps.md) (2026-12-10) — Start/end pages on 51 ESV Expository Commentary book rows (8 vols) and 4 *Two Views on Women in Ministry* essays; ISBE *Stones, Precious* (the real gem/pearl article) added. Bavinck vol. 4, IVP dictionaries and 4 ESVEC vols. have no legitimate page source yet.
