@@ -194,6 +194,9 @@ export function formatSeriesSegment(
 	mode: 'note' | 'bib',
 	opts?: SeriesFormatOptions
 ): string {
+	// A set whose volumes are also numbered in an outer series: "LCC 20–21" ([362]).
+	const parent = formatParentSeriesSegment(book, mode);
+	if (parent) return parent;
 	// Flag-only gate — volume_number is not a signal for include/omit ([142]).
 	if (book.series_include_in_citation === false) return '';
 	const name = (book.series_name ?? '').trim();
@@ -215,6 +218,16 @@ export function formatSeriesSegment(
 	// "WUNT 2" + "335" → "WUNT 2/335" (SBL Handbook §8.4).
 	if (/\s\d+$/.test(out) && /^\d+[A-Za-z]?$/.test(vol)) return `${out}/${vol}`;
 	return `${out} ${vol}`;
+}
+
+/** "LCC 20–21" (note) / "Library of Christian Classics 20–21" (bib); '' when unset. */
+export function formatParentSeriesSegment(book: BookCitationInput, mode: 'note' | 'bib'): string {
+	const nums = (book.parent_series_numbers ?? '').trim().replace(/\s*-\s*/g, '–');
+	const name = (book.parent_series_name ?? '').trim();
+	const abbr = (book.parent_series_abbreviation ?? '').trim();
+	if (!nums || (!name && !abbr)) return '';
+	const label = mode === 'note' ? abbr || name : name || abbr;
+	return `${label} ${nums}`;
 }
 
 const SERIES_NUMBER_RE = /^\d+[A-Za-z]?(?:\/\d+[A-Za-z]?)?$/;

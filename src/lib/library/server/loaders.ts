@@ -1223,6 +1223,9 @@ type RawBookDetail = {
 		name: string;
 		abbreviation: string | null;
 		include_in_citation?: boolean | null;
+		parent_series_name?: string | null;
+		parent_series_abbreviation?: string | null;
+		parent_series_numbers?: string | null;
 	} | null;
 	publishers: RawPublisherRow | RawPublisherRow[] | null;
 	book_authors: AuthorJunctionEmbed[] | null;
@@ -1266,7 +1269,7 @@ const BOOK_DETAIL_SELECT = `
 			created_at,
 			updated_at,
 			${PUBLISHER_EMBED},
-			series ( id, name, abbreviation, include_in_citation ),
+			series ( id, name, abbreviation, include_in_citation, parent_series_name, parent_series_abbreviation, parent_series_numbers ),
 			book_authors ( person_id, role, sort_order, ${AUTHOR_PEOPLE_EMBED} )
 `;
 
@@ -1310,6 +1313,9 @@ function mapBookDetailRow(data: unknown): BookDetail | null {
 			series_abbreviation: r.series?.abbreviation ?? null
 		}),
 		series_include_in_citation: r.series?.include_in_citation !== false,
+		parent_series_name: r.series?.parent_series_name ?? null,
+		parent_series_abbreviation: r.series?.parent_series_abbreviation ?? null,
+		parent_series_numbers: r.series?.parent_series_numbers ?? null,
 		citation_abbreviation: r.citation_abbreviation?.trim() ? r.citation_abbreviation.trim() : null,
 		volume_number: r.volume_number ?? null,
 		copy_count: r.copy_count != null && r.copy_count >= 1 ? r.copy_count : 1,
