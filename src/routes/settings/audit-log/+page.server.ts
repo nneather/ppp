@@ -25,6 +25,8 @@ export const _SERMONS_TABLES = ['sermon_venues', 'sermons', 'sermon_passages'] a
 
 export const _SPORTS_TABLES = ['sports_teams'] as const;
 
+export const _WEEKENDS_TABLES = ['weekends', 'weekend_items'] as const;
+
 export const _CLASSWORK_TABLES = ['courses', 'assignments'] as const;
 
 export const _STUDIES_TABLES = [
@@ -145,7 +147,10 @@ export const _SOFT_DELETE_REVERTIBLE_TABLES = new Set<string>([
 	'contact_list_members',
 	'contact_period_skips',
 	'household_grade_changes',
-	'household_children'
+	'household_children',
+	// weekends
+	'weekends',
+	'weekend_items'
 ]);
 
 // Fields that must not be overwritten by a revert: identity, audit metadata,
@@ -381,6 +386,10 @@ function entityLabelFor(
 		}
 		case 'households':
 			return get('name');
+		case 'weekends':
+			return get('week_of');
+		case 'weekend_items':
+			return get('text');
 		case 'contact_lists':
 			return get('name');
 		case 'contact_touches': {
@@ -419,12 +428,7 @@ function entityLabelFor(
 			const ps = data.page_start;
 			const pe = data.page_end;
 			if (!label) return null;
-			const pages =
-				ps != null
-					? pe != null && pe !== ps
-						? `pp. ${ps}–${pe}`
-						: `p. ${ps}`
-					: null;
+			const pages = ps != null ? (pe != null && pe !== ps ? `pp. ${ps}–${pe}` : `p. ${ps}`) : null;
 			const head = locator ? `${locator} ${label}` : label;
 			return pages ? `${head} · ${pages}` : head;
 		}
@@ -446,7 +450,17 @@ function entityLabelFor(
 }
 
 export type AuditFilters = {
-	module: 'all' | 'invoicing' | 'library' | 'projects' | 'sermons' | 'sports' | 'classwork' | 'studies' | 'contacts';
+	module:
+		| 'all'
+		| 'invoicing'
+		| 'library'
+		| 'projects'
+		| 'sermons'
+		| 'sports'
+		| 'classwork'
+		| 'studies'
+		| 'contacts'
+		| 'weekends';
 	recordId: string;
 	changedBy: string;
 };
@@ -460,7 +474,8 @@ function parseModule(v: string | null): AuditFilters['module'] {
 		v === 'sports' ||
 		v === 'classwork' ||
 		v === 'studies' ||
-		v === 'contacts'
+		v === 'contacts' ||
+		v === 'weekends'
 	)
 		return v;
 	return 'all';
@@ -541,6 +556,8 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 		q = q.in('table_name', _STUDIES_TABLES as unknown as string[]);
 	} else if (filters.module === 'contacts') {
 		q = q.in('table_name', _CONTACTS_TABLES as unknown as string[]);
+	} else if (filters.module === 'weekends') {
+		q = q.in('table_name', _WEEKENDS_TABLES as unknown as string[]);
 	}
 	if (filters.recordId.length > 0) q = q.eq('record_id', filters.recordId);
 	if (filters.changedBy.length > 0) q = q.eq('changed_by', filters.changedBy);
@@ -563,7 +580,9 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 
 	const userIds = Array.from(
 		new Set(
-			rawRows.map((r) => (r as { changed_by: string | null }).changed_by).filter((v): v is string => v != null)
+			rawRows
+				.map((r) => (r as { changed_by: string | null }).changed_by)
+				.filter((v): v is string => v != null)
 		)
 	);
 
@@ -710,9 +729,7 @@ export const actions: Actions = {
 					message: `Soft-delete revert is not supported for table "${tableName}".`
 				});
 			}
-			const patch = softDelete
-				? { deleted_at: null }
-				: { deleted_at: new Date().toISOString() };
+			const patch = softDelete ? { deleted_at: null } : { deleted_at: new Date().toISOString() };
 			const { error: updateErr } = await supabase
 				.from(tableName as never)
 				.update(patch as never)
@@ -762,10 +779,7 @@ export const actions: Actions = {
 			}
 			const currentStatus = current.status as string;
 			const oldStatus = oldData.status as string | undefined;
-			if (
-				(currentStatus === 'sent' || currentStatus === 'paid') &&
-				oldStatus !== currentStatus
-			) {
+			if ((currentStatus === 'sent' || currentStatus === 'paid') && oldStatus !== currentStatus) {
 				return fail(400, {
 					kind: 'revert',
 					auditLogId,

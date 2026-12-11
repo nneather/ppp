@@ -18,4 +18,20 @@ export type WeekView = {
 	note: string | null;
 	items: WeekendItemRow[];
 	level: BusyLevel;
+	/** Before the first week ever recorded: no data, not a free weekend. */
+	no_data: boolean;
+};
+
+export type ImportPreviewWeek = {
+	week_of: string;
+	label_date: string;
+	items: {
+		text: string;
+		is_tentative: boolean;
+		starts_on: string | null;
+		ends_on: string | null;
+	}[];
+	warning?: string;
+	/** The week already has items in PPP; saving leaves it alone. */
+	existing: boolean;
 };

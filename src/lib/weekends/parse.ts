@@ -49,10 +49,15 @@ function weekdayIndex(word: string): number | null {
 	const w = word.toLowerCase();
 	const full = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
 	if (w.length < 3) return null;
-	const i = full.findIndex((d) => d.startsWith(w) || (w === 'tues' && d === 'tuesday') || (w === 'thur' && d === 'thursday') || (w === 'thurs' && d === 'thursday'));
+	const i = full.findIndex(
+		(d) =>
+			d.startsWith(w) ||
+			(w === 'tues' && d === 'tuesday') ||
+			(w === 'thur' && d === 'thursday') ||
+			(w === 'thurs' && d === 'thursday')
+	);
 	return i >= 0 ? i : null;
 }
-
 
 /** A Bible passage like "Mark 9:2-13", "John 2:2-11", "1 Cor 13:1". */
 const PASSAGE_RE = /^(?:[1-3]\s?)?[A-Z][A-Za-z.]+\s+\d+:\d+(?:[-–]\d+(?::\d+)?)?$/;
@@ -92,9 +97,7 @@ const DATE_TOKEN_RE =
 /** Only dates/times: "(9th or 10th)", "(8/6 4PM)", "(Feb 28)". */
 function isDateOnly(value: string): boolean {
 	if (!/\d/.test(value)) return false;
-	return value
-		.split(/\s+/)
-		.every((tok) => DATE_TOKEN_RE.test(tok) || monthIndex(tok) != null);
+	return value.split(/\s+/).every((tok) => DATE_TOKEN_RE.test(tok) || monthIndex(tok) != null);
 }
 
 function isDetailParen(value: string): 'passage' | 'number' | 'date' | 'word' | null {
@@ -136,7 +139,8 @@ function parseSegment(segment: string): { text: string; is_tentative: boolean }[
 		if (t.kind === 'text') {
 			flush();
 			const pieces = splitRunningDays(t.value);
-			for (let p = 0; p < pieces.length - 1; p++) out.push({ text: pieces[p], is_tentative: false });
+			for (let p = 0; p < pieces.length - 1; p++)
+				out.push({ text: pieces[p], is_tentative: false });
 			current = { text: pieces[pieces.length - 1], is_tentative: false };
 			continue;
 		}
@@ -144,7 +148,8 @@ function parseSegment(segment: string): { text: string; is_tentative: boolean }[
 		const detail = isDetailParen(t.value);
 		const next = tokens[i + 1];
 		const nextDetail = next?.kind === 'paren' ? isDetailParen(next.value) : null;
-		const nextIsEventParen = next?.kind === 'paren' && nextDetail !== 'passage' && nextDetail !== 'date';
+		const nextIsEventParen =
+			next?.kind === 'paren' && nextDetail !== 'passage' && nextDetail !== 'date';
 		const hasHost = current != null;
 
 		if ((detail === 'passage' || detail === 'date') && hasHost) {
@@ -337,7 +342,9 @@ export function duplicateWeeks(weeks: readonly ParsedWeek[]): string[] {
 }
 
 /** Which weekday the list's labels use ("saturday" lists map to Sunday +1). */
-export function detectLabelDay(weeks: readonly ParsedWeek[]): 'sunday' | 'saturday' | 'mixed' | 'none' {
+export function detectLabelDay(
+	weeks: readonly ParsedWeek[]
+): 'sunday' | 'saturday' | 'mixed' | 'none' {
 	if (weeks.length === 0) return 'none';
 	const days = new Set(weeks.map((w) => parseYmd(w.label_date)?.getUTCDay()));
 	if (days.size === 1 && days.has(0)) return 'sunday';

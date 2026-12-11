@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
 	busyLevel,
 	formatWeekSpan,
+	formatWeekend,
 	groupByMonth,
 	isSunday,
 	parseYearParam,
@@ -67,6 +68,10 @@ describe('display helpers', () => {
 	it('formats the Monday–Sunday span', () => {
 		expect(formatWeekSpan('2026-12-13')).toBe('Dec 7–13');
 		expect(formatWeekSpan('2026-12-06')).toBe('Nov 30–Dec 6');
+	});
+	it('formats the Saturday–Sunday weekend', () => {
+		expect(formatWeekend('2025-12-07')).toBe('Dec 6–7');
+		expect(formatWeekend('2026-11-01')).toBe('Oct 31–Nov 1');
 	});
 	it('parses ?year=', () => {
 		expect(parseYearParam('2026')).toBe(2026);

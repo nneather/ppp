@@ -60,9 +60,7 @@
 		revertFormEl.requestSubmit();
 	}
 
-	const revertError = $derived(
-		f && f.kind === 'revert' && !f.success ? (f.message ?? null) : null
-	);
+	const revertError = $derived(f && f.kind === 'revert' && !f.success ? (f.message ?? null) : null);
 	const revertSuccess = $derived(f && f.kind === 'revert' && f.success === true);
 
 	function buildHref(overrides: Record<string, string | number | null>): string {
@@ -83,7 +81,17 @@
 	}
 
 	const moduleOptions: {
-		value: 'all' | 'invoicing' | 'library' | 'projects' | 'sermons' | 'sports' | 'classwork' | 'studies' | 'contacts';
+		value:
+			| 'all'
+			| 'invoicing'
+			| 'library'
+			| 'projects'
+			| 'sermons'
+			| 'sports'
+			| 'classwork'
+			| 'studies'
+			| 'contacts'
+			| 'weekends';
 		label: string;
 	}[] = [
 		{ value: 'all', label: 'All modules' },
@@ -94,7 +102,8 @@
 		{ value: 'sports', label: 'Sports' },
 		{ value: 'classwork', label: 'Classwork' },
 		{ value: 'studies', label: 'Studies' },
-		{ value: 'contacts', label: 'Contacts' }
+		{ value: 'contacts', label: 'Contacts' },
+		{ value: 'weekends', label: 'Weekends' }
 	];
 
 	let recordIdInput = $state('');
@@ -208,19 +217,16 @@
 	</form>
 
 	{#if data.rows.length === 0}
-		<p class="rounded-lg border border-border bg-muted/40 px-4 py-6 text-center text-sm text-muted-foreground">
+		<p
+			class="rounded-lg border border-border bg-muted/40 px-4 py-6 text-center text-sm text-muted-foreground"
+		>
 			No audit entries match the current filters.
 		</p>
 	{:else}
 		<ul class="space-y-3">
 			{#each data.rows as row (row.id)}
 				<li>
-					<AuditRow
-						{row}
-						expanded={expanded.has(row.id)}
-						onToggle={toggle}
-						onRevert={askRevert}
-					/>
+					<AuditRow {row} expanded={expanded.has(row.id)} onToggle={toggle} onRevert={askRevert} />
 				</li>
 			{/each}
 		</ul>

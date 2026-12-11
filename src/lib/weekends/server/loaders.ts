@@ -52,7 +52,11 @@ async function fetchWeeks(
 }
 
 /** Fill every Sunday in the range; weeks with no row come back open. */
-export function buildWeekViews(sundays: readonly string[], rows: readonly WeekendDbRow[]): WeekView[] {
+export function buildWeekViews(
+	sundays: readonly string[],
+	rows: readonly WeekendDbRow[],
+	firstWeek: string | null = null
+): WeekView[] {
 	const byWeek = new Map(rows.map((r) => [r.week_of, r]));
 	return sundays.map((week_of) => {
 		const row = byWeek.get(week_of);
@@ -65,7 +69,8 @@ export function buildWeekViews(sundays: readonly string[], rows: readonly Weeken
 			id: row?.id ?? null,
 			note: row?.note ?? null,
 			items,
-			level: busyLevel(items)
+			level: busyLevel(items),
+			no_data: row == null && (firstWeek == null || week_of < firstWeek)
 		};
 	});
 }
@@ -95,6 +100,7 @@ export async function loadWeekendsPage(
 			.maybeSingle()
 	]);
 
+	const firstWeek = firstRes.data?.week_of ? String(firstRes.data.week_of) : null;
 	const firstYear = firstRes.data?.week_of
 		? Number(String(firstRes.data.week_of).slice(0, 4))
 		: thisYear;
@@ -107,8 +113,8 @@ export async function loadWeekendsPage(
 		years,
 		today,
 		currentWeek,
-		weeks: buildWeekViews(sundays, weeksRes.rows),
-		upcoming: buildWeekViews(upcomingSundays, weeksRes.rows),
+		weeks: buildWeekViews(sundays, weeksRes.rows, firstWeek),
+		upcoming: buildWeekViews(upcomingSundays, weeksRes.rows, firstWeek),
 		loadError: weeksRes.error
 	};
 }

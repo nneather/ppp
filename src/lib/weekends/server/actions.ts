@@ -1,9 +1,23 @@
 import { fail } from '@sveltejs/kit';
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { itemDates, normalizeTypedItem } from '$lib/weekends/parse';
+import {
+	detectLabelDay,
+	duplicateWeeks,
+	itemDates,
+	normalizeTypedItem,
+	parseWeekList
+} from '$lib/weekends/parse';
+import type { ImportPreviewWeek } from '$lib/types/weekends';
 import { isSunday } from '$lib/weekends/weeks';
 
-export type WeekendActionKind = 'addItem' | 'updateItem' | 'toggleTentative' | 'deleteItem' | 'saveNote';
+export type WeekendActionKind =
+	| 'addItem'
+	| 'updateItem'
+	| 'toggleTentative'
+	| 'deleteItem'
+	| 'saveNote'
+	| 'previewImport'
+	| 'saveImport';
 
 export type WeekendActionResult = {
 	kind: WeekendActionKind;
@@ -11,6 +25,7 @@ export type WeekendActionResult = {
 	message?: string;
 	weekOf?: string;
 	itemId?: string;
+	year?: number;
 };
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -140,4 +155,134 @@ export async function saveNoteAction(supabase: SupabaseClient, fd: FormData, use
 		.eq('id', week.id);
 	if (error) return fail(500, { kind, weekOf, message: error.message });
 	return { kind, success: true, weekOf } satisfies WeekendActionResult;
+}
+
+// ─── Paste-a-year import (owner only; same parser as the repo imports) ──────
+
+export type ImportResult = {
+	kind: 'previewImport' | 'saveImport';
+	success?: boolean;
+	message?: string;
+	year?: number;
+	labelDay?: ReturnType<typeof detectLabelDay>;
+	weeks?: ImportPreviewWeek[];
+	duplicates?: string[];
+	saved?: { weeks: number; items: number; skipped: number };
+};
+
+const MAX_IMPORT_CHARS = 20_000;
+
+function readImport(fd: FormData, kind: ImportResult['kind']) {
+	const year = Number(str(fd, 'year'));
+	const text = String(fd.get('text') ?? '');
+	if (!Number.isInteger(year) || year < 1990 || year > 2200)
+		return { error: bad(kind, 'Enter the list’s year, like 2021.') };
+	if (!text.trim()) return { error: bad(kind, 'Paste the list first.', { year }) };
+	if (text.length > MAX_IMPORT_CHARS)
+		return { error: bad(kind, 'That list is too long.', { year }) };
+	const weeks = parseWeekList(text, year);
+	if (weeks.length === 0)
+		return {
+			error: bad(kind, 'No dated lines found. Each line should start like “Dec 6”.', { year })
+		};
+	return { year, weeks };
+}
+
+async function existingWeeks(supabase: SupabaseClient, keys: string[]): Promise<Set<string>> {
+	const { data } = await supabase
+		.from('weekends')
+		.select('week_of, weekend_items(id, deleted_at)')
+		.in('week_of', keys);
+	const out = new Set<string>();
+	for (const r of (data ?? []) as {
+		week_of: string;
+		weekend_items: { deleted_at: string | null }[];
+	}[]) {
+		if ((r.weekend_items ?? []).some((i) => i.deleted_at == null)) out.add(r.week_of);
+	}
+	return out;
+}
+
+export async function previewImportAction(
+	supabase: SupabaseClient,
+	fd: FormData
+): Promise<ImportResult | ReturnType<typeof fail>> {
+	const kind = 'previewImport' as const;
+	const parsed = readImport(fd, kind);
+	if ('error' in parsed) return parsed.error!;
+	const existing = await existingWeeks(
+		supabase,
+		parsed.weeks.map((w) => w.week_of)
+	);
+	return {
+		kind,
+		success: true,
+		year: parsed.year,
+		labelDay: detectLabelDay(parsed.weeks),
+		duplicates: duplicateWeeks(parsed.weeks),
+		weeks: parsed.weeks.map((w) => ({ ...w, existing: existing.has(w.week_of) }))
+	};
+}
+
+/** Adds weeks and items. Weeks that already have items are skipped, never merged or overwritten. */
+export async function saveImportAction(
+	supabase: SupabaseClient,
+	fd: FormData,
+	userId: string
+): Promise<ImportResult | ReturnType<typeof fail>> {
+	const kind = 'saveImport' as const;
+	const parsed = readImport(fd, kind);
+	if ('error' in parsed) return parsed.error!;
+	const dupes = duplicateWeeks(parsed.weeks);
+	if (dupes.length)
+		return bad(kind, `These weeks appear twice: ${dupes.join(', ')}. Fix the list and try again.`);
+
+	const keys = parsed.weeks.map((w) => w.week_of);
+	const existing = await existingWeeks(supabase, keys);
+
+	const { data: weekRows, error: weekErr } = await supabase
+		.from('weekends')
+		.upsert(
+			keys.map((week_of) => ({ week_of, created_by: userId })),
+			{ onConflict: 'week_of', ignoreDuplicates: true }
+		)
+		.select('id, week_of');
+	if (weekErr) return fail(500, { kind, message: weekErr.message });
+
+	// ignoreDuplicates returns only new rows; read ids for all keys.
+	const { data: allRows, error: readErr } = await supabase
+		.from('weekends')
+		.select('id, week_of')
+		.in('week_of', keys);
+	if (readErr) return fail(500, { kind, message: readErr.message });
+	const idByWeek = new Map((allRows ?? []).map((r) => [String(r.week_of), String(r.id)]));
+
+	const toInsert = parsed.weeks
+		.filter((w) => !existing.has(w.week_of))
+		.flatMap((w) =>
+			w.items.map((it, i) => ({
+				weekend_id: idByWeek.get(w.week_of),
+				sort_order: i + 1,
+				text: it.text,
+				is_tentative: it.is_tentative,
+				starts_on: it.starts_on,
+				ends_on: it.ends_on,
+				created_by: userId
+			}))
+		)
+		.filter((r) => r.weekend_id);
+	if (toInsert.length) {
+		const { error } = await supabase.from('weekend_items').insert(toInsert);
+		if (error) return fail(500, { kind, message: error.message });
+	}
+	return {
+		kind,
+		success: true,
+		year: parsed.year,
+		saved: {
+			weeks: (weekRows ?? []).length,
+			items: toInsert.length,
+			skipped: parsed.weeks.filter((w) => existing.has(w.week_of)).length
+		}
+	};
 }

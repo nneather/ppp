@@ -2,6 +2,8 @@ import { fail, redirect } from '@sveltejs/kit';
 import type { Actions, PageServerLoad } from './$types';
 import {
 	addItemAction,
+	previewImportAction,
+	saveImportAction,
 	deleteItemAction,
 	saveNoteAction,
 	toggleTentativeAction,
@@ -15,15 +17,27 @@ export const load: PageServerLoad = async ({ locals, url, depends }) => {
 	const { user } = await locals.safeGetSession();
 	if (!user) redirect(303, '/login');
 	depends('app:weekends');
-	return loadWeekendsPage(locals.supabase, { year: parseYearParam(url.searchParams.get('year')) });
+	const [page, profileRes] = await Promise.all([
+		loadWeekendsPage(locals.supabase, { year: parseYearParam(url.searchParams.get('year')) }),
+		locals.supabase.from('profiles').select('role').eq('id', user.id).maybeSingle()
+	]);
+	return { ...page, isOwner: (profileRes.data?.role as string | null) === 'owner' };
 };
 
 /** Owner-only module: RLS enforces it; this gives a clear message instead of a silent no-op. */
-async function requireOwner(locals: App.Locals, kind: WeekendActionKind) {
+async function requireOwner(
+	locals: App.Locals,
+	kind: WeekendActionKind
+) {
 	const { user } = await locals.safeGetSession();
 	if (!user) return { error: fail(401, { kind, message: 'Unauthorized' }) };
-	const { data } = await locals.supabase.from('profiles').select('role').eq('id', user.id).maybeSingle();
-	if ((data?.role as string | null) !== 'owner') return { error: fail(403, { kind, message: 'Owner only.' }) };
+	const { data } = await locals.supabase
+		.from('profiles')
+		.select('role')
+		.eq('id', user.id)
+		.maybeSingle();
+	if ((data?.role as string | null) !== 'owner')
+		return { error: fail(403, { kind, message: 'Owner only.' }) };
 	return { userId: user.id };
 }
 
@@ -52,5 +66,15 @@ export const actions: Actions = {
 		const auth = await requireOwner(locals, 'saveNote');
 		if ('error' in auth) return auth.error;
 		return saveNoteAction(locals.supabase, await request.formData(), auth.userId);
+	},
+	previewImport: async ({ request, locals }) => {
+		const auth = await requireOwner(locals, 'previewImport');
+		if ('error' in auth) return auth.error;
+		return previewImportAction(locals.supabase, await request.formData());
+	},
+	saveImport: async ({ request, locals }) => {
+		const auth = await requireOwner(locals, 'saveImport');
+		if ('error' in auth) return auth.error;
+		return saveImportAction(locals.supabase, await request.formData(), auth.userId);
 	}
 };

@@ -37,7 +37,8 @@ export function parseYmd(ymd: string): Date | null {
 	const mo = Number(m[2]);
 	const d = Number(m[3]);
 	const dt = new Date(Date.UTC(y, mo - 1, d, 12));
-	if (dt.getUTCFullYear() !== y || dt.getUTCMonth() !== mo - 1 || dt.getUTCDate() !== d) return null;
+	if (dt.getUTCFullYear() !== y || dt.getUTCMonth() !== mo - 1 || dt.getUTCDate() !== d)
+		return null;
 	return dt;
 }
 
@@ -176,4 +177,17 @@ export function parseYearParam(raw: string | null): number | null {
 	if (!raw || !/^\d{4}$/.test(raw)) return null;
 	const y = Number(raw);
 	return y >= 1990 && y <= 2200 ? y : null;
+}
+
+/** "Dec 12–13" or "Jan 31–Feb 1": the Saturday–Sunday weekend for a Sunday key. */
+export function formatWeekend(sunday: string): string {
+	const sun = parseYmd(sunday);
+	const sat = parseYmd(addDays(sunday, -1));
+	if (!sun || !sat) return sunday;
+	const a = `${monthShort(sat.getUTCMonth())} ${sat.getUTCDate()}`;
+	const b =
+		sat.getUTCMonth() === sun.getUTCMonth()
+			? `${sun.getUTCDate()}`
+			: `${monthShort(sun.getUTCMonth())} ${sun.getUTCDate()}`;
+	return `${a}–${b}`;
 }

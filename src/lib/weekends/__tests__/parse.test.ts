@@ -1,6 +1,8 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import {
+	detectLabelDay,
+	duplicateWeeks,
 	itemDates,
 	normalizeTypedItem,
 	parseItemsText,
@@ -56,7 +58,9 @@ describe('parseItemsText', () => {
 
 	it('keeps day and one-word qualifiers attached', () => {
 		expect(items('Thanksgiving (26)')).toEqual([['Thanksgiving (26)', false]]);
-		expect(items('Mt. Zion, Gma, and Mom (8-11)')).toEqual([['Mt. Zion, Gma, and Mom (8-11)', false]]);
+		expect(items('Mt. Zion, Gma, and Mom (8-11)')).toEqual([
+			['Mt. Zion, Gma, and Mom (8-11)', false]
+		]);
 		expect(items('Restoration (Silas)')).toEqual([['Restoration (Silas)', false]]);
 	});
 
@@ -170,7 +174,11 @@ describe('parseWeekLine / parseWeekList', () => {
 	});
 
 	it('keeps empty weeks as rows with no items', () => {
-		expect(parseWeekLine('Nov 1: ', 2026)).toEqual({ week_of: '2026-11-01', items: [] });
+		expect(parseWeekLine('Nov 1: ', 2026)).toEqual({
+			week_of: '2026-11-01',
+			label_date: '2026-11-01',
+			items: []
+		});
 	});
 
 	it('skips the heading line', () => {
@@ -205,5 +213,103 @@ describe('normalizeTypedItem', () => {
 			text: 'Restoration (Silas)',
 			is_tentative: false
 		});
+	});
+});
+
+describe('Saturday-labeled lists (2022–2025)', () => {
+	it('files a Saturday under the next day, the weekend’s Sunday', () => {
+		const w = parseWeekLine('Dec 6: 5 Christmas Party', 2025);
+		expect(w?.label_date).toBe('2025-12-06');
+		expect(w?.week_of).toBe('2025-12-07');
+		expect(w?.warning).toBeUndefined();
+		expect(w?.items[0]).toMatchObject({ text: '5 Christmas Party', starts_on: '2025-12-05' });
+	});
+
+	it('rolls Sat Dec 31 into the next year’s first Sunday', () => {
+		expect(parseWeekLine('Dec 31:', 2022)?.week_of).toBe('2023-01-01');
+	});
+
+	it('reads lines without a colon and full month names', () => {
+		expect(parseWeekLine('Nov 15 18-20 ETS 14 Open Mic (14 Tree Planting)', 2025)?.items).toEqual([
+			{ text: '18-20 ETS', is_tentative: false, starts_on: '2025-11-18', ends_on: '2025-11-20' },
+			{ text: '14 Open Mic', is_tentative: false, starts_on: '2025-11-14', ends_on: null },
+			{ text: '14 Tree Planting', is_tentative: true, starts_on: '2025-11-14', ends_on: null }
+		]);
+		expect(parseWeekLine('July 26: Birthday', 2025)?.week_of).toBe('2025-07-27');
+		expect(parseWeekLine('Dec 13', 2025)).toMatchObject({ week_of: '2025-12-14', items: [] });
+	});
+
+	it('reads "2/" as a day prefix and drops a separator colon', () => {
+		expect(items('2/ Mount Zion / Mom and Dad')).toEqual([
+			['2 Mount Zion', false],
+			['Mom and Dad', false]
+		]);
+		expect(items('5 Picnic: 7/ Mount Zion')).toEqual([
+			['5 Picnic', false],
+			['7 Mount Zion', false]
+		]);
+	});
+
+	it('keeps date and day qualifiers attached', () => {
+		expect(items('Gather (Feb 28)')).toEqual([['Gather (Feb 28)', false]]);
+		expect(items('Timothy recruiting night (9th or 10th)')).toEqual([
+			['Timothy recruiting night (9th or 10th)', false]
+		]);
+		expect(items('House Party (Sat) Matt & Barn Dance (Sun)')).toEqual([
+			['House Party (Sat)', false],
+			['Matt & Barn Dance (Sun)', false]
+		]);
+		expect(items('Jonathan and Sara (and Michael)')).toEqual([
+			['Jonathan and Sara (and Michael)', false]
+		]);
+		expect(items('Visit Camp and Hike (fish?)')).toEqual([['Visit Camp and Hike (fish?)', false]]);
+	});
+
+	it('splits on ";" and keeps unknown prefixes and unbalanced text verbatim', () => {
+		expect(items('Coffee with Gordon; Josiah and Leah (8/6 4PM)')).toEqual([
+			['Coffee with Gordon', false],
+			['Josiah and Leah (8/6 4PM)', false]
+		]);
+		expect(items('W) Work at House // Pack Garage')).toEqual([
+			['W) Work at House', false],
+			['Pack Garage', false]
+		]);
+		const odd = items('Germany (M: Shop, T: CG, W: Tune, R: LT, F: Din');
+		expect(odd.map(([t]) => t).join(' ')).toBe('Germany (M: Shop, T: CG, W: Tune, R: LT, F: Din');
+	});
+
+	it('dates weekday and ordinal prefixes inside the Mon–Sun week', () => {
+		expect(parseLeadingDate('Fri 16 = Lessons and Carols', '2022-12-18').starts_on).toBe(
+			'2022-12-16'
+		);
+		expect(parseLeadingDate('Sat: Run', '2024-02-04').starts_on).toBe('2024-02-03');
+		expect(parseLeadingDate('6th 🌶', '2022-11-06').starts_on).toBe('2022-11-06');
+	});
+
+	it('detects the label weekday, flags other weekdays, and finds duplicates', () => {
+		const sat = parseWeekList('Dec 6: A\nNov 29: B', 2025);
+		expect(detectLabelDay(sat)).toBe('saturday');
+		expect(detectLabelDay(parseWeekList('Dec 13: A', 2026))).toBe('sunday');
+		const odd = parseWeekLine('Dec 10: Party', 2025); // a Wednesday
+		expect(odd?.warning).toMatch(/not a Saturday or Sunday/);
+		expect(odd?.week_of).toBe('2025-12-14');
+		expect(duplicateWeeks(parseWeekList('Dec 6: A\nDec 7: B', 2025))).toEqual(['2025-12-07']);
+	});
+
+	for (const year of [2022, 2023, 2024, 2025]) {
+		it(`every ${year} label is a Saturday and maps to a unique Sunday`, () => {
+			const weeks = parseWeekList(readFileSync(`scripts/weekends/list-${year}.txt`, 'utf8'), year);
+			expect(detectLabelDay(weeks)).toBe('saturday');
+			expect(weeks.every((w) => !w.warning)).toBe(true);
+			expect(duplicateWeeks(weeks)).toEqual([]);
+		});
+	}
+
+	it('year lists never claim the same week', () => {
+		const all = [2022, 2023, 2024, 2025, 2026].flatMap((y) =>
+			parseWeekList(readFileSync(`scripts/weekends/list-${y}.txt`, 'utf8'), y)
+		);
+		expect(duplicateWeeks(all)).toEqual([]);
+		expect(all).toHaveLength(34 + 52 * 4);
 	});
 });
