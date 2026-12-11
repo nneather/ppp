@@ -11,8 +11,8 @@ import {
 	parseUsAddressLine,
 	splitCoupleName,
 	type Sheet1Row
-} from '$lib/contacts/sheet-import';
-import { contactDisplayName } from '$lib/contacts/names';
+} from '#lib/contacts/sheet-import.ts';
+import { contactDisplayName } from '#lib/contacts/names.ts';
 
 const ADDRESS_AS_OF = '2026-01-01';
 const POTENTIAL_INVITE = 'Potential Invite';

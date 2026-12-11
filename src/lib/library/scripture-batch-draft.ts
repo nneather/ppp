@@ -1,4 +1,4 @@
-import type { PolymorphicParent } from '$lib/library/polymorphic';
+import type { PolymorphicParent } from '#lib/library/polymorphic.ts';
 
 const DRAFT_KEY_PREFIX = 'ppp.library.scriptureBatchDraft.v1:';
 const MAX_AGE_MS = 24 * 60 * 60 * 1000;

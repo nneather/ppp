@@ -1,9 +1,9 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
-	import type { SubmitFunction } from '@sveltejs/kit';
-	import { Button } from '$lib/components/ui/button';
-	import { formatYmdShortChicago } from '$lib/invoicing/chicago-date';
-	import type { LastWeekInvoiceCandidate } from '$lib/types/invoicing';
+	import type { SubmitFunction } from '$app/forms';
+	import { Button } from '#lib/components/ui/button/index.ts';
+	import { formatYmdShortChicago } from '#lib/invoicing/chicago-date.ts';
+	import type { LastWeekInvoiceCandidate } from '#lib/types/invoicing.ts';
 
 	type Props = {
 		candidates: LastWeekInvoiceCandidate[];
@@ -33,7 +33,7 @@
 					errorMessage = data?.message ?? 'Could not generate invoice.';
 					return;
 				}
-				await update();
+				await update({ navigate: false });
 			};
 		};
 	}

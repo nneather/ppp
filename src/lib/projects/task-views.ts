@@ -4,7 +4,7 @@ import {
 	type ProjectRow,
 	type ProjectTaskView,
 	type TaskPriority
-} from '$lib/types/projects';
+} from '#lib/types/projects.ts';
 
 export const TASK_VIEW_MODES = ['include', 'exclude', 'only'] as const;
 export type TaskViewMode = (typeof TASK_VIEW_MODES)[number];
@@ -43,7 +43,7 @@ export function parseTaskSavedViews(raw: unknown): TaskSavedView[] {
 }
 
 /** Descendant ids of `rootId` (not including root) — mirrors server `collectDescendantIds`. */
-function collectDescendantIds(rows: ProjectRow[], rootId: string): Set<string> {
+export function collectDescendantIds(rows: ProjectRow[], rootId: string): Set<string> {
 	const childrenByParent = new Map<string, string[]>();
 	for (const r of rows) {
 		if (r.parent_id == null) continue;

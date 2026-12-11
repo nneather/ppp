@@ -3,15 +3,15 @@
 	import Plus from '@lucide/svelte/icons/plus';
 	import PanelRightClose from '@lucide/svelte/icons/panel-right-close';
 	import PanelRightOpen from '@lucide/svelte/icons/panel-right-open';
-	import ProjectTaskList from '$lib/components/project-task-list.svelte';
-	import ProjectTaskSheet from '$lib/components/project-task-sheet.svelte';
-	import { Button } from '$lib/components/ui/button';
+	import ProjectTaskList from '#lib/components/project-task-list.svelte';
+	import ProjectTaskSheet from '#lib/components/project-task-sheet.svelte';
+	import { Button } from '#lib/components/ui/button/index.ts';
 	import {
 		isNowTaskRailData,
 		NOW_TASK_RAIL_JSON,
 		type NowTaskRailData
-	} from '$lib/projects/now-task-rail';
-	import type { ProjectTaskView } from '$lib/types/projects';
+	} from '#lib/projects/now-task-rail.ts';
+	import type { ProjectTaskView } from '#lib/types/projects.ts';
 
 	let {
 		collapsed = $bindable(false)

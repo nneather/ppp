@@ -1,10 +1,10 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
-	import type { SubmitFunction } from '@sveltejs/kit';
-	import BookRatingScale from '$lib/components/book-rating-scale.svelte';
-	import { Button } from '$lib/components/ui/button';
-	import { formatHitRate } from '$lib/studies/hit-rate';
-	import type { ByBookShelfHit } from '$lib/types/sermons';
+	import type { SubmitFunction } from '$app/forms';
+	import BookRatingScale from '#lib/components/book-rating-scale.svelte';
+	import { Button } from '#lib/components/ui/button/index.ts';
+	import { formatHitRate } from '#lib/studies/hit-rate.ts';
+	import type { ByBookShelfHit } from '#lib/types/sermons.ts';
 	import Star from '@lucide/svelte/icons/star';
 
 	let {
@@ -75,7 +75,7 @@
 		const stayPut = canAttach;
 		return async ({ result, update }) => {
 			ratingPending = false;
-			await update({ invalidateAll: !stayPut, reset: false });
+			await update({ navigate: false, refreshAll: !stayPut, reset: false });
 			if (result.type !== 'success') shownRating = hit.rating;
 		};
 	};
@@ -84,7 +84,7 @@
 		shelfPending = true;
 		return async ({ update }) => {
 			shelfPending = false;
-			await update({ invalidateAll: true, reset: false });
+			await update({ navigate: false, refreshAll: true, reset: false });
 		};
 	};
 
@@ -92,7 +92,7 @@
 		attachPending = true;
 		return async ({ result, update }) => {
 			attachPending = false;
-			await update({ invalidateAll: false, reset: false });
+			await update({ navigate: false, refreshAll: false, reset: false });
 			if (result.type === 'success') await onAttached?.();
 		};
 	};

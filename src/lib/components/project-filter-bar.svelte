@@ -1,8 +1,8 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
-	import { Button } from '$lib/components/ui/button';
-	import * as Select from '$lib/components/ui/select';
+	import { Button } from '#lib/components/ui/button/index.ts';
+	import * as Select from '#lib/components/ui/select/index.ts';
 	import {
 		LIFECYCLE_STATUSES,
 		LIFECYCLE_STATUS_LABELS,
@@ -11,14 +11,14 @@
 		DEFAULT_VISIBLE_LIFECYCLES,
 		type LifecycleStatus,
 		type HealthStatus
-	} from '$lib/types/projects';
-	import HealthStatusIcon from '$lib/components/health-status-icon.svelte';
-	import { countActiveProjectFilters, parseProjectFilters } from '$lib/projects/filter';
+	} from '#lib/types/projects.ts';
+	import HealthStatusIcon from '#lib/components/health-status-icon.svelte';
+	import { countActiveProjectFilters, parseProjectFilters } from '#lib/projects/filter.ts';
 	import {
 		PROJECT_COLOR_DOT_CLASS,
 		parseProjectColorKey
-	} from '$lib/projects/project-colors';
-	import { cn } from '$lib/utils';
+	} from '#lib/projects/project-colors.ts';
+	import { cn } from '#lib/utils.ts';
 	import SlidersHorizontal from '@lucide/svelte/icons/sliders-horizontal';
 	import ChevronDown from '@lucide/svelte/icons/chevron-down';
 
@@ -37,14 +37,14 @@
 	} = $props();
 
 	function buildParams(mutator: (p: URLSearchParams) => void): string {
-		const params = new URLSearchParams(page.url.searchParams);
+		const params = new URLSearchParams(page.url.search);
 		mutator(params);
 		const q = params.toString();
 		return `/projects${q ? `?${q}` : ''}`;
 	}
 
 	function navigate(mutator: (p: URLSearchParams) => void) {
-		goto(buildParams(mutator), { keepFocus: true, noScroll: true, replaceState: false });
+		goto(buildParams(mutator), { reset: false, replace: false });
 	}
 
 	const activeLifecycles = $derived.by(() => {

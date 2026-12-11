@@ -1,4 +1,4 @@
-import type { OcrScriptureCandidate } from '$lib/library/ocr-scripture-refs';
+import type { OcrScriptureCandidate } from '#lib/library/ocr-scripture-refs.ts';
 import {
 	CONFIDENCE_REVIEW_THRESHOLD,
 	isDraftRowSaveable,
@@ -6,7 +6,7 @@ import {
 	sourcePageIndexForCandidate,
 	type ScriptureDraftRow,
 	type ScripturePageJob
-} from '$lib/library/scripture-draft-row';
+} from '#lib/library/scripture-draft-row.ts';
 
 function applyContinuationCarry(row: ScriptureDraftRow, lastBook: string): string {
 	if (row.continuation_from_previous_page && !row.bible_book.trim() && lastBook.length > 0) {

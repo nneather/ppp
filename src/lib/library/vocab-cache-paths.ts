@@ -1,5 +1,5 @@
 /**
- * Library vocab JSON endpoints — StaleWhileRevalidate in service-worker.ts only.
+ * Library vocab JSON endpoints — StaleWhileRevalidate in sw.ts only.
  * Do not add HTML routes, mutation endpoints, or books.json here.
  */
 export const LIBRARY_PEOPLE_JSON = '/library/people.json';

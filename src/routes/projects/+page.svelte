@@ -1,23 +1,23 @@
 <script lang="ts">
-	import { browser } from '$app/environment';
+	import { browser } from '$app/env';
 	import { enhance } from '$app/forms';
 	import { invalidate, goto } from '$app/navigation';
 	import { page } from '$app/state';
-	import type { SubmitFunction } from '@sveltejs/kit';
-	import { Button } from '$lib/components/ui/button';
-	import { Input } from '$lib/components/ui/input';
-	import PageHeader from '$lib/components/page-header.svelte';
-	import ProjectTree from '$lib/components/project-tree.svelte';
-	import ProjectFormSheet from '$lib/components/project-form-sheet.svelte';
-	import ProjectFilterBar from '$lib/components/project-filter-bar.svelte';
-	import ConfirmDialog from '$lib/components/confirm-dialog.svelte';
+	import type { SubmitFunction } from '$app/forms';
+	import { Button } from '#lib/components/ui/button/index.ts';
+	import { Input } from '#lib/components/ui/input/index.ts';
+	import PageHeader from '#lib/components/page-header.svelte';
+	import ProjectTree from '#lib/components/project-tree.svelte';
+	import ProjectFormSheet from '#lib/components/project-form-sheet.svelte';
+	import ProjectFilterBar from '#lib/components/project-filter-bar.svelte';
+	import ConfirmDialog from '#lib/components/confirm-dialog.svelte';
 	import FolderKanban from '@lucide/svelte/icons/folder-kanban';
 	import Plus from '@lucide/svelte/icons/plus';
 	import Undo2 from '@lucide/svelte/icons/undo-2';
 	import type { PageProps } from './$types';
-	import type { ProjectNode, WeeklyDraftRow } from '$lib/types/projects';
-	import { sundayContaining } from '$lib/projects/week';
-	import { countActiveProjectFilters, parseProjectFilters } from '$lib/projects/filter';
+	import type { ProjectNode, WeeklyDraftRow } from '#lib/types/projects.ts';
+	import { sundayContaining } from '#lib/projects/week.ts';
+	import { countActiveProjectFilters, parseProjectFilters } from '#lib/projects/filter.ts';
 	import SlidersHorizontal from '@lucide/svelte/icons/sliders-horizontal';
 
 	let { data, form }: PageProps = $props();
@@ -69,7 +69,7 @@
 	});
 
 	function weekHref(ymd: string): string {
-		const params = new URLSearchParams(page.url.searchParams);
+		const params = new URLSearchParams(page.url.search);
 		params.set('week', ymd);
 		params.delete('deleted');
 		const q = params.toString();
@@ -82,7 +82,7 @@
 		const y = d.getUTCFullYear();
 		const mo = String(d.getUTCMonth() + 1).padStart(2, '0');
 		const day = String(d.getUTCDate()).padStart(2, '0');
-		goto(weekHref(`${y}-${mo}-${day}`), { keepFocus: true, noScroll: true });
+		goto(weekHref(`${y}-${mo}-${day}`), { reset: false });
 	}
 
 	function openCreate(parentId: string | null = null) {
@@ -109,7 +109,7 @@
 		formData.set('rows_json', JSON.stringify(Object.values(drafts)));
 		return async ({ result, update }) => {
 			savePending = false;
-			await update();
+			await update({ navigate: false });
 			if (result.type === 'success') {
 				await invalidate('app:projects:tree');
 				draftSeedKey += 1;
@@ -121,7 +121,7 @@
 		deletePending = true;
 		return async ({ result, update }) => {
 			deletePending = false;
-			await update();
+			await update({ navigate: false });
 			if (result.type === 'success' && deleteTarget) {
 				confirmDeleteOpen = false;
 				const id = deleteTarget.id;
@@ -138,7 +138,7 @@
 
 	const undoEnhance: SubmitFunction = () => {
 		return async ({ result, update }) => {
-			await update();
+			await update({ navigate: false });
 			if (result.type === 'success') {
 				undoId = null;
 				if (undoTimer) clearTimeout(undoTimer);
@@ -210,7 +210,7 @@
 					onchange={(e) => {
 						const v = (e.currentTarget as HTMLInputElement).value;
 						if (!v) return;
-						goto(weekHref(sundayContaining(v)), { keepFocus: true, noScroll: true });
+						goto(weekHref(sundayContaining(v)), { reset: false });
 					}}
 				/>
 				<Button type="button" variant="outline" size="sm" onclick={() => shiftWeek(1)}>

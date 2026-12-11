@@ -1,12 +1,12 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
-	import type { SubmitFunction } from '@sveltejs/kit';
+	import type { SubmitFunction } from '$app/forms';
 	import ChevronLeft from '@lucide/svelte/icons/chevron-left';
-	import { Button } from '$lib/components/ui/button';
-	import { Input } from '$lib/components/ui/input';
-	import { Label } from '$lib/components/ui/label';
-	import AuditRow from '$lib/components/audit-row.svelte';
-	import ConfirmDialog from '$lib/components/confirm-dialog.svelte';
+	import { Button } from '#lib/components/ui/button/index.ts';
+	import { Input } from '#lib/components/ui/input/index.ts';
+	import { Label } from '#lib/components/ui/label/index.ts';
+	import AuditRow from '#lib/components/audit-row.svelte';
+	import ConfirmDialog from '#lib/components/confirm-dialog.svelte';
 	import type { PageProps } from './$types';
 	import type { AuditLogRow } from './+page.server';
 
@@ -42,7 +42,7 @@
 		confirmPending = true;
 		return async ({ result, update }) => {
 			confirmPending = false;
-			await update();
+			await update({ navigate: false });
 			if (result.type === 'success') {
 				confirmOpen = false;
 				confirmRow = null;

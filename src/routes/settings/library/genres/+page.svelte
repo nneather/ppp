@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { GENRES } from '$lib/types/library';
+	import { GENRES } from '#lib/types/library.ts';
 </script>
 
 <svelte:head>

@@ -6,7 +6,7 @@
  * Topical: sets whose name or genre/topic rule overlaps the topic text;
  * commentary sets still appear when a passage is set.
  */
-import { BIBLE_BOOK_NAMES } from '$lib/library/bible-book-names';
+import { BIBLE_BOOK_NAMES } from '#lib/library/bible-book-names.ts';
 import { bibleBookFromRules, type ResourceSetKind, type ResourceSetRule } from './resource-sets';
 
 export const NT_LANGUAGE_SET_NAME = 'NT language tools';

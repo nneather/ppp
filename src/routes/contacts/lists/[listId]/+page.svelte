@@ -1,8 +1,8 @@
 <script lang="ts">
 	import { invalidate } from '$app/navigation';
-	import ContactListDetail from '$lib/components/contact-list-detail.svelte';
-	import HouseholdFormSheet from '$lib/components/household-form-sheet.svelte';
-	import type { HouseholdRow } from '$lib/types/contacts';
+	import ContactListDetail from '#lib/components/contact-list-detail.svelte';
+	import HouseholdFormSheet from '#lib/components/household-form-sheet.svelte';
+	import type { HouseholdRow } from '#lib/types/contacts.ts';
 	import ArrowLeft from '@lucide/svelte/icons/arrow-left';
 	import type { PageProps } from './$types';
 

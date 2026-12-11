@@ -1,22 +1,22 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
-	import type { SubmitFunction } from '@sveltejs/kit';
+	import type { SubmitFunction } from '$app/forms';
 	import ChevronDown from '@lucide/svelte/icons/chevron-down';
 	import ChevronLeft from '@lucide/svelte/icons/chevron-left';
 	import Pencil from '@lucide/svelte/icons/pencil';
 	import Plus from '@lucide/svelte/icons/plus';
 	import Trash2 from '@lucide/svelte/icons/trash-2';
-	import { Badge } from '$lib/components/ui/badge';
-	import { Button } from '$lib/components/ui/button';
-	import { cn } from '$lib/utils';
-	import ClientFormSheet, { type ClientFormInitial } from '$lib/components/client-form-sheet.svelte';
-	import ConfirmDialog from '$lib/components/confirm-dialog.svelte';
-	import DefaultCcDialog from '$lib/components/default-cc-dialog.svelte';
-	import RateFormSheet, { type RateFormInitial } from '$lib/components/rate-form-sheet.svelte';
+	import { Badge } from '#lib/components/ui/badge/index.ts';
+	import { Button } from '#lib/components/ui/button/index.ts';
+	import { cn } from '#lib/utils.ts';
+	import ClientFormSheet, { type ClientFormInitial } from '#lib/components/client-form-sheet.svelte';
+	import ConfirmDialog from '#lib/components/confirm-dialog.svelte';
+	import DefaultCcDialog from '#lib/components/default-cc-dialog.svelte';
+	import RateFormSheet, { type RateFormInitial } from '#lib/components/rate-form-sheet.svelte';
 	import {
 		BILLING_CADENCE_LABELS,
 		CONSULTATION_GROUPING_LABELS
-	} from '$lib/invoicing/consultation-lines';
+	} from '#lib/invoicing/consultation-lines.ts';
 	import type { PageProps } from './$types';
 	import type { ClientCardData, ClientRateRow } from './+page.server';
 
@@ -142,7 +142,7 @@
 		pendingConfirm = true;
 		return async ({ result, update }) => {
 			pendingConfirm = false;
-			await update();
+			await update({ navigate: false });
 			if (result.type === 'success') {
 				confirmOpen = false;
 			} else {

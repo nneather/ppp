@@ -11,8 +11,8 @@ import {
 	type ContactTouchKind,
 	type GivingGrade,
 	type RelationshipGrade
-} from '$lib/types/contacts';
-import { formatCadenceLabel } from '$lib/contacts/cadence';
+} from '#lib/types/contacts.ts';
+import { formatCadenceLabel } from '#lib/contacts/cadence.ts';
 
 /** Display name: first + optional last. */
 export function contactDisplayName(c: { first_name: string; last_name: string | null }): string {

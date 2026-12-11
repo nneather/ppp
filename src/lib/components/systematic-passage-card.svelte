@@ -1,9 +1,9 @@
 <script lang="ts">
 	import ChevronDown from '@lucide/svelte/icons/chevron-down';
-	import { Button } from '$lib/components/ui/button';
-	import type { SystematicPointer } from '$lib/library/outline';
-	import type { SystematicPassageHit } from '$lib/studies/systematics-cards';
-	import { cn } from '$lib/utils.js';
+	import { Button } from '#lib/components/ui/button/index.ts';
+	import type { SystematicPointer } from '#lib/library/outline.ts';
+	import type { SystematicPassageHit } from '#lib/studies/systematics-cards.ts';
+	import { cn } from '#lib/utils.js';
 
 	export type { SystematicPassageHit };
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { ByBookShelfHit } from '$lib/types/sermons';
+import type { ByBookShelfHit } from '#lib/types/sermons.ts';
 import {
 	candidatesFromCommentaryHits,
 	catalogRefsFromGroupSources,

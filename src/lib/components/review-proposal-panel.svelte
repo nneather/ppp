@@ -1,8 +1,8 @@
 <script lang="ts">
 	import Sparkles from '@lucide/svelte/icons/sparkles';
-	import { Button } from '$lib/components/ui/button';
-	import { PROPOSAL_FIELDS } from '$lib/types/library';
-	import type { ProposalField, ReviewProposal } from '$lib/types/library';
+	import { Button } from '#lib/components/ui/button/index.ts';
+	import { PROPOSAL_FIELDS } from '#lib/types/library.ts';
+	import type { ProposalField, ReviewProposal } from '#lib/types/library.ts';
 
 	/**
 	 * "Proposed fixes" panel on the review card when the book has a pending

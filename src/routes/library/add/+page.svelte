@@ -1,26 +1,26 @@
 <script lang="ts">
-	import { browser } from '$app/environment';
+	import { browser } from '$app/env';
 	import { goto } from '$app/navigation';
 	import { tick, onMount } from 'svelte';
-	import { Button } from '$lib/components/ui/button';
-	import { Input } from '$lib/components/ui/input';
-	import { Label } from '$lib/components/ui/label';
+	import { Button } from '#lib/components/ui/button/index.ts';
+	import { Input } from '#lib/components/ui/input/index.ts';
+	import { Label } from '#lib/components/ui/label/index.ts';
 	import {
 		fetchOpenLibraryPrefill,
 		LIBRARY_OL_PREFILL_KEY,
 		type OpenLibraryBookPrefill
-	} from '$lib/library/open-library-prefill';
-	import { parseIsbnWithChecksum } from '$lib/library/isbn';
-	import { markScanSessionForNewBook } from '$lib/library/scan-session';
+	} from '#lib/library/open-library-prefill.ts';
+	import { parseIsbnWithChecksum } from '#lib/library/isbn.ts';
+	import { markScanSessionForNewBook } from '#lib/library/scan-session.ts';
 	import {
 		acquireCameraStream,
 		releaseCameraStreamNow,
 		scheduleReleaseCameraStream
-	} from '$lib/library/camera-stream';
+	} from '#lib/library/camera-stream.ts';
 	import { BrowserMultiFormatReader } from '@zxing/browser';
 	import { BarcodeFormat, DecodeHintType, NotFoundException } from '@zxing/library';
 	import Barcode from '@lucide/svelte/icons/scan-barcode';
-	import PageHeader from '$lib/components/page-header.svelte';
+	import PageHeader from '#lib/components/page-header.svelte';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();

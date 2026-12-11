@@ -1,7 +1,7 @@
 import { error, json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
-import { uniqueBibleBooks } from '$lib/sermons/commentary-books';
-import { loadCommentaryShelves } from '$lib/sermons/server/commentary-shelf';
+import { uniqueBibleBooks } from '#lib/sermons/commentary-books.ts';
+import { loadCommentaryShelves } from '#lib/sermons/server/commentary-shelf.ts';
 
 /** One Bible book's commentary shelf for a topical sermon. */
 export const GET: RequestHandler = async ({ locals, url }) => {

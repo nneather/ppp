@@ -1,28 +1,28 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
-	import type { SubmitFunction } from '@sveltejs/kit';
+	import type { SubmitFunction } from '$app/forms';
 	import { tick } from 'svelte';
-	import { Button } from '$lib/components/ui/button';
-	import { Input } from '$lib/components/ui/input';
-	import { Label } from '$lib/components/ui/label';
-	import * as Dialog from '$lib/components/ui/dialog';
-	import * as Select from '$lib/components/ui/select';
-	import { cn } from '$lib/utils';
+	import { Button } from '#lib/components/ui/button/index.ts';
+	import { Input } from '#lib/components/ui/input/index.ts';
+	import { Label } from '#lib/components/ui/label/index.ts';
+	import * as Dialog from '#lib/components/ui/dialog/index.ts';
+	import * as Select from '#lib/components/ui/select/index.ts';
+	import { cn } from '#lib/utils.ts';
 	import {
 		TASK_PRIORITIES,
 		TASK_PRIORITY_LABELS,
 		type TaskPriority,
 		type ProjectTaskView,
 		type TaskZoneGroup
-	} from '$lib/types/projects';
+	} from '#lib/types/projects.ts';
 	import {
 		PROJECT_COLOR_DOT_CLASS,
 		PROJECT_COLOR_RAIL_CLASS,
 		parseProjectColorKey
-	} from '$lib/projects/project-colors';
-	import { addDaysYmd, nextMondayYmdChicago } from '$lib/invoicing/chicago-date';
-	import type { TaskSeriesScope } from '$lib/projects/task-recurrence';
-	import { taskFormAction } from '$lib/projects/now-task-rail';
+	} from '#lib/projects/project-colors.ts';
+	import { addDaysYmd, nextMondayYmdChicago } from '#lib/invoicing/chicago-date.ts';
+	import type { TaskSeriesScope } from '#lib/projects/task-recurrence.ts';
+	import { taskFormAction } from '#lib/projects/now-task-rail.ts';
 	import ArrowUp from '@lucide/svelte/icons/arrow-up';
 	import CalendarClock from '@lucide/svelte/icons/calendar-clock';
 	import ChevronsUp from '@lucide/svelte/icons/chevrons-up';
@@ -128,7 +128,7 @@
 	const actionEnhance: SubmitFunction = () => {
 		return async ({ result, update }) => {
 			if (!actionPrefix) {
-				await update();
+				await update({ navigate: false });
 			}
 			if (result.type === 'success') {
 				deferOpen = false;

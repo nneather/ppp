@@ -1,25 +1,25 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
-	import type { SubmitFunction } from '@sveltejs/kit';
-	import { Button } from '$lib/components/ui/button';
-	import { Input } from '$lib/components/ui/input';
-	import { Badge } from '$lib/components/ui/badge';
-	import { copyCitationToClipboard, type CitationFormatted } from '$lib/library/turabian';
+	import type { SubmitFunction } from '$app/forms';
+	import { Button } from '#lib/components/ui/button/index.ts';
+	import { Input } from '#lib/components/ui/input/index.ts';
+	import { Badge } from '#lib/components/ui/badge/index.ts';
+	import { copyCitationToClipboard, type CitationFormatted } from '#lib/library/turabian/index.ts';
 	import {
 		paperSourceTitle,
 		type PaperGroupView,
 		type PaperSourceView
-	} from '$lib/classwork/paper-sources';
+	} from '#lib/classwork/paper-sources.ts';
 	import {
 		studySourceBibliography,
 		studySourceFootnote,
 		studySourceShortForm
-	} from '$lib/studies/source-citation';
-	import { nextStudyUsage, STUDY_USAGE_LABELS } from '$lib/studies/source-usage';
+	} from '#lib/studies/source-citation.ts';
+	import { nextStudyUsage, STUDY_USAGE_LABELS } from '#lib/studies/source-usage.ts';
 	import { untrack } from 'svelte';
-	import StudyNoteRow from '$lib/components/study-note-row.svelte';
-	import StudyOtherNotes from '$lib/components/study-other-notes.svelte';
-	import type { StudyNoteView } from '$lib/studies/study-note';
+	import StudyNoteRow from '#lib/components/study-note-row.svelte';
+	import StudyOtherNotes from '#lib/components/study-other-notes.svelte';
+	import type { StudyNoteView } from '#lib/studies/study-note.ts';
 	import NotebookPen from '@lucide/svelte/icons/notebook-pen';
 	import Trash2 from '@lucide/svelte/icons/trash-2';
 
@@ -124,7 +124,7 @@
 		notesPending = true;
 		return async ({ result, update }) => {
 			notesPending = false;
-			await update({ reset: false });
+			await update({ navigate: false, reset: false });
 			if (result.type === 'success') {
 				editingNotes = false;
 				await onSaved?.();
@@ -136,7 +136,7 @@
 		groupPending = true;
 		return async ({ result, update }) => {
 			groupPending = false;
-			await update({ reset: false });
+			await update({ navigate: false, reset: false });
 			if (result.type === 'success') await onSaved?.();
 		};
 	};
@@ -145,7 +145,7 @@
 		usagePending = true;
 		return async ({ result, update }) => {
 			usagePending = false;
-			await update({ reset: false });
+			await update({ navigate: false, reset: false });
 			if (result.type === 'success') await onSaved?.();
 		};
 	};

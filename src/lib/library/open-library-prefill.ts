@@ -6,13 +6,13 @@
  * https://openlibrary.org — public, no API key.
  */
 
-import type { Genre, Language, PublisherRow, WorkType } from '$lib/types/library';
-import { normalizeIsbnDigits, parseIsbnWithChecksum } from '$lib/library/isbn';
-import { matchPublisher, normalizePublisherName, splitAuthorString } from '$lib/library/match';
-import { publisherDefaultLocationForRow } from '$lib/library/publisher-resolve';
-import { normalizePublisherLocationTurabian } from '$lib/library/publisher-location';
+import type { Genre, Language, PublisherRow, WorkType } from '#lib/types/library.ts';
+import { normalizeIsbnDigits, parseIsbnWithChecksum } from '#lib/library/isbn.ts';
+import { matchPublisher, normalizePublisherName, splitAuthorString } from '#lib/library/match.ts';
+import { publisherDefaultLocationForRow } from '#lib/library/publisher-resolve.ts';
+import { normalizePublisherLocationTurabian } from '#lib/library/publisher-location.ts';
 
-export { normalizeIsbnDigits } from '$lib/library/isbn';
+export { normalizeIsbnDigits } from '#lib/library/isbn.ts';
 
 export const LIBRARY_OL_PREFILL_KEY = 'library_ol_prefill_v2';
 

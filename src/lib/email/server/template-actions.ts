@@ -1,8 +1,8 @@
 import { fail } from '@sveltejs/kit';
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { sanitizeEmailHtml } from '$lib/email/sanitize';
-import { EMAIL_TEMPLATE_USES, emailUseLabel, unknownEmailTokens } from '$lib/email/variables';
-import type { Database } from '$lib/types/database';
+import { sanitizeEmailHtml } from '#lib/email/sanitize.ts';
+import { EMAIL_TEMPLATE_USES, emailUseLabel, unknownEmailTokens } from '#lib/email/variables.ts';
+import type { Database } from '#lib/types/database.ts';
 
 type Db = SupabaseClient<Database>;
 

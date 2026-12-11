@@ -1,24 +1,24 @@
 <script lang="ts">
-	import { browser } from '$app/environment';
+	import { browser } from '$app/env';
 	import { enhance } from '$app/forms';
-	import type { SubmitFunction } from '@sveltejs/kit';
-	import { Button } from '$lib/components/ui/button/index.js';
-	import { Input } from '$lib/components/ui/input/index.js';
-	import { Label } from '$lib/components/ui/label/index.js';
+	import type { SubmitFunction } from '$app/forms';
+	import { Button } from '#lib/components/ui/button/index.js';
+	import { Input } from '#lib/components/ui/input/index.js';
+	import { Label } from '#lib/components/ui/label/index.js';
 	import Plus from '@lucide/svelte/icons/plus';
 	import Copy from '@lucide/svelte/icons/copy';
 	import X from '@lucide/svelte/icons/x';
-	import SourcePicker from '$lib/components/source-picker.svelte';
-	import CanonicalizingCombobox from '$lib/components/canonicalizing-combobox.svelte';
-	import type { ComboboxItem } from '$lib/components/canonicalizing-combobox.svelte';
-	import type { PolymorphicParent } from '$lib/library/polymorphic';
-	import type { BookListRow, BookTopicRow, TopicCount } from '$lib/types/library';
-	import { createClient } from '$lib/supabase/client';
+	import SourcePicker from '#lib/components/source-picker.svelte';
+	import CanonicalizingCombobox from '#lib/components/canonicalizing-combobox.svelte';
+	import type { ComboboxItem } from '#lib/components/canonicalizing-combobox.svelte';
+	import type { PolymorphicParent } from '#lib/library/polymorphic.ts';
+	import type { BookListRow, BookTopicRow, TopicCount } from '#lib/types/library.ts';
+	import { createClient } from '#lib/supabase/client.ts';
 	import {
 		SCRIPTURE_IMAGES_BUCKET,
 		scriptureImagePath
-	} from '$lib/library/storage';
-	import { bestSimilar } from '$lib/library/fuzzy';
+	} from '#lib/library/storage.ts';
+	import { bestSimilar } from '#lib/library/fuzzy.ts';
 
 	/**
 	 * <BookTopicForm>
@@ -306,7 +306,7 @@
 		pending = true;
 		return async ({ result, update }) => {
 			pending = false;
-			await update({ reset: false });
+			await update({ navigate: false, reset: false });
 			if (result.type === 'success') {
 				const r = (result.data ?? {}) as {
 					kind?: string;

@@ -1,12 +1,13 @@
 <script lang="ts">
+	import { stayOnPage } from '#lib/forms/stay-on-page.ts';
 	import { enhance } from '$app/forms';
-	import { Button } from '$lib/components/ui/button';
-	import { Input } from '$lib/components/ui/input';
-	import { Label } from '$lib/components/ui/label';
-	import LoanCheckoutSheet from '$lib/components/loan-checkout-sheet.svelte';
-	import LoanReminderSheet from '$lib/components/loan-reminder-sheet.svelte';
-	import { formatLoanDate } from '$lib/email/render';
-	import type { LoanCardModel } from '$lib/types/loans';
+	import { Button } from '#lib/components/ui/button/index.ts';
+	import { Input } from '#lib/components/ui/input/index.ts';
+	import { Label } from '#lib/components/ui/label/index.ts';
+	import LoanCheckoutSheet from '#lib/components/loan-checkout-sheet.svelte';
+	import LoanReminderSheet from '#lib/components/loan-reminder-sheet.svelte';
+	import { formatLoanDate } from '#lib/email/render.ts';
+	import type { LoanCardModel } from '#lib/types/loans.ts';
 
 	let {
 		loans,
@@ -102,7 +103,7 @@
 				{#if isOwner}
 					{#if loan.checkoutStatus === 'failed'}
 						<p class="mt-1 text-destructive">{loan.checkoutError ?? 'Checkout email failed.'}</p>
-						<form method="POST" action="?/retryLoanMessage" use:enhance class="mt-2">
+						<form method="POST" action="?/retryLoanMessage" use:enhance={stayOnPage} class="mt-2">
 							<input type="hidden" name="message_id" value={loan.checkoutMessageId ?? ''} />
 							<Button type="submit" variant="outline" size="sm">Retry checkout email</Button>
 						</form>
@@ -118,7 +119,7 @@
 								Edit reminder
 							</Button>
 							{#if loan.reminder.status === 'failed'}
-								<form method="POST" action="?/retryLoanMessage" use:enhance>
+								<form method="POST" action="?/retryLoanMessage" use:enhance={stayOnPage}>
 									<input type="hidden" name="message_id" value={loan.reminder.id} />
 									<Button type="submit" variant="outline" size="sm">Retry</Button>
 								</form>
@@ -126,12 +127,12 @@
 						</div>
 					{/if}
 					<div class="mt-3 flex flex-wrap items-end gap-2">
-						<form method="POST" action="?/updateLoanDue" use:enhance>
+						<form method="POST" action="?/updateLoanDue" use:enhance={stayOnPage}>
 							<input type="hidden" name="loan_id" value={loan.id} />
 							<input type="hidden" name="extend_days" value="14" />
 							<Button type="submit" variant="outline" size="sm">+2 weeks</Button>
 						</form>
-						<form method="POST" action="?/updateLoanDue" use:enhance class="flex items-end gap-2">
+						<form method="POST" action="?/updateLoanDue" use:enhance={stayOnPage} class="flex items-end gap-2">
 							<input type="hidden" name="loan_id" value={loan.id} />
 							<div class="flex flex-col gap-1">
 								<Label for="due-{loan.id}">Due date</Label>
@@ -143,7 +144,7 @@
 					<form
 						method="POST"
 						action="?/updateLoanEmail"
-						use:enhance
+						use:enhance={stayOnPage}
 						class="mt-2 flex items-end gap-2"
 					>
 						<input type="hidden" name="loan_id" value={loan.id} />
@@ -153,7 +154,7 @@
 						</div>
 						<Button type="submit" variant="outline" size="sm">Save</Button>
 					</form>
-					<form method="POST" action="?/returnBook" use:enhance class="mt-3">
+					<form method="POST" action="?/returnBook" use:enhance={stayOnPage} class="mt-3">
 						<input type="hidden" name="loan_id" value={loan.id} />
 						<Button type="submit" variant="outline" size="sm" class="text-destructive">Mark returned</Button>
 					</form>

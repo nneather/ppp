@@ -4,8 +4,8 @@ import {
 	insertPolymorphicRow,
 	polymorphicToColumns,
 	validateXor
-} from '$lib/library/polymorphic';
-import type { PolymorphicParent, PolymorphicParentInput } from '$lib/library/polymorphic';
+} from '#lib/library/polymorphic.ts';
+import type { PolymorphicParent, PolymorphicParentInput } from '#lib/library/polymorphic.ts';
 
 /**
  * Server-side helpers for `scripture_references`. Mirrors the

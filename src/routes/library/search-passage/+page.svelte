@@ -1,20 +1,20 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
-	import { Button } from '$lib/components/ui/button';
-	import { Input } from '$lib/components/ui/input';
-	import HotkeyLabel from '$lib/components/hotkey-label.svelte';
+	import { Button } from '#lib/components/ui/button/index.ts';
+	import { Input } from '#lib/components/ui/input/index.ts';
+	import HotkeyLabel from '#lib/components/hotkey-label.svelte';
 	import Search from '@lucide/svelte/icons/search';
-	import PageHeader from '$lib/components/page-header.svelte';
-	import SystematicsOnPassage from '$lib/components/systematics-on-passage.svelte';
+	import PageHeader from '#lib/components/page-header.svelte';
+	import SystematicsOnPassage from '#lib/components/systematics-on-passage.svelte';
 	import AlertCircle from '@lucide/svelte/icons/alert-circle';
 	import BookOpen from '@lucide/svelte/icons/book-open';
-	import type { PassageResult } from '$lib/types/library';
+	import type { PassageResult } from '#lib/types/library.ts';
 	import {
 		PASSAGE_BAND_LABELS,
 		PASSAGE_BAND_ORDER,
 		type PassageBand
-	} from '$lib/library/passage-search-bands';
-	import { passageSearchParams } from '$lib/library/passage-form';
+	} from '#lib/library/passage-search-bands.ts';
+	import { passageSearchParams } from '#lib/library/passage-form.ts';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -52,9 +52,8 @@
 		});
 		const qs = params.toString();
 		goto('/library/search-passage' + (qs ? `?${qs}` : ''), {
-			replaceState: false,
-			keepFocus: true,
-			noScroll: true
+			replace: false,
+			reset: false
 		});
 	}
 

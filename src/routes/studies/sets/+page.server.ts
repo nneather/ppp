@@ -3,8 +3,8 @@ import type { Actions, PageServerLoad } from './$types';
 import {
 	createResourceSetAction,
 	createResourceSetSectionAction
-} from '$lib/studies/server/resource-set-actions';
-import { loadResourceSetList } from '$lib/studies/server/resource-set-loaders';
+} from '#lib/studies/server/resource-set-actions.ts';
+import { loadResourceSetList } from '#lib/studies/server/resource-set-loaders.ts';
 
 export const load: PageServerLoad = async ({ locals, depends }) => {
 	const { user } = await locals.safeGetSession();

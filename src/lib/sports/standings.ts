@@ -6,7 +6,7 @@ import {
 	SPORTS_LEAGUES,
 	type SportsLeague,
 	type SportsStandingRow
-} from '$lib/types/sports';
+} from '#lib/types/sports.ts';
 
 export function leagueTeamKey(league: string, espnTeamId: string): string {
 	return `${league}:${espnTeamId}`;

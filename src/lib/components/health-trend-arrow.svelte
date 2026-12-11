@@ -1,7 +1,7 @@
 <script lang="ts">
 	import Minus from '@lucide/svelte/icons/minus';
-	import { cn } from '$lib/utils';
-	import type { TrendDirection } from '$lib/types/projects';
+	import { cn } from '#lib/utils.ts';
+	import type { TrendDirection } from '#lib/types/projects.ts';
 
 	let {
 		trend,

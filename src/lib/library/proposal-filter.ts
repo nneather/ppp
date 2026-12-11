@@ -1,5 +1,5 @@
-import { normalizePublisherLocationTurabian } from '$lib/library/publisher-location';
-import type { ProposalField, ReviewProposal } from '$lib/types/library';
+import { normalizePublisherLocationTurabian } from '#lib/library/publisher-location.ts';
+import type { ProposalField, ReviewProposal } from '#lib/types/library.ts';
 
 export type ProposalBookSnapshot = {
 	genre: string | null;

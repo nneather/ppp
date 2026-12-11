@@ -1,15 +1,15 @@
 <script lang="ts">
-	import { browser } from '$app/environment';
+	import { browser } from '$app/env';
 	import ExternalLink from '@lucide/svelte/icons/external-link';
-	import * as Dialog from '$lib/components/ui/dialog';
-	import { Button } from '$lib/components/ui/button';
-	import ScriptureIndexRow from '$lib/components/scripture-index-row.svelte';
+	import * as Dialog from '#lib/components/ui/dialog/index.ts';
+	import { Button } from '#lib/components/ui/button/index.ts';
+	import ScriptureIndexRow from '#lib/components/scripture-index-row.svelte';
 	import {
 		passageSearchHref,
 		type BibleBookTally
-	} from '$lib/library/scripture-index';
-	import type { ScriptureIndexRefRow } from '$lib/library/server/scripture-index-loaders';
-	import { cn } from '$lib/utils.js';
+	} from '#lib/library/scripture-index.ts';
+	import type { ScriptureIndexRefRow } from '#lib/library/server/scripture-index-loaders.ts';
+	import { cn } from '#lib/utils.js';
 
 	let {
 		open = $bindable(false),

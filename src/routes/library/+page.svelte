@@ -1,17 +1,17 @@
 <script lang="ts">
-	import { browser } from '$app/environment';
+	import { browser } from '$app/env';
 	import { enhance } from '$app/forms';
-	import { invalidate, goto, replaceState } from '$app/navigation';
+	import { invalidate, goto } from '$app/navigation';
 	import { page } from '$app/state';
-	import type { SubmitFunction } from '@sveltejs/kit';
-	import { Button } from '$lib/components/ui/button';
-	import { Input } from '$lib/components/ui/input';
-	import { Label } from '$lib/components/ui/label';
-	import * as Dialog from '$lib/components/ui/dialog';
-	import * as Sheet from '$lib/components/ui/sheet';
-	import HotkeyLabel from '$lib/components/hotkey-label.svelte';
-	import LoanCheckoutSheet from '$lib/components/loan-checkout-sheet.svelte';
-	import PageHeader from '$lib/components/page-header.svelte';
+	import type { SubmitFunction } from '$app/forms';
+	import { Button } from '#lib/components/ui/button/index.ts';
+	import { Input } from '#lib/components/ui/input/index.ts';
+	import { Label } from '#lib/components/ui/label/index.ts';
+	import * as Dialog from '#lib/components/ui/dialog/index.ts';
+	import * as Sheet from '#lib/components/ui/sheet/index.ts';
+	import HotkeyLabel from '#lib/components/hotkey-label.svelte';
+	import LoanCheckoutSheet from '#lib/components/loan-checkout-sheet.svelte';
+	import PageHeader from '#lib/components/page-header.svelte';
 	import BookOpen from '@lucide/svelte/icons/book-open';
 	import Plus from '@lucide/svelte/icons/plus';
 	import AlertCircle from '@lucide/svelte/icons/alert-circle';
@@ -31,7 +31,7 @@
 		LIBRARY_PAGE_SIZE,
 		READING_STATUSES,
 		READING_STATUS_LABELS
-	} from '$lib/types/library';
+	} from '#lib/types/library.ts';
 	import type {
 		ReadingStatus,
 		Language,
@@ -39,22 +39,22 @@
 		PersonRow,
 		Genre,
 		BookListRow
-	} from '$lib/types/library';
-	import { essaySearchHref } from '$lib/library/essay-search';
+	} from '#lib/types/library.ts';
+	import { essaySearchHref } from '#lib/library/essay-search.ts';
 	import {
 		bookListFiltersToSearchParams,
 		libraryListFormAction
-	} from '$lib/library/server/url-params';
+	} from '#lib/library/url-params.ts';
 	import {
 		overflowFilterGenres,
 		primaryFilterGenres
-	} from '$lib/library/list-filter-genres';
-	import { LIBRARY_PEOPLE_JSON } from '$lib/library/vocab-cache-paths';
-	import { scorePersonMatch } from '$lib/library/person-search';
-	import type { MultiComboboxItem } from '$lib/components/multi-combobox.svelte';
-	import type { default as MultiComboboxComponent } from '$lib/components/multi-combobox.svelte';
+	} from '#lib/library/list-filter-genres.ts';
+	import { LIBRARY_PEOPLE_JSON } from '#lib/library/vocab-cache-paths.ts';
+	import { scorePersonMatch } from '#lib/library/person-search.ts';
+	import type { MultiComboboxItem } from '#lib/components/multi-combobox.svelte';
+	import type { default as MultiComboboxComponent } from '#lib/components/multi-combobox.svelte';
 	import type { PageProps } from './$types';
-	import { cn } from '$lib/utils.js';
+	import { cn } from '#lib/utils.js';
 
 	let { data, form }: PageProps = $props();
 	let loanCheckoutOpen = $state(false);
@@ -67,7 +67,7 @@
 
 	async function ensureFacetUi() {
 		if (facetUiReady) return;
-		const mod = await import('$lib/components/multi-combobox.svelte');
+		const mod = await import('#lib/components/multi-combobox.svelte');
 		MultiCombobox = mod.default;
 		facetUiReady = true;
 	}
@@ -138,11 +138,11 @@
 
 		if (next.all === true) {
 			clientFilteredCount = null;
-			goto(listTargetUrl(next), { keepFocus: true, noScroll: true });
+			goto(listTargetUrl(next), { reset: false });
 			return;
 		}
 
-		replaceState(listTargetUrl(next), {});
+		void goto(listTargetUrl(next), { shallow: true, replace: true });
 
 		const seq = ++listFetchSeq;
 		listFetchPending = true;
@@ -238,7 +238,7 @@
 		if (browser) {
 			const url = new URL(window.location.href);
 			url.searchParams.delete('deleted');
-			goto(url.pathname + (url.search || ''), { replaceState: true, keepFocus: true });
+			goto(url.pathname + (url.search || ''), { replace: true, reset: false });
 		}
 	}
 
@@ -250,7 +250,7 @@
 				clearTimeout(undoTimer);
 				undoTimer = null;
 			}
-			await update({ reset: false });
+			await update({ navigate: false, reset: false });
 			if (result.type === 'success') {
 				undoToastVisible = false;
 				const restoredId = undoToastBookId;
@@ -294,11 +294,11 @@
 				q: qInput.trim() || undefined
 			};
 			return async ({ update }) => {
-				await update({ reset: false, invalidateAll: false });
+				await update({ navigate: false, reset: false, refreshAll: false });
 				if ((snapshot.reading_status?.length ?? 0) > 0) {
 					void applyListFilters(snapshot);
 				} else if (browser) {
-					replaceState(listTargetUrl(snapshot), {});
+					void goto(listTargetUrl(snapshot), { shallow: true, replace: true });
 				}
 			};
 		};
@@ -598,7 +598,7 @@
 		};
 		return async ({ result, update }) => {
 			bulkPending = false;
-			await update({ reset: false, invalidateAll: false });
+			await update({ navigate: false, reset: false, refreshAll: false });
 			if (result.type === 'success') {
 				const d = result.data as { kind?: string; success?: boolean } | undefined;
 				if (d?.kind === 'bulkUpdateBooks' && d.success) {

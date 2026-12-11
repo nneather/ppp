@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { filterProposalForBook, hasVisibleProposalFields } from '../proposal-filter';
-import type { ReviewProposal } from '$lib/types/library';
+import type { ReviewProposal } from '#lib/types/library.ts';
 
 describe('filterProposalForBook', () => {
 	const baseProposal: ReviewProposal = {

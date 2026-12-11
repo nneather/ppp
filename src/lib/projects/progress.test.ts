@@ -6,7 +6,7 @@ import {
 	progressPercent,
 	parseProgressMax,
 	parseProgressValue
-} from '$lib/projects/progress';
+} from '#lib/projects/progress.ts';
 
 describe('formatProgressLabel', () => {
 	it('uses percent suffix when max is 100', () => {

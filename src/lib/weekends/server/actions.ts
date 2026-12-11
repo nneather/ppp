@@ -6,9 +6,9 @@ import {
 	itemDates,
 	normalizeTypedItem,
 	parseWeekList
-} from '$lib/weekends/parse';
-import type { ImportPreviewWeek } from '$lib/types/weekends';
-import { isSunday } from '$lib/weekends/weeks';
+} from '#lib/weekends/parse.ts';
+import type { ImportPreviewWeek } from '#lib/types/weekends.ts';
+import { isSunday } from '#lib/weekends/weeks.ts';
 
 export type WeekendActionKind =
 	| 'addItem'

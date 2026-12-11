@@ -2,15 +2,15 @@
 	import { enhance } from '$app/forms';
 	import { page } from '$app/state';
 	import { onMount } from 'svelte';
-	import PageHeader from '$lib/components/page-header.svelte';
-	import * as Sheet from '$lib/components/ui/sheet';
-	import { Button } from '$lib/components/ui/button';
-	import { Input } from '$lib/components/ui/input';
+	import PageHeader from '#lib/components/page-header.svelte';
+	import * as Sheet from '#lib/components/ui/sheet/index.ts';
+	import { Button } from '#lib/components/ui/button/index.ts';
+	import { Input } from '#lib/components/ui/input/index.ts';
 	import Pencil from '@lucide/svelte/icons/pencil';
 	import Trash from '@lucide/svelte/icons/trash-2';
 	import Upload from '@lucide/svelte/icons/upload';
-	import type { WeekSermon, WeekView } from '$lib/types/weekends';
-	import type { ImportResult, WeekendActionResult } from '$lib/weekends/server/actions';
+	import type { WeekSermon, WeekView } from '#lib/types/weekends.ts';
+	import type { ImportResult, WeekendActionResult } from '#lib/weekends/server/actions.ts';
 	import {
 		BUSY_LEVEL_LABELS,
 		formatSundayLong,
@@ -19,8 +19,8 @@
 		groupByMonth,
 		isWholeWeekend,
 		isSunday
-	} from '$lib/weekends/weeks';
-	import { cn } from '$lib/utils';
+	} from '#lib/weekends/weeks.ts';
+	import { cn } from '#lib/utils.ts';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
@@ -90,15 +90,15 @@
 
 	const submitKeepOpen = () => {
 		pending = true;
-		return async ({ update }: { update: (o?: { reset?: boolean }) => Promise<void> }) => {
-			await update({ reset: true });
+		return async ({ update }: { update: (o?: { reset?: boolean; navigate?: boolean }) => Promise<void> }) => {
+			await update({ navigate: false, reset: true });
 			pending = false;
 			editingId = null;
 		};
 	};
 
 	function yearHref(y: number | null): string {
-		const url = new URL(page.url);
+		const url = new URL(page.url.href);
 		if (y == null) url.searchParams.delete('year');
 		else url.searchParams.set('year', String(y));
 		return `${url.pathname}${url.search}`;
@@ -563,7 +563,7 @@
 				action="?/previewImport"
 				use:enhance={() =>
 					async ({ update }) =>
-						update({ reset: false, invalidateAll: false })}
+						update({ navigate: false, reset: false, refreshAll: false })}
 				class="flex flex-col gap-3 px-4"
 			>
 				<div class="flex items-center gap-2">

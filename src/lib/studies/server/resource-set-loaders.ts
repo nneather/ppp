@@ -5,10 +5,10 @@
  * `/studies/by-book`) — documented in decision 244.
  */
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { authorsLabelForBook } from '$lib/library/authors-label';
-import { ownedCommentaryBook, ownedCommentaryEssay } from '$lib/sermons/commentary-owned';
-import type { PersonRow } from '$lib/types/library';
-import type { ByBookShelfHit } from '$lib/types/sermons';
+import { authorsLabelForBook } from '#lib/library/authors-label.ts';
+import { ownedCommentaryBook, ownedCommentaryEssay } from '#lib/sermons/commentary-owned.ts';
+import type { PersonRow } from '#lib/types/library.ts';
+import type { ByBookShelfHit } from '#lib/types/sermons.ts';
 import {
 	bibleBookFromRules,
 	candidatesFromCommentaryHits,
@@ -29,7 +29,7 @@ import {
 	type SetOverride,
 	type VolumeSearchRow,
 	type VolumeSearchGroup
-} from '$lib/studies/resource-sets';
+} from '#lib/studies/resource-sets.ts';
 
 type SeriesEmbed = {
 	id: string;

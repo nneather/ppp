@@ -1,9 +1,9 @@
 <script lang="ts">
 	import { get } from 'svelte/store';
 	import { useRegisterSW } from 'virtual:pwa-register/svelte';
-	import { Button } from '$lib/components/ui/button';
-	import HotkeyLabel from '$lib/components/hotkey-label.svelte';
-	import { isUserBusy } from '$lib/pwa/user-busy';
+	import { Button } from '#lib/components/ui/button/index.ts';
+	import HotkeyLabel from '#lib/components/hotkey-label.svelte';
+	import { isUserBusy } from '#lib/pwa/user-busy.ts';
 
 	const SW_UPDATE_INTERVAL_MS = 60 * 60 * 1000;
 
@@ -116,7 +116,7 @@
 		applying = true;
 		suppressToast = true;
 		try {
-			await updateServiceWorker(true);
+			await updateServiceWorker();
 		} finally {
 			// Page should reload; reset if skipWaiting/reload does not run (iOS edge cases).
 			applying = false;

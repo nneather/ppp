@@ -1,20 +1,20 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
-	import { goto, invalidate, replaceState } from '$app/navigation';
+	import { goto, invalidate } from '$app/navigation';
 	import { page } from '$app/state';
 	import { onMount } from 'svelte';
-	import type { SubmitFunction } from '@sveltejs/kit';
-	import PageHeader from '$lib/components/page-header.svelte';
-	import PaperFormSheet from '$lib/components/paper-form-sheet.svelte';
-	import StudyNotesPanel from '$lib/components/study-notes-panel.svelte';
-	import StudySourcesPanel from '$lib/components/study-sources-panel.svelte';
-	import ConfirmDialog from '$lib/components/confirm-dialog.svelte';
-	import HotkeyLabel from '$lib/components/hotkey-label.svelte';
-	import { Button } from '$lib/components/ui/button';
-	import { paperDisplayLead } from '$lib/studies/paper-display';
-	import { parsePassageDisplay } from '$lib/sermons/passage-parse';
-	import { PAPER_STATUS_LABELS, type PaperStatus } from '$lib/types/classwork';
-	import { cn } from '$lib/utils';
+	import type { SubmitFunction } from '$app/forms';
+	import PageHeader from '#lib/components/page-header.svelte';
+	import PaperFormSheet from '#lib/components/paper-form-sheet.svelte';
+	import StudyNotesPanel from '#lib/components/study-notes-panel.svelte';
+	import StudySourcesPanel from '#lib/components/study-sources-panel.svelte';
+	import ConfirmDialog from '#lib/components/confirm-dialog.svelte';
+	import HotkeyLabel from '#lib/components/hotkey-label.svelte';
+	import { Button } from '#lib/components/ui/button/index.ts';
+	import { paperDisplayLead } from '#lib/studies/paper-display.ts';
+	import { parsePassageDisplay } from '#lib/sermons/passage-parse.ts';
+	import { PAPER_STATUS_LABELS, type PaperStatus } from '#lib/types/classwork.ts';
+	import { cn } from '#lib/utils.ts';
 	import Pencil from '@lucide/svelte/icons/pencil';
 	import Trash2 from '@lucide/svelte/icons/trash-2';
 	import type { PageProps } from './$types';
@@ -33,9 +33,9 @@
 	// Drop ?import=1 after the panel has used it so a refresh doesn't reopen it.
 	onMount(() => {
 		if (page.url.searchParams.get('import') === '1') {
-			const u = new URL(page.url);
+			const u = new URL(page.url.href);
 			u.searchParams.delete('import');
-			queueMicrotask(() => replaceState(u, page.state));
+			queueMicrotask(() => void goto(u, { shallow: true, replace: true, state: page.state }));
 		}
 	});
 
@@ -109,7 +109,7 @@
 					statusUndoTimer = setTimeout(() => (statusUndo = null), 10000);
 				}
 			}
-			await update({ reset: false, invalidateAll: false });
+			await update({ navigate: false, reset: false, refreshAll: false });
 		};
 	};
 
@@ -117,7 +117,7 @@
 		deletePaperPending = true;
 		return async ({ result, update }) => {
 			deletePaperPending = false;
-			await update({ reset: false });
+			await update({ navigate: false, reset: false });
 			if (result.type === 'success') {
 				deletePaperOpen = false;
 				await goto('/studies/papers');

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { commentaryDismissKey } from '$lib/sermons/commentary-dismiss';
-import { parseShelfRating, parseShelfUuidList } from '$lib/sermons/server/commentary-shelf-actions';
+import { commentaryDismissKey } from '#lib/sermons/commentary-dismiss.ts';
+import { parseShelfRating, parseShelfUuidList } from '#lib/sermons/server/commentary-shelf-actions.ts';
 
 describe('commentaryDismissKey', () => {
 	it('sorts member ids so collapse order does not change the key', () => {

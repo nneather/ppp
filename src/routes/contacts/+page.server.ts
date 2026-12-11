@@ -1,6 +1,6 @@
 import { fail, redirect } from '@sveltejs/kit';
 import type { Actions, PageServerLoad } from './$types';
-import { ymdInChicago } from '$lib/invoicing/chicago-date';
+import { ymdInChicago } from '#lib/invoicing/chicago-date.ts';
 import {
 	addContactListMemberAction,
 	addContactListMembersBatchAction,
@@ -30,7 +30,7 @@ import {
 	updateContactCadenceDefaultAction,
 	updateContactListAction,
 	updateHouseholdAction
-} from '$lib/contacts/server/actions';
+} from '#lib/contacts/server/actions.ts';
 import {
 	loadContactLists,
 	loadContacts,
@@ -41,11 +41,11 @@ import {
 	loadListMembershipMaps,
 	loadPeriodHistory,
 	parseContactsListFilters
-} from '$lib/contacts/server/loaders';
-import { importSheet1AndPotentialInvite } from '$lib/contacts/server/sheet-import-action';
-import { countOpenLoansByContact } from '$lib/library/server/loan-loaders';
-import { applyVCardImportAction } from '$lib/contacts/server/vcard-import-action';
-import { resolveContactSort } from '$lib/contacts/sort';
+} from '#lib/contacts/server/loaders.ts';
+import { importSheet1AndPotentialInvite } from '#lib/contacts/server/sheet-import-action.ts';
+import { countOpenLoansByContact } from '#lib/library/server/loan-loaders.ts';
+import { applyVCardImportAction } from '#lib/contacts/server/vcard-import-action.ts';
+import { resolveContactSort } from '#lib/contacts/sort.ts';
 
 const TABS = ['contacts', 'households', 'lists'] as const;
 export type ContactsTab = (typeof TABS)[number];

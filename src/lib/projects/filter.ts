@@ -9,8 +9,8 @@ import {
 	type ProjectFilters,
 	type ProjectNode,
 	type TrendDirection
-} from '$lib/types/projects';
-import { isProjectDeferred } from '$lib/projects/deferred';
+} from '#lib/types/projects.ts';
+import { isProjectDeferred } from '#lib/projects/deferred.ts';
 
 export const ATTENTION_HEALTH = new Set<HealthStatus>(['watch', 'serious', 'critical']);
 
@@ -49,7 +49,7 @@ function parseHealthParam(raw: string | null): HealthStatus | 'attention' | null
 	return null;
 }
 
-export function parseProjectFilters(searchParams: URLSearchParams): ProjectFilters {
+export function parseProjectFilters(searchParams: Pick<URLSearchParams, 'get'>): ProjectFilters {
 	const lifecycle = parseLifecycleParam(searchParams.get('lifecycle')) ?? DEFAULT_VISIBLE_LIFECYCLES;
 	const health = parseHealthParam(searchParams.get('health'));
 	const domain = searchParams.get('domain')?.trim() || null;

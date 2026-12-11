@@ -12,7 +12,7 @@ import {
 	type NormalizedGame,
 	type NormalizedStanding,
 	type NormalizedTeam
-} from '$lib/sports/espn';
+} from '#lib/sports/espn.ts';
 
 export type LeagueSyncResult = {
 	league: string;

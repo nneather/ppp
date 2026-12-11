@@ -3,7 +3,7 @@ import type { Actions, PageServerLoad } from './$types';
 import {
 	applyGoodreadsRatingsImport,
 	previewGoodreadsRatingsImport
-} from '$lib/library/server/goodreads-import';
+} from '#lib/library/server/goodreads-import.ts';
 
 export const load: PageServerLoad = async ({ locals, parent }) => {
 	const { user } = await locals.safeGetSession();

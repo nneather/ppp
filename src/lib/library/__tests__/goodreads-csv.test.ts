@@ -8,9 +8,9 @@ import {
 	parseGoodreadsIsbnCell,
 	type GoodreadsBookCandidate,
 	type GoodreadsExportRow
-} from '$lib/library/goodreads-csv';
-import { isbn10ToIsbn13, isbnMatchKeys } from '$lib/library/isbn';
-import { parseGoodreadsExportCsv } from '$lib/library/server/goodreads-import';
+} from '#lib/library/goodreads-csv.ts';
+import { isbn10ToIsbn13, isbnMatchKeys } from '#lib/library/isbn.ts';
+import { parseGoodreadsExportCsv } from '#lib/library/server/goodreads-import.ts';
 
 describe('parseGoodreadsIsbnCell', () => {
 	it('strips Goodreads formula wrapping', () => {

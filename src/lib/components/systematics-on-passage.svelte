@@ -1,21 +1,21 @@
 <script lang="ts">
-	import { browser } from '$app/environment';
-	import SystematicPassageCard from '$lib/components/systematic-passage-card.svelte';
-	import type { SystematicSetBlock } from '$lib/library/outline';
-	import type { SystematicCardModel } from '$lib/studies/systematics-cards';
+	import { browser } from '$app/env';
+	import SystematicPassageCard from '#lib/components/systematic-passage-card.svelte';
+	import type { SystematicSetBlock } from '#lib/library/outline.ts';
+	import type { SystematicCardModel } from '#lib/studies/systematics-cards.ts';
 	import {
 		dismissedSystematicCount,
 		systematicDisplayCards
-	} from '$lib/studies/systematics-cards';
+	} from '#lib/studies/systematics-cards.ts';
 	import {
 		loadDismissedSystematicRefs,
 		saveDismissedSystematicRefs
-	} from '$lib/studies/systematics-dismiss';
+	} from '#lib/studies/systematics-dismiss.ts';
 	import {
 		loadUsingSystematicRefs,
 		saveUsingSystematicRefs
-	} from '$lib/studies/systematics-using';
-	import { cn } from '$lib/utils.js';
+	} from '#lib/studies/systematics-using.ts';
+	import { cn } from '#lib/utils.js';
 
 	let {
 		blocks,

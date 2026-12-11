@@ -1,6 +1,6 @@
 <script lang="ts">
-	import PageHeader from '$lib/components/page-header.svelte';
-	import ResourceSetBrowser from '$lib/components/resource-set-browser.svelte';
+	import PageHeader from '#lib/components/page-header.svelte';
+	import ResourceSetBrowser from '#lib/components/resource-set-browser.svelte';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();

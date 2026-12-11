@@ -6,8 +6,8 @@
  * hyphen. "Matthew 5-7" is a chapter span. A second book after "and" is its
  * own range; semicolon clusters inside one book stay together.
  */
-import { bibleBooksInDisplay } from '$lib/studies/import-suggest';
-import { parsePassageDisplay, type ParsedSermonPassage } from '$lib/sermons/passage-parse';
+import { bibleBooksInDisplay } from '#lib/studies/import-suggest.ts';
+import { parsePassageDisplay, type ParsedSermonPassage } from '#lib/sermons/passage-parse.ts';
 
 export type StudyPassageRange = {
 	bibleBook: string;

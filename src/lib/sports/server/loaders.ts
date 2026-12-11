@@ -1,6 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { addDaysYmd, ymdInChicago } from '$lib/invoicing/chicago-date';
-import { compareStandingRows, leagueTeamKey } from '$lib/sports/standings';
+import { addDaysYmd, ymdInChicago } from '#lib/invoicing/chicago-date.ts';
+import { compareStandingRows, leagueTeamKey } from '#lib/sports/standings.ts';
 import {
 	SPORTS_LEAGUES,
 	type GameState,
@@ -10,7 +10,7 @@ import {
 	type SportsStandingRow,
 	type SportsTeamRow,
 	type SportsView
-} from '$lib/types/sports';
+} from '#lib/types/sports.ts';
 
 export type SportsFollowedKey = {
 	league: SportsLeague;

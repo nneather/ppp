@@ -3,7 +3,7 @@
  * The MYN series with ritual_kind = weekly_project_checkin mirrors
  * countMissingWeekCheckIns === 0 for the Chicago Sunday week.
  */
-import { addDaysYmd } from '$lib/invoicing/chicago-date';
+import { addDaysYmd } from '#lib/invoicing/chicago-date.ts';
 
 export const WEEKLY_PROJECT_CHECKIN_RITUAL = 'weekly_project_checkin' as const;
 

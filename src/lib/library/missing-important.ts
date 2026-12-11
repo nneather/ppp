@@ -3,7 +3,7 @@
  * Server `book-actions` re-exports these for save-time auto-flag.
  */
 
-import type { AuthorRole, WorkType } from '$lib/types/library';
+import type { AuthorRole, WorkType } from '#lib/types/library.ts';
 
 export const IMPORTANT_FIELDS = ['title', 'author', 'editor', 'genre', 'year', 'publisher'] as const;
 export type ImportantField = (typeof IMPORTANT_FIELDS)[number];

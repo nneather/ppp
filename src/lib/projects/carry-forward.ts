@@ -1,4 +1,4 @@
-import { HEALTH_STATUSES, type HealthStatus, type ProjectUpdateRow } from '$lib/types/projects';
+import { HEALTH_STATUSES, type HealthStatus, type ProjectUpdateRow } from '#lib/types/projects.ts';
 
 export type CarryForwardFields = Pick<
 	ProjectUpdateRow,

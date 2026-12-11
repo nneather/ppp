@@ -3,7 +3,7 @@
  * Stored in localStorage so a refresh keeps them. Not a library source attach.
  */
 
-import { parseDismissedRefIds } from '$lib/studies/systematics-dismiss';
+import { parseDismissedRefIds } from '#lib/studies/systematics-dismiss.ts';
 
 export function systematicsUsingStorageKey(parentId: string): string {
 	return `ppp.studies.systematicsUsing.${parentId}`;

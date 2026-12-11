@@ -1,10 +1,10 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
-import type { EssayContributor, EssaySearchKind, EssaySearchResult } from '$lib/types/library';
+import type { EssayContributor, EssaySearchKind, EssaySearchResult } from '#lib/types/library.ts';
 import {
 	ESSAY_SEARCH_KINDS,
 	ESSAY_SEARCH_PAGE_SIZE,
 	type EssaySearchParams
-} from '$lib/library/essay-search';
+} from '#lib/library/essay-search.ts';
 
 type RpcRow = {
 	essay_id: string;

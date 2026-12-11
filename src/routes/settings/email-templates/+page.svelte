@@ -1,10 +1,11 @@
 <script lang="ts">
+	import { stayOnPage } from '#lib/forms/stay-on-page.ts';
 	import { enhance } from '$app/forms';
-	import ConfirmDialog from '$lib/components/confirm-dialog.svelte';
-	import { Button } from '$lib/components/ui/button';
-	import { Input } from '$lib/components/ui/input';
-	import { Label } from '$lib/components/ui/label';
-	import { EMAIL_TEMPLATE_USES, emailUseLabel } from '$lib/email/variables';
+	import ConfirmDialog from '#lib/components/confirm-dialog.svelte';
+	import { Button } from '#lib/components/ui/button/index.ts';
+	import { Input } from '#lib/components/ui/input/index.ts';
+	import { Label } from '#lib/components/ui/label/index.ts';
+	import { EMAIL_TEMPLATE_USES, emailUseLabel } from '#lib/email/variables.ts';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
@@ -55,7 +56,7 @@
 					Checkout starts from these. You can still move one book's due date later.
 				</p>
 			</div>
-			<form method="POST" action="?/updateLoanDefaults" use:enhance class="flex flex-col gap-3 px-4 py-3 sm:flex-row sm:items-end">
+			<form method="POST" action="?/updateLoanDefaults" use:enhance={stayOnPage} class="flex flex-col gap-3 px-4 py-3 sm:flex-row sm:items-end">
 				<div class="flex flex-col gap-1">
 					<Label for="loan-due-days">Books are due after</Label>
 					<div class="flex items-center gap-2">
@@ -96,7 +97,7 @@
 				{#each EMAIL_TEMPLATE_USES as use (use.key)}
 					{@const current = data.bindings.find((b) => b.binding_key === use.key)?.template_id ?? ''}
 					<li class="border-b border-border px-4 py-3 last:border-b-0">
-						<form method="POST" action="?/assignUse" use:enhance class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+						<form method="POST" action="?/assignUse" use:enhance={stayOnPage} class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
 							<input type="hidden" name="binding_key" value={use.key} />
 							<div class="min-w-0">
 								<Label for="use-{use.key}">{use.label}</Label>
@@ -174,7 +175,7 @@
 			</section>
 		{/if}
 
-		<form method="POST" action="?/createTemplate" use:enhance class="mt-8 flex flex-col gap-3 rounded-xl border border-border p-4">
+		<form method="POST" action="?/createTemplate" use:enhance={stayOnPage} class="mt-8 flex flex-col gap-3 rounded-xl border border-border p-4">
 			<h2 class="text-sm font-medium">New template</h2>
 			<div class="flex flex-col gap-1.5">
 				<Label for="template-name">Name</Label>
@@ -192,7 +193,7 @@
 			<Button type="submit" hotkey="s" label="Save template" class="w-fit" />
 		</form>
 
-		<form method="POST" action="?/createFolder" use:enhance class="mt-4 flex items-end gap-2">
+		<form method="POST" action="?/createFolder" use:enhance={stayOnPage} class="mt-4 flex items-end gap-2">
 			<div class="flex flex-col gap-1.5">
 				<Label for="folder-name">New folder</Label>
 				<Input id="folder-name" name="name" />
@@ -200,7 +201,7 @@
 			<Button type="submit" variant="outline">Add folder</Button>
 		</form>
 
-		<form method="POST" action="?/deleteTemplate" use:enhance bind:this={deleteForm} class="hidden">
+		<form method="POST" action="?/deleteTemplate" use:enhance={stayOnPage} bind:this={deleteForm} class="hidden">
 			<input type="hidden" name="id" value={deleteId ?? ''} />
 		</form>
 		<ConfirmDialog

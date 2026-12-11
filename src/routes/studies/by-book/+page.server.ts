@@ -3,8 +3,8 @@ import type { Actions, PageServerLoad } from './$types';
 import {
 	setCommentaryRatingAction,
 	setCommentaryShelfAction
-} from '$lib/sermons/server/commentary-shelf-actions';
-import { loadByBookStats, parseByBookListFilters } from '$lib/sermons/server/loaders';
+} from '#lib/sermons/server/commentary-shelf-actions.ts';
+import { loadByBookStats, parseByBookListFilters } from '#lib/sermons/server/loaders.ts';
 
 export const load: PageServerLoad = async ({ locals, url, depends }) => {
 	const { user } = await locals.safeGetSession();

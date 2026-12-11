@@ -10,9 +10,9 @@
  * CSV text never leaves this module's caller — do not commit order reports.
  */
 
-import { parseDelimitedRows } from '$lib/library/server/books-csv';
-import { isbnMatchKeys, normalizeIsbnDigits } from '$lib/library/isbn';
-import { stripArticlesForImporterMatchKey } from '$lib/library/title-sort';
+import { parseDelimitedRows } from '#lib/library/server/books-csv.ts';
+import { isbnMatchKeys, normalizeIsbnDigits } from '#lib/library/isbn.ts';
+import { stripArticlesForImporterMatchKey } from '#lib/library/title-sort.ts';
 
 export type AmazonOrderRow = {
 	line: number;

@@ -8,12 +8,12 @@
  *   3. commentary shelves for every Bible book on the paper
  *   4. essay titles and outline labels that share a topic word
  *   5. one lookup each for the books / essays the index rows point at
- * Ranking and wording live in `$lib/studies/find-sources` (pure, tested).
+ * Ranking and wording live in `#lib/studies/find-sources.ts` (pure, tested).
  */
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { authorsLabelForBook } from '$lib/library/authors-label';
-import { uniqueBibleBooks } from '$lib/sermons/commentary-books';
-import { loadCommentaryShelves } from '$lib/sermons/server/commentary-shelf';
+import { authorsLabelForBook } from '#lib/library/authors-label.ts';
+import { uniqueBibleBooks } from '#lib/sermons/commentary-books.ts';
+import { loadCommentaryShelves } from '#lib/sermons/server/commentary-shelf.ts';
 import {
 	FIND_RESULT_LIMIT,
 	NON_RESEARCH_GENRES,
@@ -28,10 +28,10 @@ import {
 	type FindHit,
 	type FindSourcesResult,
 	type FindTarget
-} from '$lib/studies/find-sources';
-import { studyPassageRanges, type StudyPassageRange } from '$lib/studies/passage-ranges';
-import { loadPrimaryStudyPassages } from '$lib/studies/server/passage-section-suggest';
-import type { PersonRow } from '$lib/types/library';
+} from '#lib/studies/find-sources.ts';
+import { studyPassageRanges, type StudyPassageRange } from '#lib/studies/passage-ranges.ts';
+import { loadPrimaryStudyPassages } from '#lib/studies/server/passage-section-suggest.ts';
+import type { PersonRow } from '#lib/types/library.ts';
 
 const MAX_RANGES = 12;
 const TEXT_ROW_LIMIT = 600;

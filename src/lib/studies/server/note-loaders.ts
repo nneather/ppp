@@ -1,8 +1,8 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { studyLabel } from '$lib/mcp/study';
-import type { StudyParent } from '$lib/studies/study-parent';
-import { studyParentField } from '$lib/studies/study-parent';
-import type { StudyNoteView } from '$lib/studies/study-note';
+import { studyLabel } from '#lib/mcp/study.ts';
+import type { StudyParent } from '#lib/studies/study-parent.ts';
+import { studyParentField } from '#lib/studies/study-parent.ts';
+import type { StudyNoteView } from '#lib/studies/study-note.ts';
 
 type NoteRow = {
 	id: string;

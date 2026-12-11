@@ -1,36 +1,36 @@
 <script lang="ts">
-	import { browser } from '$app/environment';
-	import { Button } from '$lib/components/ui/button/index.js';
-	import { Label } from '$lib/components/ui/label/index.js';
-	import { cn } from '$lib/utils.js';
+	import { browser } from '$app/env';
+	import { Button } from '#lib/components/ui/button/index.js';
+	import { Label } from '#lib/components/ui/label/index.js';
+	import { cn } from '#lib/utils.js';
 	import Copy from '@lucide/svelte/icons/copy';
 	import Mail from '@lucide/svelte/icons/mail';
 	import X from '@lucide/svelte/icons/x';
 	import FileText from '@lucide/svelte/icons/file-text';
-	import { createClient } from '$lib/supabase/client';
-	import { SCRIPTURE_IMAGES_BUCKET, scriptureImagePath } from '$lib/library/storage';
-	import type { OcrScriptureCandidate } from '$lib/library/ocr-scripture-refs';
+	import { createClient } from '#lib/supabase/client.ts';
+	import { SCRIPTURE_IMAGES_BUCKET, scriptureImagePath } from '#lib/library/storage.ts';
+	import type { OcrScriptureCandidate } from '#lib/library/ocr-scripture-refs.ts';
 	import {
 		formatOcrPipelineError,
 		invokeOcrScriptureRefs
-	} from '$lib/library/ocr-invoke-client';
-	import { runWithConcurrency } from '$lib/library/run-with-concurrency';
-	import { collapseRowsAfterMerge } from '$lib/library/scripture-batch-upload';
+	} from '#lib/library/ocr-invoke-client.ts';
+	import { runWithConcurrency } from '#lib/library/run-with-concurrency.ts';
+	import { collapseRowsAfterMerge } from '#lib/library/scripture-batch-upload.ts';
 	import {
 		MAX_BATCH_IMAGES,
 		type QueuedOcrFile,
 		type ScriptureDraftRow,
 		type ScripturePageJob
-	} from '$lib/library/scripture-draft-row';
+	} from '#lib/library/scripture-draft-row.ts';
 	import {
 		finalizeOcrMerge,
 		pdfOcrWarningText,
 		removeCandidatesForPdfPages,
 		stampSourcePageIndex
-	} from '$lib/library/scripture-ocr-merge';
-	import { mergeIndexChecker } from '$lib/library/scripture-ocr-consensus';
-	import { flagIndexCandidates } from '$lib/library/scripture-index-validate';
-	import { applyIndexQualifierFields } from '$lib/library/scripture-index-qualifiers';
+	} from '#lib/library/scripture-ocr-merge.ts';
+	import { mergeIndexChecker } from '#lib/library/scripture-ocr-consensus.ts';
+	import { flagIndexCandidates } from '#lib/library/scripture-index-validate.ts';
+	import { applyIndexQualifierFields } from '#lib/library/scripture-index-qualifiers.ts';
 
 	let {
 		userId,
@@ -196,7 +196,7 @@
 		jpegBlob: Blob,
 		bookIdForPath: string
 	): Promise<OcrScriptureCandidate[]> {
-		const { splitImageIntoColumns } = await import('$lib/library/image-column-split');
+		const { splitImageIntoColumns } = await import('#lib/library/image-column-split.ts');
 		let crops: Blob[];
 		try {
 			crops = await splitImageIntoColumns(jpegBlob);
@@ -283,7 +283,7 @@
 		const merged = [...existingCandidates];
 		const failedPages: number[] = [];
 
-		const { renderPdfPageToJpegBlob } = await import('$lib/library/pdf-page-render');
+		const { renderPdfPageToJpegBlob } = await import('#lib/library/pdf-page-render.ts');
 
 		for (const i of pageIndices) {
 			patchPage(jobId, {
@@ -337,7 +337,7 @@
 		const bookIdForPath = lockedBookId ?? sourceBookId;
 		if (!bookIdForPath) return;
 
-		const { getPdfPageCountFromFile } = await import('$lib/library/pdf-page-render');
+		const { getPdfPageCountFromFile } = await import('#lib/library/pdf-page-render.ts');
 		const pageTotal = await getPdfPageCountFromFile(job.sourceFile);
 		const indices = [...job.failedPdfPages];
 		patchPage(job.id, {
@@ -464,7 +464,7 @@
 			if (isPdf) {
 				let pageTotal: number;
 				try {
-					const { getPdfPageCountFromFile } = await import('$lib/library/pdf-page-render');
+					const { getPdfPageCountFromFile } = await import('#lib/library/pdf-page-render.ts');
 					pageTotal = await getPdfPageCountFromFile(file);
 				} catch (e) {
 					patchPage(jobId, {

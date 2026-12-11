@@ -3,19 +3,19 @@ import type { Actions, PageServerLoad } from './$types';
 import {
 	loadScriptureIndexCounts,
 	loadScriptureIndexRows
-} from '$lib/library/server/scripture-index-loaders';
-import { loadSetVolumeBooks } from '$lib/library/server/systematics-loaders';
+} from '#lib/library/server/scripture-index-loaders.ts';
+import { loadSetVolumeBooks } from '#lib/library/server/systematics-loaders.ts';
 import {
 	setScriptureRefsNeedsReviewAction,
 	softDeleteScriptureRefsBulkAction,
 	undoSoftDeleteScriptureRefsBulkAction,
 	updateScriptureRefAction
-} from '$lib/library/server/scripture-actions';
+} from '#lib/library/server/scripture-actions.ts';
 import {
 	aggregateScriptureCounts,
 	parseScriptureManageFilters,
 	scriptureManageFiltersToSearchParams
-} from '$lib/library/scripture-index';
+} from '#lib/library/scripture-index.ts';
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 

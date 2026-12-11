@@ -1,8 +1,8 @@
 <script lang="ts">
-	import { Input } from '$lib/components/ui/input';
-	import { Label } from '$lib/components/ui/label';
-	import * as Select from '$lib/components/ui/select';
-	import { CADENCE_UNITS, formatCadenceLabel, type CadenceUnit } from '$lib/contacts/cadence';
+	import { Input } from '#lib/components/ui/input/index.ts';
+	import { Label } from '#lib/components/ui/label/index.ts';
+	import * as Select from '#lib/components/ui/select/index.ts';
+	import { CADENCE_UNITS, formatCadenceLabel, type CadenceUnit } from '#lib/contacts/cadence.ts';
 
 	let {
 		amount = $bindable(''),

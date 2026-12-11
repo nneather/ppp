@@ -1,4 +1,4 @@
-import type { PersonRow } from '$lib/types/library';
+import type { PersonRow } from '#lib/types/library.ts';
 
 type BookAuthorJunction = { person_id: string; sort_order: number; role: string };
 

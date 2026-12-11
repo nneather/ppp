@@ -1,7 +1,7 @@
 import { fail, redirect } from '@sveltejs/kit';
 import type { Actions, PageServerLoad } from './$types';
-import { syncNowAction, toggleFollowedAction } from '$lib/sports/server/actions';
-import { loadSportsPage, parseSportsLeagueParam, parseSportsView } from '$lib/sports/server/loaders';
+import { syncNowAction, toggleFollowedAction } from '#lib/sports/server/actions.ts';
+import { loadSportsPage, parseSportsLeagueParam, parseSportsView } from '#lib/sports/server/loaders.ts';
 
 export const load: PageServerLoad = async ({ locals, url, depends }) => {
 	const { user } = await locals.safeGetSession();

@@ -1,4 +1,4 @@
-import type { ReviewCard } from '$lib/types/library';
+import type { ReviewCard } from '#lib/types/library.ts';
 import { citationAuthorsForBook, type BookCitationInput } from './types';
 
 export function reviewCardToCitationInput(card: ReviewCard): BookCitationInput {

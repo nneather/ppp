@@ -1,8 +1,8 @@
 import { fail } from '@sveltejs/kit';
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { ymdInChicago } from '$lib/invoicing/chicago-date';
-import { TASK_PRIORITIES, type TaskPriority } from '$lib/types/projects';
-import { parseYmd } from '$lib/projects/week';
+import { ymdInChicago } from '#lib/invoicing/chicago-date.ts';
+import { TASK_PRIORITIES, type TaskPriority } from '#lib/types/projects.ts';
+import { parseYmd } from '#lib/projects/week.ts';
 import {
 	nextStartDate,
 	parseRecurrenceFormData,
@@ -10,7 +10,7 @@ import {
 	ruleFromSeriesRow,
 	seriesHasEnded,
 	type RecurrenceRule
-} from '$lib/projects/task-recurrence';
+} from '#lib/projects/task-recurrence.ts';
 
 export type TaskActionKind =
 	| 'createTask'

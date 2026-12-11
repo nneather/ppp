@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
 	dueDateForPreset,
 	parseAssignmentDuePreset
-} from '$lib/classwork/due-presets';
+} from '#lib/classwork/due-presets.ts';
 
 describe('due-presets', () => {
 	it('parseAssignmentDuePreset accepts known keys', () => {

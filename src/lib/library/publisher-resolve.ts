@@ -1,5 +1,5 @@
-import { normalizePublisherLocationOrNull } from '$lib/library/publisher-location';
-import type { PublisherRow } from '$lib/types/library';
+import { normalizePublisherLocationOrNull } from '#lib/library/publisher-location.ts';
+import type { PublisherRow } from '#lib/types/library.ts';
 
 /** Join shape from Supabase nested `publishers` select. */
 export type PublisherJoin = {

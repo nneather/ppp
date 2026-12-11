@@ -6,7 +6,7 @@ import {
 	ymdInChicago,
 	utcNoonFromYmd,
 	ymdFromUtcNoon
-} from '$lib/invoicing/chicago-date';
+} from '#lib/invoicing/chicago-date.ts';
 
 const YMD_RE = /^(\d{4})-(\d{2})-(\d{2})$/;
 

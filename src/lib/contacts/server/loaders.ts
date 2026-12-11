@@ -19,31 +19,31 @@ import {
 	type ListMembershipMaps,
 	type PeriodHistoryRow,
 	type RelationshipGrade
-} from '$lib/types/contacts';
+} from '#lib/types/contacts.ts';
 import {
 	computePaceSummary,
 	householdEligibleForCardList,
 	isContactCurrentForPeriod,
 	selectContactsDue,
 	type ContactDueCandidate
-} from '$lib/contacts/due';
+} from '#lib/contacts/due.ts';
 import {
 	addressStatus,
 	formatAddressOneLine,
 	type AddressFields
-} from '$lib/contacts/address-status';
-import { ymdInChicago } from '$lib/invoicing/chicago-date';
+} from '#lib/contacts/address-status.ts';
+import { ymdInChicago } from '#lib/invoicing/chicago-date.ts';
 import {
 	householdHasMailingAddress,
 	type HouseholdListCandidate
-} from '$lib/contacts/list-candidates';
+} from '#lib/contacts/list-candidates.ts';
 import {
 	isScheduledFrequency,
 	recentClosedPeriods,
 	touchFulfillsPeriod
-} from '$lib/contacts/period';
-import { contactMatchesQuery } from '$lib/contacts/search';
-import { parseContactSort } from '$lib/contacts/sort';
+} from '#lib/contacts/period.ts';
+import { contactMatchesQuery } from '#lib/contacts/search.ts';
+import { parseContactSort } from '#lib/contacts/sort.ts';
 import {
 	contactDisplayName,
 	effectiveCadenceDays,
@@ -53,7 +53,7 @@ import {
 	isContactStatus,
 	isGivingGrade,
 	isRelationshipGrade
-} from '$lib/contacts/names';
+} from '#lib/contacts/names.ts';
 
 const HOUSEHOLD_COLUMNS =
 	'id, name, address_line_1, address_line_2, city, state, postal_code, country, notes, giving_grade, relationship_grade, address_updated_on, needs_to_add';

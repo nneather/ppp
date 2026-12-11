@@ -6,7 +6,7 @@ import {
 	formatJournalArticleBibliography,
 	formatJournalArticleFootnote,
 	type CitationFormatted
-} from '$lib/library/turabian';
+} from '#lib/library/turabian/index.ts';
 import type { PaperSourceView } from './paper-sources';
 
 /** Footnote for one study source. A typed page replaces the article's stored span. */

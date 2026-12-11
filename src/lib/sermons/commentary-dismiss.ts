@@ -3,8 +3,8 @@
  * systematic-theology dismiss. Does not change the Postgres parked flag.
  */
 
-import { parseDismissedRefIds } from '$lib/studies/systematics-dismiss';
-import type { ByBookShelfHit } from '$lib/types/sermons';
+import { parseDismissedRefIds } from '#lib/studies/systematics-dismiss.ts';
+import type { ByBookShelfHit } from '#lib/types/sermons.ts';
 
 export function commentaryDismissStorageKey(parentId: string): string {
 	return `ppp.studies.commentaryDismissed.${parentId}`;

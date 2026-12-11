@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { page } from '$app/state';
-	import { cn } from '$lib/utils';
+	import { cn } from '#lib/utils.ts';
 
 	const tabs = [
 		{ href: '/studies', label: 'Overview', current: (path: string) => path === '/studies' },

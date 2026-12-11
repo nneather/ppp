@@ -3,5 +3,5 @@ export {
 	loadPaperDetail,
 	loadPaperGroups,
 	loadPaperSourceViews
-} from '$lib/studies/server/paper-loaders';
-export type { OrphanPaperSource } from '$lib/studies/server/paper-loaders';
+} from '#lib/studies/server/paper-loaders.ts';
+export type { OrphanPaperSource } from '#lib/studies/server/paper-loaders.ts';

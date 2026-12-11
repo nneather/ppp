@@ -1,8 +1,8 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
-	import CommentaryShelfHit from '$lib/components/commentary-shelf-hit.svelte';
-	import PageHeader from '$lib/components/page-header.svelte';
-	import { Button } from '$lib/components/ui/button';
+	import CommentaryShelfHit from '#lib/components/commentary-shelf-hit.svelte';
+	import PageHeader from '#lib/components/page-header.svelte';
+	import { Button } from '#lib/components/ui/button/index.ts';
 	import {
 		BY_BOOK_SORT_LABELS,
 		BY_BOOK_SORTS,
@@ -10,16 +10,16 @@
 		type ByBookSort,
 		type ByBookSortDir,
 		type ByBookTestamentFilter
-	} from '$lib/types/sermons';
+	} from '#lib/types/sermons.ts';
 	import {
 		byBookFiltersToSearchParams,
 		defaultSortDir,
 		librarySearchPassageHref,
 		partitionCommentaryHits,
 		sermonsListByBookHref
-	} from '$lib/sermons/by-book';
-	import { formatYmdMediumChicago } from '$lib/invoicing/chicago-date';
-	import { cn } from '$lib/utils';
+	} from '#lib/sermons/by-book.ts';
+	import { formatYmdMediumChicago } from '#lib/invoicing/chicago-date.ts';
+	import { cn } from '#lib/utils.ts';
 	import BookOpen from '@lucide/svelte/icons/book-open';
 	import ChevronDown from '@lucide/svelte/icons/chevron-down';
 	import FileText from '@lucide/svelte/icons/file-text';
@@ -38,7 +38,7 @@
 			next.sortDir = defaultSortDir(patch.sort);
 		}
 		const qs = byBookFiltersToSearchParams(next).toString();
-		void goto(`/studies/by-book${qs ? `?${qs}` : ''}`, { keepFocus: true, noScroll: true });
+		void goto(`/studies/by-book${qs ? `?${qs}` : ''}`, { reset: false });
 	}
 
 	function toggleSort(sort: ByBookSort) {

@@ -1,13 +1,13 @@
 <script lang="ts">
-	import { browser } from '$app/environment';
+	import { browser } from '$app/env';
 	import { enhance } from '$app/forms';
-	import type { SubmitFunction } from '@sveltejs/kit';
-	import { Button } from '$lib/components/ui/button';
-	import { Input } from '$lib/components/ui/input';
-	import { Label } from '$lib/components/ui/label';
-	import * as Sheet from '$lib/components/ui/sheet';
-	import * as Select from '$lib/components/ui/select';
-	import { cn } from '$lib/utils';
+	import type { SubmitFunction } from '$app/forms';
+	import { Button } from '#lib/components/ui/button/index.ts';
+	import { Input } from '#lib/components/ui/input/index.ts';
+	import { Label } from '#lib/components/ui/label/index.ts';
+	import * as Sheet from '#lib/components/ui/sheet/index.ts';
+	import * as Select from '#lib/components/ui/select/index.ts';
+	import { cn } from '#lib/utils.ts';
 	import {
 		LIFECYCLE_STATUSES,
 		LIFECYCLE_STATUS_LABELS,
@@ -15,9 +15,9 @@
 		type ProjectRow,
 		type ProjectFlatOption,
 		type ProjectLinkRow
-	} from '$lib/types/projects';
-	import { collectDescendantIds } from '$lib/projects/server/loaders';
-	import ProjectLinksEditor from '$lib/components/project-links-editor.svelte';
+	} from '#lib/types/projects.ts';
+	import { collectDescendantIds } from '#lib/projects/task-views.ts';
+	import ProjectLinksEditor from '#lib/components/project-links-editor.svelte';
 
 	export type ProjectFormInitial = ProjectRow;
 
@@ -123,7 +123,7 @@
 		pending = true;
 		return async ({ result, update }) => {
 			pending = false;
-			await update();
+			await update({ navigate: false });
 			if (result.type === 'success') {
 				open = false;
 				if (mode === 'create' && result.data && typeof result.data === 'object') {

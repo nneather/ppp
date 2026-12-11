@@ -5,7 +5,7 @@
  * Library's `formatCompiledBibliography` is books-only, so the merge + shared
  * sort key live here rather than widening the library helper.
  */
-import { titleSortKey } from '$lib/library/title-sort';
+import { titleSortKey } from '#lib/library/title-sort.ts';
 import {
 	bibliographySortKey,
 	bibliographySortLastName,
@@ -14,7 +14,7 @@ import {
 	formatJournalArticleBibliography,
 	type BibliographySortKey,
 	type CitationFormatted
-} from '$lib/library/turabian';
+} from '#lib/library/turabian/index.ts';
 import { groupPaperSources, type PaperGroupView, type PaperSourceView } from './paper-sources';
 import { includeInCompiledBibliography } from './source-usage';
 

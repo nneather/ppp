@@ -1,18 +1,18 @@
 <script lang="ts">
-	import { browser } from '$app/environment';
+	import { browser } from '$app/env';
 	import { enhance } from '$app/forms';
-	import type { SubmitFunction } from '@sveltejs/kit';
-	import * as Sheet from '$lib/components/ui/sheet/index.js';
-	import * as Select from '$lib/components/ui/select/index.js';
-	import { Button } from '$lib/components/ui/button/index.js';
-	import ConfirmDialog from '$lib/components/confirm-dialog.svelte';
-	import { Input } from '$lib/components/ui/input/index.js';
-	import { Label } from '$lib/components/ui/label/index.js';
-	import { cn } from '$lib/utils.js';
-	import { ymdInChicago } from '$lib/invoicing/chicago-date';
-	import { formatHoursForInput, parseHoursInput } from '$lib/invoicing/hours';
-	import { lineTotalFromHoursRate } from '$lib/invoicing/one-off';
-	import type { ClientOption, TimeEntryRow } from '$lib/types/invoicing';
+	import type { SubmitFunction } from '$app/forms';
+	import * as Sheet from '#lib/components/ui/sheet/index.js';
+	import * as Select from '#lib/components/ui/select/index.js';
+	import { Button } from '#lib/components/ui/button/index.js';
+	import ConfirmDialog from '#lib/components/confirm-dialog.svelte';
+	import { Input } from '#lib/components/ui/input/index.js';
+	import { Label } from '#lib/components/ui/label/index.js';
+	import { cn } from '#lib/utils.js';
+	import { ymdInChicago } from '#lib/invoicing/chicago-date.ts';
+	import { formatHoursForInput, parseHoursInput } from '#lib/invoicing/hours.ts';
+	import { lineTotalFromHoursRate } from '#lib/invoicing/one-off.ts';
+	import type { ClientOption, TimeEntryRow } from '#lib/types/invoicing.ts';
 
 	type FormMessage = { message?: string } | null | undefined;
 	type EntryKind = 'hours' | 'one_off';
@@ -129,7 +129,7 @@
 			if (result.type === 'failure') {
 				console.error('[time entry]', result.data);
 			}
-			await update();
+			await update({ navigate: false });
 			if (result.type === 'success' && result.data && typeof result.data === 'object') {
 				const d = result.data as {
 					saveAndNew?: boolean;
@@ -159,7 +159,7 @@
 		return async ({ result, update }) => {
 			pending = false;
 			confirmDeleteOpen = false;
-			await update();
+			await update({ navigate: false });
 			if (result.type === 'success') open = false;
 		};
 	};

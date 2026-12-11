@@ -1,9 +1,9 @@
 import { fail } from '@sveltejs/kit';
 import type { SupabaseClient } from '@supabase/supabase-js';
 
-import { loadProfileRole } from '$lib/library/server/people-settings-actions';
-import { fetchLiveBookIdsByPublisherId } from '$lib/library/server/publishers-settings-book-counts';
-import { normalizePublisherLocationOrNull } from '$lib/library/publisher-location';
+import { loadProfileRole } from '#lib/library/server/people-settings-actions.ts';
+import { fetchLiveBookIdsByPublisherId } from '#lib/library/server/publishers-settings-book-counts.ts';
+import { normalizePublisherLocationOrNull } from '#lib/library/publisher-location.ts';
 
 export type PublishersSettingsActionKind =
 	| 'createPublisher'

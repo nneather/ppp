@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { page } from '$app/state';
-	import type { SportsView } from '$lib/types/sports';
-	import { cn } from '$lib/utils';
+	import type { SportsView } from '#lib/types/sports.ts';
+	import { cn } from '#lib/utils.ts';
 
 	let { view }: { view: SportsView } = $props();
 
@@ -12,7 +12,7 @@
 	] as const;
 
 	function href(next: SportsView): string {
-		const q = new URLSearchParams(page.url.searchParams);
+		const q = new URLSearchParams(page.url.search);
 		if (next === 'scores') q.delete('view');
 		else q.set('view', next);
 		const s = q.toString();

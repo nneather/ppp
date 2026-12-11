@@ -6,8 +6,8 @@ import {
 	ALL_BIBLE_BOOK_NAMES,
 	APOCRYPHA_BOOK_NAMES,
 	BIBLE_BOOK_NAMES
-} from '$lib/library/bible-book-names';
-import { parsePassageDisplay } from '$lib/sermons/passage-parse';
+} from '#lib/library/bible-book-names.ts';
+import { parsePassageDisplay } from '#lib/sermons/passage-parse.ts';
 
 /** Below this total in the active scope, book detail renders the inline list. */
 export const SCRIPTURE_INDEX_INLINE_THRESHOLD = 150;

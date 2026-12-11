@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { reduceCarryForwardUpdates, type CarryForwardRow } from '$lib/projects/carry-forward';
+import { reduceCarryForwardUpdates, type CarryForwardRow } from '#lib/projects/carry-forward.ts';
 
 function row(
 	overrides: Partial<CarryForwardRow> & Pick<CarryForwardRow, 'project_id' | 'week_of' | 'health_status'>

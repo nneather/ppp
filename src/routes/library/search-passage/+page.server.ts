@@ -1,14 +1,14 @@
 import { redirect } from '@sveltejs/kit';
 import type { PageServerLoad } from './$types';
-import type { PassageResult } from '$lib/types/library';
+import type { PassageResult } from '#lib/types/library.ts';
 import {
 	assignPassageBands,
 	SYSTEMATIC_THEOLOGY_GENRE
-} from '$lib/library/passage-search-bands';
-import { loadPassageSectionsOverlapping } from '$lib/library/server/loaders';
-import { systematicBlocksFromRpcRows } from '$lib/library/server/systematics-loaders';
-import type { SystematicSetBlock } from '$lib/library/outline';
-import { titleSortKey } from '$lib/library/title-sort';
+} from '#lib/library/passage-search-bands.ts';
+import { loadPassageSectionsOverlapping } from '#lib/library/server/loaders.ts';
+import { systematicBlocksFromRpcRows } from '#lib/library/server/systematics-loaders.ts';
+import type { SystematicSetBlock } from '#lib/library/outline.ts';
+import { titleSortKey } from '#lib/library/title-sort.ts';
 
 function parseIntOrNull(v: string | null): number | null {
 	if (v == null || v.trim() === '') return null;

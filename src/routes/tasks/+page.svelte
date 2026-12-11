@@ -2,16 +2,16 @@
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import { invalidate } from '$app/navigation';
-	import { Button } from '$lib/components/ui/button';
-	import { Label } from '$lib/components/ui/label';
-	import * as Select from '$lib/components/ui/select';
-	import PageHeader from '$lib/components/page-header.svelte';
-	import ProjectTaskList from '$lib/components/project-task-list.svelte';
-	import ProjectTaskSheet from '$lib/components/project-task-sheet.svelte';
+	import { Button } from '#lib/components/ui/button/index.ts';
+	import { Label } from '#lib/components/ui/label/index.ts';
+	import * as Select from '#lib/components/ui/select/index.ts';
+	import PageHeader from '#lib/components/page-header.svelte';
+	import ProjectTaskList from '#lib/components/project-task-list.svelte';
+	import ProjectTaskSheet from '#lib/components/project-task-sheet.svelte';
 	import ListTodo from '@lucide/svelte/icons/list-todo';
 	import Plus from '@lucide/svelte/icons/plus';
 	import type { PageProps } from './$types';
-	import type { ProjectTaskView } from '$lib/types/projects';
+	import type { ProjectTaskView } from '#lib/types/projects.ts';
 
 	let { data, form }: PageProps = $props();
 
@@ -30,7 +30,7 @@
 	});
 
 	function tasksHref(patch: Record<string, string | null>): string {
-		const params = new URLSearchParams(page.url.searchParams);
+		const params = new URLSearchParams(page.url.search);
 		for (const [k, v] of Object.entries(patch)) {
 			if (v == null || v === '') params.delete(k);
 			else params.set(k, v);
@@ -41,7 +41,7 @@
 
 	function toggleParam(key: 'deferred' | 'completed' | 'all') {
 		const on = page.url.searchParams.get(key) === '1';
-		goto(tasksHref({ [key]: on ? null : '1' }), { keepFocus: true, noScroll: true });
+		goto(tasksHref({ [key]: on ? null : '1' }), { reset: false });
 	}
 
 	const projectFilterLabel = $derived.by(() => {
@@ -152,8 +152,7 @@
 					value={data.projectId ?? '__all__'}
 					onValueChange={(v) => {
 						goto(tasksHref({ project: v === '__all__' || !v ? null : v, view: null }), {
-							keepFocus: true,
-							noScroll: true
+							reset: false
 						});
 					}}
 				>
@@ -174,8 +173,7 @@
 						value={data.activeViewId ?? '__all__'}
 						onValueChange={(v) => {
 							goto(tasksHref({ view: v === '__all__' || !v ? null : v, project: null }), {
-								keepFocus: true,
-								noScroll: true
+								reset: false
 							});
 						}}
 					>

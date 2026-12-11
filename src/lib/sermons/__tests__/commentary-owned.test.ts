@@ -3,7 +3,7 @@ import {
 	commentaryCoverageOwned,
 	ownedCommentaryBook,
 	ownedCommentaryEssay
-} from '$lib/sermons/commentary-owned';
+} from '#lib/sermons/commentary-owned.ts';
 
 describe('commentaryCoverageOwned', () => {
 	it('includes an owned book and omits a not-owned book', () => {

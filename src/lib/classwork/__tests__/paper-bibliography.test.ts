@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import type { BookAuthorAssignment } from '$lib/types/library';
-import type { BookCitationInput } from '$lib/library/turabian';
+import type { BookAuthorAssignment } from '#lib/types/library.ts';
+import type { BookCitationInput } from '#lib/library/turabian/index.ts';
 import {
 	bibliographyDownloadName,
 	compilePaperBibliography,

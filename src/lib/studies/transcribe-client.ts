@@ -1,11 +1,11 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { readEdgeErrorBody } from '$lib/library/ocr-invoke-client';
+import { readEdgeErrorBody } from '#lib/library/ocr-invoke-client.ts';
 import {
 	audioPathOwnedBy,
 	STUDIES_AUDIO_BUCKET,
 	studyAudioPath,
 	type AudioExt
-} from '$lib/studies/voice-capture';
+} from '#lib/studies/voice-capture.ts';
 
 export type TranscribeStudyAudioResult =
 	| { ok: true; text: string }

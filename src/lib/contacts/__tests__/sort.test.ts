@@ -14,13 +14,13 @@ import {
 	sortContacts,
 	sortHouseholds,
 	uniqueGroupHeaders
-} from '$lib/contacts/sort';
+} from '#lib/contacts/sort.ts';
 import type {
 	ContactListDef,
 	ContactListRow,
 	ContactSortKey,
 	HouseholdRow
-} from '$lib/types/contacts';
+} from '#lib/types/contacts.ts';
 
 function list(
 	id: string,

@@ -1,7 +1,8 @@
 import { describe, expect, it, vi } from 'vitest';
 
-vi.mock('$env/dynamic/private', () => ({
-	env: { LOB_TEST_API_KEY: 'test_abc', LOB_LIVE_API_KEY: 'test_wrongprefix' }
+vi.mock('$app/env/private', () => ({
+	LOB_TEST_API_KEY: 'test_abc',
+	LOB_LIVE_API_KEY: 'test_wrongprefix'
 }));
 
 import {

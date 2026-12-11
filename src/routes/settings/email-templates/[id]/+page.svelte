@@ -1,14 +1,15 @@
 <script lang="ts">
+	import { stayOnPage } from '#lib/forms/stay-on-page.ts';
 	import { enhance } from '$app/forms';
-	import EmailBodyEditor from '$lib/components/email-body-editor.svelte';
-	import { Button } from '$lib/components/ui/button';
-	import { Input } from '$lib/components/ui/input';
-	import { Label } from '$lib/components/ui/label';
-	import { renderEmailTemplate } from '$lib/email/render';
-	import { sanitizeEmailHtml } from '$lib/email/sanitize';
-	import { EMAIL_VARIABLES } from '$lib/email/variables';
-	import { ownerFirstName } from '$lib/email/render';
-	import type { EmailMergeValues } from '$lib/email/render';
+	import EmailBodyEditor from '#lib/components/email-body-editor.svelte';
+	import { Button } from '#lib/components/ui/button/index.ts';
+	import { Input } from '#lib/components/ui/input/index.ts';
+	import { Label } from '#lib/components/ui/label/index.ts';
+	import { renderEmailTemplate } from '#lib/email/render.ts';
+	import { sanitizeEmailHtml } from '#lib/email/sanitize.ts';
+	import { EMAIL_VARIABLES } from '#lib/email/variables.ts';
+	import { ownerFirstName } from '#lib/email/render.ts';
+	import type { EmailMergeValues } from '#lib/email/render.ts';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
@@ -106,7 +107,7 @@
 			<p class="font-medium">Owner-only page</p>
 		</div>
 	{:else}
-		<form method="POST" action="?/save" use:enhance class="mt-6 grid gap-6 lg:grid-cols-2">
+		<form method="POST" action="?/save" use:enhance={stayOnPage} class="mt-6 grid gap-6 lg:grid-cols-2">
 			<div class="flex flex-col gap-3">
 				<input type="hidden" name="id" value={data.template.id} />
 				<input type="hidden" name="html_body" value={html} />

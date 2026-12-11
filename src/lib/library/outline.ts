@@ -8,7 +8,7 @@ import {
 	formatSectionRange,
 	parseSectionLocator,
 	parseSectionPointer
-} from '$lib/library/section-pointer';
+} from '#lib/library/section-pointer.ts';
 
 export type OutlineSectionInput = {
 	id: string;

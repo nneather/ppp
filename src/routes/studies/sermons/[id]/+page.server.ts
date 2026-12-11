@@ -1,11 +1,11 @@
 import { error, fail, redirect } from '@sveltejs/kit';
 import type { Actions, PageServerLoad } from './$types';
-import { loadSermonById, loadSermonVenues } from '$lib/sermons/server/loaders';
+import { loadSermonById, loadSermonVenues } from '#lib/sermons/server/loaders.ts';
 import {
 	createVenueAction,
 	softDeleteSermonAction,
 	updateSermonAction
-} from '$lib/sermons/server/actions';
+} from '#lib/sermons/server/actions.ts';
 import {
 	addPaperSourceAction,
 	createJournalArticleSourceAction,
@@ -20,19 +20,19 @@ import {
 	setPaperSourceUsageAction,
 	softDeletePaperGroupAction,
 	updatePaperSourceNotesAction
-} from '$lib/studies/server/paper-actions';
-import { loadStudyWorkspace } from '$lib/studies/server/study-workspace';
-import { runStudyNoteAction } from '$lib/studies/server/note-route';
+} from '#lib/studies/server/paper-actions.ts';
+import { loadStudyWorkspace } from '#lib/studies/server/study-workspace.ts';
+import { runStudyNoteAction } from '#lib/studies/server/note-route.ts';
 import {
 	setCommentaryRatingAction,
 	setCommentaryShelfAction
-} from '$lib/sermons/server/commentary-shelf-actions';
+} from '#lib/sermons/server/commentary-shelf-actions.ts';
 import {
 	createResourceSetAction,
 	removeSetMemberAction,
 	restoreSetMemberAction,
 	saveGroupAsSetAction
-} from '$lib/studies/server/resource-set-actions';
+} from '#lib/studies/server/resource-set-actions.ts';
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 

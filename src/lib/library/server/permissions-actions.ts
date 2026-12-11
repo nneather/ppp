@@ -1,7 +1,7 @@
 import { fail } from '@sveltejs/kit';
 import type { SupabaseClient } from '@supabase/supabase-js';
 
-import { loadProfileRole } from '$lib/library/server/people-settings-actions';
+import { loadProfileRole } from '#lib/library/server/people-settings-actions.ts';
 
 export type PermissionsActionKind = 'upsertPermission';
 

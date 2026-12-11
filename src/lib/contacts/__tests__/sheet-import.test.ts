@@ -5,8 +5,8 @@ import {
 	parseSheet1Csv,
 	parseUsAddressLine,
 	splitCoupleName
-} from '$lib/contacts/sheet-import';
-import { matchVCardsToContacts, parseVCardFile } from '$lib/contacts/vcard';
+} from '#lib/contacts/sheet-import.ts';
+import { matchVCardsToContacts, parseVCardFile } from '#lib/contacts/vcard.ts';
 
 describe('splitCoupleName', () => {
 	it('splits shared last name', () => {

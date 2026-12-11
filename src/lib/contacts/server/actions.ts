@@ -1,17 +1,17 @@
 import { fail } from '@sveltejs/kit';
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { ymdInChicago } from '$lib/invoicing/chicago-date';
+import { ymdInChicago } from '#lib/invoicing/chicago-date.ts';
 import {
 	dueFanoutContactIds,
 	frequencyNudgeContactIds,
 	householdEligibleForCardList,
 	stepScheduledFrequency
-} from '$lib/contacts/due';
+} from '#lib/contacts/due.ts';
 import {
 	listMemberToColumns,
 	validateListMemberXor,
 	type ListMemberParentInput
-} from '$lib/contacts/list-member';
+} from '#lib/contacts/list-member.ts';
 import {
 	contactDisplayName,
 	householdNameFromContact,
@@ -21,20 +21,20 @@ import {
 	isGivingGrade,
 	isRelationshipGrade,
 	parseFrequency
-} from '$lib/contacts/names';
+} from '#lib/contacts/names.ts';
 import {
 	addressIsComplete,
 	type AddressFields as MailingAddressFields
-} from '$lib/contacts/address-status';
-import { activePeriodForFrequency, isScheduledFrequency } from '$lib/contacts/period';
-import { parseContactSort, storedContactSortValue } from '$lib/contacts/sort';
+} from '#lib/contacts/address-status.ts';
+import { activePeriodForFrequency, isScheduledFrequency } from '#lib/contacts/period.ts';
+import { parseContactSort, storedContactSortValue } from '#lib/contacts/sort.ts';
 import type {
 	ContactFrequency,
 	ContactListKind,
 	ContactStatus,
 	GivingGrade,
 	RelationshipGrade
-} from '$lib/types/contacts';
+} from '#lib/types/contacts.ts';
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;

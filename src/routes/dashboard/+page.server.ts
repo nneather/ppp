@@ -3,23 +3,23 @@ import type { PageServerLoad } from './$types';
 import {
 	countBooksNeedingReview,
 	countLiveBooks
-} from '$lib/library/server/loaders';
+} from '#lib/library/server/loaders.ts';
 import {
 	ymdInChicago,
 	mondaySundayWeekContainingYmd,
 	previousMondaySundayWeekChicago
-} from '$lib/invoicing/chicago-date';
-import { currentSundayChicago } from '$lib/projects/week';
-import { countMissingWeekCheckIns } from '$lib/projects/filter';
-import { loadProjectTree, loadLatestHealth } from '$lib/projects/server/loaders';
-import { loadDashboardNowTasks } from '$lib/projects/server/task-loaders';
-import { reconcileWeeklyCheckinRitual } from '$lib/projects/server/ritual-checkin-reconcile';
-import { loadDueSoonAssignments } from '$lib/classwork/server/loaders';
-import { loadContactsDue } from '$lib/contacts/server/loaders';
-import { loadUpcomingSermons } from '$lib/sermons/server/loaders';
-import { loadFollowedSportsGlance } from '$lib/sports/server/loaders';
-import type { LatestHealth } from '$lib/types/projects';
-import type { LastWeekInvoiceCandidate } from '$lib/types/invoicing';
+} from '#lib/invoicing/chicago-date.ts';
+import { currentSundayChicago } from '#lib/projects/week.ts';
+import { countMissingWeekCheckIns } from '#lib/projects/filter.ts';
+import { loadProjectTree, loadLatestHealth } from '#lib/projects/server/loaders.ts';
+import { loadDashboardNowTasks } from '#lib/projects/server/task-loaders.ts';
+import { reconcileWeeklyCheckinRitual } from '#lib/projects/server/ritual-checkin-reconcile.ts';
+import { loadDueSoonAssignments } from '#lib/classwork/server/loaders.ts';
+import { loadContactsDue } from '#lib/contacts/server/loaders.ts';
+import { loadUpcomingSermons } from '#lib/sermons/server/loaders.ts';
+import { loadFollowedSportsGlance } from '#lib/sports/server/loaders.ts';
+import type { LatestHealth } from '#lib/types/projects.ts';
+import type { LastWeekInvoiceCandidate } from '#lib/types/invoicing.ts';
 
 type LastWeekClientRel = { name: string; billing_cadence: string; deleted_at: string | null };
 

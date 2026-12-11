@@ -1,15 +1,15 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
-	import { goto, invalidate, replaceState } from '$app/navigation';
+	import { goto, invalidate } from '$app/navigation';
 	import { page } from '$app/state';
-	import PageHeader from '$lib/components/page-header.svelte';
-	import SportsOrgSelects from '$lib/components/sports-org-selects.svelte';
-	import SportsScoreList from '$lib/components/sports-score-list.svelte';
-	import SportsStandingsTable from '$lib/components/sports-standings-table.svelte';
-	import SportsTeamList from '$lib/components/sports-team-list.svelte';
-	import SportsViewToggle from '$lib/components/sports-view-toggle.svelte';
-	import { Button } from '$lib/components/ui/button';
-	import { Input } from '$lib/components/ui/input';
+	import PageHeader from '#lib/components/page-header.svelte';
+	import SportsOrgSelects from '#lib/components/sports-org-selects.svelte';
+	import SportsScoreList from '#lib/components/sports-score-list.svelte';
+	import SportsStandingsTable from '#lib/components/sports-standings-table.svelte';
+	import SportsTeamList from '#lib/components/sports-team-list.svelte';
+	import SportsViewToggle from '#lib/components/sports-view-toggle.svelte';
+	import { Button } from '#lib/components/ui/button/index.ts';
+	import { Input } from '#lib/components/ui/input/index.ts';
 	import {
 		compareStandingRows,
 		filterTeamsForOrg,
@@ -17,10 +17,10 @@
 		resolveSportsOrg,
 		standingsInOrg,
 		type SportsOrgSelectId
-	} from '$lib/sports/standings';
-	import type { SyncNowResult, ToggleFollowedResult } from '$lib/sports/server/actions';
-	import { SPORTS_LEAGUE_LABELS, SPORTS_LEAGUES, type SportsLeague } from '$lib/types/sports';
-	import { cn } from '$lib/utils';
+	} from '#lib/sports/standings.ts';
+	import type { SyncNowResult, ToggleFollowedResult } from '#lib/sports/server/actions.ts';
+	import { SPORTS_LEAGUE_LABELS, SPORTS_LEAGUES, type SportsLeague } from '#lib/types/sports.ts';
+	import { cn } from '#lib/utils.ts';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
@@ -63,23 +63,23 @@
 	}
 
 	function setLeague(next: SportsLeague | 'all') {
-		const url = new URL(page.url);
+		const url = new URL(page.url.href);
 		if (next === 'all') url.searchParams.delete('league');
 		else url.searchParams.set('league', next);
 		url.searchParams.delete('org');
 		url.searchParams.delete('sub');
 		url.searchParams.delete('conf');
 		url.searchParams.delete('div');
-		void goto(`${url.pathname}${url.search}`, { keepFocus: true, noScroll: true });
+		void goto(`${url.pathname}${url.search}`, { reset: false });
 	}
 
 	function writeOrg(patch: Record<string, string | null>) {
-		const url = new URL(page.url);
+		const url = new URL(page.url.href);
 		for (const [key, value] of Object.entries(patch)) {
 			if (value) url.searchParams.set(key, value);
 			else url.searchParams.delete(key);
 		}
-		replaceState(`${url.pathname}${url.search}`, {});
+		void goto(`${url.pathname}${url.search}`, { shallow: true, replace: true });
 	}
 
 	function onOrgChange(id: SportsOrgSelectId, value: string) {
@@ -118,7 +118,7 @@
 						syncing = true;
 						return async ({ update }) => {
 							try {
-								await update({ reset: false });
+								await update({ navigate: false, reset: false });
 								await invalidate('app:sports:list');
 							} finally {
 								syncing = false;

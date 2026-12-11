@@ -3,16 +3,16 @@
  * auto-complete the open weekly_project_checkin ritual occurrence in that week.
  */
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { ymdInChicago } from '$lib/invoicing/chicago-date';
-import { countMissingWeekCheckIns } from '$lib/projects/filter';
+import { ymdInChicago } from '#lib/invoicing/chicago-date.ts';
+import { countMissingWeekCheckIns } from '#lib/projects/filter.ts';
 import {
 	startDateInSundayWeek,
 	sundayWeekEndYmd,
 	WEEKLY_PROJECT_CHECKIN_RITUAL
-} from '$lib/projects/ritual-checkin';
-import { currentSundayChicago } from '$lib/projects/week';
-import { loadLatestHealth, loadProjectTree } from '$lib/projects/server/loaders';
-import { completeTaskRecord } from '$lib/projects/server/task-actions';
+} from '#lib/projects/ritual-checkin.ts';
+import { currentSundayChicago } from '#lib/projects/week.ts';
+import { loadLatestHealth, loadProjectTree } from '#lib/projects/server/loaders.ts';
+import { completeTaskRecord } from '#lib/projects/server/task-actions.ts';
 
 export type RitualReconcileResult =
 	| { kind: 'skipped'; reason: string }

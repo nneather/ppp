@@ -1,21 +1,21 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
 	import ChartIcon from '@lucide/svelte/icons/chart-column';
-	import { cn } from '$lib/utils';
-	import PageHeader from '$lib/components/page-header.svelte';
-	import InvoicingViewToggle from '$lib/components/invoicing-view-toggle.svelte';
-	import InvoicingAnalyticsChart from '$lib/components/invoicing-analytics-chart.svelte';
+	import { cn } from '#lib/utils.ts';
+	import PageHeader from '#lib/components/page-header.svelte';
+	import InvoicingViewToggle from '#lib/components/invoicing-view-toggle.svelte';
+	import InvoicingAnalyticsChart from '#lib/components/invoicing-analytics-chart.svelte';
 	import {
 		analyticsHref,
 		type AnalyticsGrain,
 		type AnalyticsMetric,
 		type AnalyticsRangePreset
-	} from '$lib/invoicing/analytics';
+	} from '#lib/invoicing/analytics.ts';
 	import {
 		formatYmdMediumChicago,
 		formatYmdMonthYearChicago,
 		ymdInChicago
-	} from '$lib/invoicing/chicago-date';
+	} from '#lib/invoicing/chicago-date.ts';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -64,9 +64,8 @@
 	function onClientChange(e: Event) {
 		const v = (e.currentTarget as HTMLSelectElement).value;
 		void goto(hrefFor({ clientId: v === 'all' ? null : v }), {
-			replaceState: true,
-			noScroll: true,
-			keepFocus: true
+			replace: true,
+			reset: false
 		});
 	}
 
@@ -74,9 +73,8 @@
 		const v = (e.currentTarget as HTMLInputElement).value;
 		const to = data.to ?? data.rangeEnd ?? ymdInChicago();
 		void goto(hrefFor({ rangePreset: 'custom', from: v, to }), {
-			replaceState: true,
-			noScroll: true,
-			keepFocus: true
+			replace: true,
+			reset: false
 		});
 	}
 
@@ -84,9 +82,8 @@
 		const v = (e.currentTarget as HTMLInputElement).value;
 		const from = data.from ?? data.rangeStart ?? ymdInChicago();
 		void goto(hrefFor({ rangePreset: 'custom', from, to: v }), {
-			replaceState: true,
-			noScroll: true,
-			keepFocus: true
+			replace: true,
+			reset: false
 		});
 	}
 

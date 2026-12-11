@@ -1,16 +1,16 @@
 <script lang="ts">
-	import { browser } from '$app/environment';
+	import { browser } from '$app/env';
 	import { enhance } from '$app/forms';
 	import { deserialize } from '$app/forms';
-	import type { SubmitFunction } from '@sveltejs/kit';
+	import type { SubmitFunction } from '$app/forms';
 	import { untrack } from 'svelte';
-	import { Button } from '$lib/components/ui/button';
-	import { Input } from '$lib/components/ui/input';
-	import { Label } from '$lib/components/ui/label';
-	import * as Sheet from '$lib/components/ui/sheet';
-	import * as Select from '$lib/components/ui/select';
-	import { getBibleBookNames } from '$lib/library/bible-book-names';
-	import { parsePassageDisplay, formatPassageRow } from '$lib/sermons/passage-parse';
+	import { Button } from '#lib/components/ui/button/index.ts';
+	import { Input } from '#lib/components/ui/input/index.ts';
+	import { Label } from '#lib/components/ui/label/index.ts';
+	import * as Sheet from '#lib/components/ui/sheet/index.ts';
+	import * as Select from '#lib/components/ui/select/index.ts';
+	import { getBibleBookNames } from '#lib/library/bible-book-names.ts';
+	import { parsePassageDisplay, formatPassageRow } from '#lib/sermons/passage-parse.ts';
 	import {
 		CONTEXT_TYPES,
 		CONTEXT_TYPE_LABELS,
@@ -19,9 +19,9 @@
 		type SermonListRow,
 		type SermonPassageRow,
 		type SermonVenueRow
-	} from '$lib/types/sermons';
-	import { contextTypeForVenue } from '$lib/sermons/venue-context';
-	import { formatVenueLogistics } from '$lib/sermons/venue-logistics';
+	} from '#lib/types/sermons.ts';
+	import { contextTypeForVenue } from '#lib/sermons/venue-context.ts';
+	import { formatVenueLogistics } from '#lib/sermons/venue-logistics.ts';
 	import Plus from '@lucide/svelte/icons/plus';
 	import Trash2 from '@lucide/svelte/icons/trash-2';
 
@@ -245,7 +245,7 @@
 		pending = true;
 		return async ({ result, update }) => {
 			pending = false;
-			await update({ reset: false });
+			await update({ navigate: false, reset: false });
 			if (result.type === 'success') {
 				open = false;
 				await onSaved?.();

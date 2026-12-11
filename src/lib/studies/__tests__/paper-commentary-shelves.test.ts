@@ -6,8 +6,8 @@ const loadShelves = vi.hoisted(() =>
 		shelves: books.map((bibleBook) => ({ bibleBook, commentaries: [] }))
 	}))
 );
-vi.mock('$lib/sermons/server/commentary-shelf', () => ({ loadCommentaryShelves: loadShelves }));
-vi.mock('$lib/library/server/systematics-loaders', () => ({
+vi.mock('#lib/sermons/server/commentary-shelf.ts', () => ({ loadCommentaryShelves: loadShelves }));
+vi.mock('#lib/library/server/systematics-loaders.ts', () => ({
 	loadSystematicsForPassage: vi.fn(async () => [])
 }));
 

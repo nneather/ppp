@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { formatBibliography, formatFootnote } from '../format';
 import { normalizeEdition } from '../publication';
 import type { BookCitationInput } from '../types';
-import type { BookAuthorAssignment } from '$lib/types/library';
+import type { BookAuthorAssignment } from '#lib/types/library.ts';
 
 /** Real-shaped rows from the PPP library (Dec 2026 series audit). */
 function book(overrides: Partial<BookCitationInput>): BookCitationInput {

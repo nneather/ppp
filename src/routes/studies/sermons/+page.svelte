@@ -1,13 +1,13 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
 	import { goto, invalidate } from '$app/navigation';
-	import type { SubmitFunction } from '@sveltejs/kit';
+	import type { SubmitFunction } from '$app/forms';
 	import { untrack } from 'svelte';
-	import PageHeader from '$lib/components/page-header.svelte';
-	import SermonFormSheet from '$lib/components/sermon-form-sheet.svelte';
-	import ConfirmDialog from '$lib/components/confirm-dialog.svelte';
-	import { Button } from '$lib/components/ui/button';
-	import HotkeyLabel from '$lib/components/hotkey-label.svelte';
+	import PageHeader from '#lib/components/page-header.svelte';
+	import SermonFormSheet from '#lib/components/sermon-form-sheet.svelte';
+	import ConfirmDialog from '#lib/components/confirm-dialog.svelte';
+	import { Button } from '#lib/components/ui/button/index.ts';
+	import HotkeyLabel from '#lib/components/hotkey-label.svelte';
 	import {
 		CONTEXT_TYPES,
 		CONTEXT_TYPE_LABELS,
@@ -17,8 +17,8 @@
 		type ContextType,
 		type SermonListRow,
 		type SermonVenueRow
-	} from '$lib/types/sermons';
-	import { cn } from '$lib/utils';
+	} from '#lib/types/sermons.ts';
+	import { cn } from '#lib/utils.ts';
 	import BookOpen from '@lucide/svelte/icons/book-open';
 	import Pencil from '@lucide/svelte/icons/pencil';
 	import Plus from '@lucide/svelte/icons/plus';
@@ -97,7 +97,7 @@
 		deletePending = true;
 		return async ({ result, update }) => {
 			deletePending = false;
-			await update({ reset: false });
+			await update({ navigate: false, reset: false });
 			if (result.type === 'success') {
 				deleteOpen = false;
 				deleteTarget = null;
@@ -126,7 +126,7 @@
 		if (venueId) params.set('venue', venueId);
 		if (bibleBook) params.set('bible_book', bibleBook);
 		const qs = params.toString();
-		void goto(`/studies/sermons${qs ? `?${qs}` : ''}`, { keepFocus: true, noScroll: true });
+		void goto(`/studies/sermons${qs ? `?${qs}` : ''}`, { reset: false });
 	}
 
 	function formatDate(ymd: string): string {

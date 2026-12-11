@@ -5,9 +5,9 @@ import {
 	createEmailFolderAction,
 	createEmailTemplateAction,
 	softDeleteEmailTemplateAction
-} from '$lib/email/server/template-actions';
-import { updateLoanDefaultsAction } from '$lib/library/server/loan-actions';
-import { DEFAULT_LOAN_DUE_DAYS, DEFAULT_REMINDER_LEAD_DAYS } from '$lib/email/variables';
+} from '#lib/email/server/template-actions.ts';
+import { updateLoanDefaultsAction } from '#lib/library/server/loan-actions.ts';
+import { DEFAULT_LOAN_DUE_DAYS, DEFAULT_REMINDER_LEAD_DAYS } from '#lib/email/variables.ts';
 
 export const load: PageServerLoad = async ({ locals }) => {
 	const { user } = await locals.safeGetSession();

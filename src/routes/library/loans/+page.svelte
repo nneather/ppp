@@ -1,9 +1,9 @@
 <script lang="ts">
 	import { page } from '$app/state';
-	import BookLoanCard from '$lib/components/book-loan-card.svelte';
-	import LoanCheckoutSheet from '$lib/components/loan-checkout-sheet.svelte';
-	import PageHeader from '$lib/components/page-header.svelte';
-	import { Button } from '$lib/components/ui/button';
+	import BookLoanCard from '#lib/components/book-loan-card.svelte';
+	import LoanCheckoutSheet from '#lib/components/loan-checkout-sheet.svelte';
+	import PageHeader from '#lib/components/page-header.svelte';
+	import { Button } from '#lib/components/ui/button/index.ts';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();

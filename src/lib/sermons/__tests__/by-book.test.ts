@@ -11,8 +11,8 @@ import {
 	sortByBookRows,
 	summarizeByBookRows,
 	testamentForCanonIndex
-} from '$lib/sermons/by-book';
-import type { ByBookListFilters, ByBookRow, ByBookShelfHit } from '$lib/types/sermons';
+} from '#lib/sermons/by-book.ts';
+import type { ByBookListFilters, ByBookRow, ByBookShelfHit } from '#lib/types/sermons.ts';
 
 function hit(partial: Partial<ByBookShelfHit> & { title: string }): ByBookShelfHit {
 	return {

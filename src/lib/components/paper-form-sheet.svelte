@@ -1,15 +1,15 @@
 <script lang="ts">
-	import { browser } from '$app/environment';
+	import { browser } from '$app/env';
 	import { enhance } from '$app/forms';
-	import type { SubmitFunction } from '@sveltejs/kit';
+	import type { SubmitFunction } from '$app/forms';
 	import { untrack } from 'svelte';
-	import { Button } from '$lib/components/ui/button';
-	import { Input } from '$lib/components/ui/input';
-	import { Label } from '$lib/components/ui/label';
-	import * as Sheet from '$lib/components/ui/sheet';
-	import * as Select from '$lib/components/ui/select';
-	import SearchableSelect from '$lib/components/searchable-select.svelte';
-	import { assignmentsForCourse, reconcileAssignmentForCourse } from '$lib/classwork/paper-pickers';
+	import { Button } from '#lib/components/ui/button/index.ts';
+	import { Input } from '#lib/components/ui/input/index.ts';
+	import { Label } from '#lib/components/ui/label/index.ts';
+	import * as Sheet from '#lib/components/ui/sheet/index.ts';
+	import * as Select from '#lib/components/ui/select/index.ts';
+	import SearchableSelect from '#lib/components/searchable-select.svelte';
+	import { assignmentsForCourse, reconcileAssignmentForCourse } from '#lib/classwork/paper-pickers.ts';
 	import {
 		PAPER_STATUSES,
 		PAPER_STATUS_LABELS,
@@ -17,7 +17,7 @@
 		type CourseRow,
 		type PaperRow,
 		type PaperStatus
-	} from '$lib/types/classwork';
+	} from '#lib/types/classwork.ts';
 
 	let {
 		open = $bindable(false),
@@ -156,7 +156,7 @@
 			}
 			// Create redirects to the new paper. `update` follows that.
 			if (result.type === 'redirect') open = false;
-			await update({ reset: false });
+			await update({ navigate: false, reset: false });
 			if (result.type === 'success') {
 				open = false;
 				await onSaved?.();

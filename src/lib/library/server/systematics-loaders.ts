@@ -6,9 +6,9 @@ import {
 	type OutlineBookSpan,
 	type OutlineSectionInput,
 	type SystematicSetBlock
-} from '$lib/library/outline';
-import { parseSectionLocator } from '$lib/library/section-pointer';
-import type { SetVolumeBook } from '$lib/library/systematics-set-routing';
+} from '#lib/library/outline.ts';
+import { parseSectionLocator } from '#lib/library/section-pointer.ts';
+import type { SetVolumeBook } from '#lib/library/systematics-set-routing.ts';
 
 export type SystematicsPassageQuery = {
 	bibleBook: string;

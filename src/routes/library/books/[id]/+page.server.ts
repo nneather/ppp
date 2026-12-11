@@ -9,62 +9,62 @@ import {
 	loadPassageSectionsForBook,
 	loadSeriesSiblingBooks,
 	loadAlsoByAuthorBooks
-} from '$lib/library/server/loaders';
+} from '#lib/library/server/loaders.ts';
 import {
 	loadScriptureIndexCounts
-} from '$lib/library/server/scripture-index-loaders';
-import { primaryAuthorPersonIds } from '$lib/library/book-detail-related';
-import { loadBookStudyUse } from '$lib/studies/server/hit-rate-loaders';
+} from '#lib/library/server/scripture-index-loaders.ts';
+import { primaryAuthorPersonIds } from '#lib/library/book-detail-related.ts';
+import { loadBookStudyUse } from '#lib/studies/server/hit-rate-loaders.ts';
 import {
 	createPersonAction,
 	softDeleteBookAction,
 	undoSoftDeleteBookAction,
 	updateBookPersonalFieldsAction,
 	updateReadingStatusAction
-} from '$lib/library/server/book-actions';
+} from '#lib/library/server/book-actions.ts';
 import {
 	createScriptureRefAction,
 	createScriptureRefsBatchAction,
 	softDeleteScriptureRefAction,
 	updateScriptureRefAction
-} from '$lib/library/server/scripture-actions';
+} from '#lib/library/server/scripture-actions.ts';
 import {
 	createPassageSectionAction,
 	softDeletePassageSectionAction,
 	updatePassageSectionAction
-} from '$lib/library/server/passage-section-actions';
+} from '#lib/library/server/passage-section-actions.ts';
 import {
 	createOutlineSectionAction,
 	pasteOutlineSectionsAction,
 	softDeleteOutlineSectionAction,
 	updateOutlineSectionAction
-} from '$lib/library/server/outline-actions';
+} from '#lib/library/server/outline-actions.ts';
 import {
 	loadOutlineBookSpans,
 	loadOutlineSectionsForBook,
 	loadSetVolumeBooks
-} from '$lib/library/server/systematics-loaders';
-import { invokeOcrScriptureRefs } from '$lib/library/ocr-invoke-client';
+} from '#lib/library/server/systematics-loaders.ts';
+import { invokeOcrScriptureRefs } from '#lib/library/ocr-invoke-client.ts';
 import {
 	createBookTopicsBatchAction,
 	softDeleteBookTopicAction,
 	updateBookTopicAction
-} from '$lib/library/server/topic-actions';
+} from '#lib/library/server/topic-actions.ts';
 import {
 	createAncientCoverageAction,
 	createAncientTextAction,
 	createBibleCoverageAction,
 	softDeleteAncientCoverageAction,
 	softDeleteBibleCoverageAction
-} from '$lib/library/server/coverage-actions';
+} from '#lib/library/server/coverage-actions.ts';
 import {
 	createEssayAction,
 	createEssaysBatchAction,
 	softDeleteEssayAction,
 	updateEssayAction
-} from '$lib/library/server/essay-actions';
-import { loadOpenLoans } from '$lib/library/server/loan-loaders';
-import { updatePersonSettingsAction } from '$lib/library/server/people-settings-actions';
+} from '#lib/library/server/essay-actions.ts';
+import { loadOpenLoans } from '#lib/library/server/loan-loaders.ts';
+import { updatePersonSettingsAction } from '#lib/library/server/people-settings-actions.ts';
 import {
 	checkoutBookAction,
 	retryLoanMessageAction,
@@ -72,7 +72,7 @@ import {
 	updateLoanDueAction,
 	updateLoanEmailAction,
 	updateLoanReminderAction
-} from '$lib/library/server/loan-actions';
+} from '#lib/library/server/loan-actions.ts';
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 

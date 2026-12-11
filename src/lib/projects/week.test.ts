@@ -4,7 +4,7 @@ import {
 	sundayContaining,
 	previousSunday,
 	parseYmd
-} from '$lib/projects/week';
+} from '#lib/projects/week.ts';
 
 describe('projects week math', () => {
 	it('parseYmd accepts valid civil dates', () => {

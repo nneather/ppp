@@ -1,11 +1,11 @@
 import { fail } from '@sveltejs/kit';
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { BIBLE_BOOK_NAMES } from '$lib/library/bible-book-names';
-import type { ContextType } from '$lib/types/sermons';
-import { parsePassageDisplay } from '$lib/sermons/passage-parse';
-import { parseContextType } from '$lib/sermons/venue-context';
-import { parseVenueLogisticsFields } from '$lib/sermons/venue-logistics';
-import { attachDefaultSetsForSermon } from '$lib/studies/server/paper-actions';
+import { BIBLE_BOOK_NAMES } from '#lib/library/bible-book-names.ts';
+import type { ContextType } from '#lib/types/sermons.ts';
+import { parsePassageDisplay } from '#lib/sermons/passage-parse.ts';
+import { parseContextType } from '#lib/sermons/venue-context.ts';
+import { parseVenueLogisticsFields } from '#lib/sermons/venue-logistics.ts';
+import { attachDefaultSetsForSermon } from '#lib/studies/server/paper-actions.ts';
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;

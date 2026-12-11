@@ -6,24 +6,24 @@
 	 */
 	import { enhance } from '$app/forms';
 	import { invalidate } from '$app/navigation';
-	import type { SubmitFunction } from '@sveltejs/kit';
-	import ContactListAddPanel from '$lib/components/contact-list-add-panel.svelte';
-	import LogCardsDialog from '$lib/components/log-cards-dialog.svelte';
-	import { Badge } from '$lib/components/ui/badge';
-	import { Button } from '$lib/components/ui/button';
-	import { Input } from '$lib/components/ui/input';
-	import type { ContactListCandidate, HouseholdListCandidate } from '$lib/contacts/list-candidates';
+	import type { SubmitFunction } from '$app/forms';
+	import ContactListAddPanel from '#lib/components/contact-list-add-panel.svelte';
+	import LogCardsDialog from '#lib/components/log-cards-dialog.svelte';
+	import { Badge } from '#lib/components/ui/badge/index.ts';
+	import { Button } from '#lib/components/ui/button/index.ts';
+	import { Input } from '#lib/components/ui/input/index.ts';
+	import type { ContactListCandidate, HouseholdListCandidate } from '#lib/contacts/list-candidates.ts';
 	import {
 		CONTACT_LIST_KIND_LABELS,
 		type ContactListDef,
 		type ContactListMemberRow
-	} from '$lib/types/contacts';
+	} from '#lib/types/contacts.ts';
 	import Check from '@lucide/svelte/icons/check';
 	import Search from '@lucide/svelte/icons/search';
 	import Trash2 from '@lucide/svelte/icons/trash-2';
 	import UserPlus from '@lucide/svelte/icons/user-plus';
-	import NeedsToAddQuick from '$lib/components/needs-to-add-quick.svelte';
-	import { cn } from '$lib/utils';
+	import NeedsToAddQuick from '#lib/components/needs-to-add-quick.svelte';
+	import { cn } from '#lib/utils.ts';
 
 	let {
 		list,
@@ -115,7 +115,7 @@
 		const hid = String(formData.get('household_id') ?? '');
 		const isUndo = formData.get('undo') === '1';
 		return async ({ result, update }) => {
-			await update({ reset: false, invalidateAll: false });
+			await update({ navigate: false, reset: false, refreshAll: false });
 			if (result.type === 'success') {
 				if (isUndo) {
 					const { [hid]: _drop, ...rest } = undoPrev;
@@ -131,7 +131,7 @@
 
 	const refreshEnhance: SubmitFunction = () => {
 		return async ({ result, update }) => {
-			await update({ reset: false });
+			await update({ navigate: false, reset: false });
 			if (result.type === 'success') await invalidate('app:contacts:list');
 		};
 	};

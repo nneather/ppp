@@ -1,6 +1,6 @@
 <script lang="ts">
-	import { utcNoonFromYmd, ymdInChicago } from '$lib/invoicing/chicago-date';
-	import { SPORTS_LEAGUE_LABELS, type SportsGameRow } from '$lib/types/sports';
+	import { utcNoonFromYmd, ymdInChicago } from '#lib/invoicing/chicago-date.ts';
+	import { SPORTS_LEAGUE_LABELS, type SportsGameRow } from '#lib/types/sports.ts';
 
 	let { games, showLeague }: { games: SportsGameRow[]; showLeague: boolean } = $props();
 

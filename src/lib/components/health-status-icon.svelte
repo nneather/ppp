@@ -1,7 +1,7 @@
 <script lang="ts">
-	import { HEALTH_HEX } from '$lib/projects/health-appearance';
-	import { HEALTH_STATUS_LABELS, type HealthStatus } from '$lib/types/projects';
-	import { cn } from '$lib/utils';
+	import { HEALTH_HEX } from '#lib/projects/health-appearance.ts';
+	import { HEALTH_STATUS_LABELS, type HealthStatus } from '#lib/types/projects.ts';
+	import { cn } from '#lib/utils.ts';
 
 	let {
 		health,

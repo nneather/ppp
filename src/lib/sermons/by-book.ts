@@ -3,8 +3,8 @@
  * Aggregation from Supabase lives in `server/loaders.ts`.
  */
 
-import { BIBLE_BOOK_NAMES } from '$lib/library/bible-book-names';
-import { titleSortKey } from '$lib/library/title-sort';
+import { BIBLE_BOOK_NAMES } from '#lib/library/bible-book-names.ts';
+import { titleSortKey } from '#lib/library/title-sort.ts';
 import {
 	BY_BOOK_SORTS,
 	type ByBookListFilters,
@@ -14,7 +14,7 @@ import {
 	type ByBookSortDir,
 	type ByBookSummary,
 	type ByBookTestamentFilter
-} from '$lib/types/sermons';
+} from '#lib/types/sermons.ts';
 
 /** Protestant OT book count (Genesis … Malachi). */
 export const OT_BOOK_COUNT = 39;

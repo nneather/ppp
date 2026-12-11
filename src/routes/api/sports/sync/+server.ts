@@ -1,8 +1,8 @@
 import { timingSafeEqual } from 'node:crypto';
 import { json } from '@sveltejs/kit';
-import { env } from '$env/dynamic/private';
-import { createServiceRoleClient } from '$lib/supabase/admin';
-import { runSportsSync } from '$lib/sports/server/sync';
+import { CRON_SECRET } from '$app/env/private';
+import { createServiceRoleClient } from '#lib/supabase/admin.ts';
+import { runSportsSync } from '#lib/sports/server/sync.ts';
 import type { RequestHandler } from './$types';
 import type { SupabaseClient } from '@supabase/supabase-js';
 
@@ -10,7 +10,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 export const config = { maxDuration: 60 };
 
 function cronAuthorized(request: Request): boolean {
-	const secret = env.CRON_SECRET;
+	const secret = CRON_SECRET;
 	if (!secret) return false;
 	const header = request.headers.get('authorization');
 	if (!header?.startsWith('Bearer ')) return false;

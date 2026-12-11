@@ -1,16 +1,16 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { addDaysYmd, ymdInChicago } from '$lib/invoicing/chicago-date';
-import { loadProjectRows } from '$lib/projects/server/loaders';
-import { buildDomainColorByProjectId } from '$lib/projects/project-colors';
-import type { NowTaskRailData } from '$lib/projects/now-task-rail';
-import { truncateTasksToSoftCap } from '$lib/projects/task-views';
+import { addDaysYmd, ymdInChicago } from '#lib/invoicing/chicago-date.ts';
+import { loadProjectRows } from '#lib/projects/server/loaders.ts';
+import { buildDomainColorByProjectId } from '#lib/projects/project-colors.ts';
+import type { NowTaskRailData } from '#lib/projects/now-task-rail.ts';
+import { truncateTasksToSoftCap } from '#lib/projects/task-views.ts';
 import {
 	clampWeekTaskDays,
 	compareWeekHorizonTasks,
 	isCarriedOverPriority,
 	summarizeWeekTasksByProject,
 	type WeekTaskProjectGroup
-} from '$lib/projects/week-tasks';
+} from '#lib/projects/week-tasks.ts';
 import {
 	LIFECYCLE_STATUSES,
 	TASK_PRIORITIES,
@@ -24,7 +24,7 @@ import {
 	type TaskZoneGroup,
 	type ProjectLinkRow,
 	type ProjectFlatOption
-} from '$lib/types/projects';
+} from '#lib/types/projects.ts';
 
 const TASK_COLUMNS =
 	'id, project_id, title, priority, start_date, completed_at, sort_order, notes, series_id, series_occurrence, assignment_id, created_at';

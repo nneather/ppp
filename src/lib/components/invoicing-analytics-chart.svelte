@@ -1,7 +1,7 @@
 <script lang="ts">
-	import { cn } from '$lib/utils';
-	import type { AnalyticsBucket, AnalyticsGrain, AnalyticsMetric } from '$lib/invoicing/analytics';
-	import { tooltipPeriodLabel } from '$lib/invoicing/analytics';
+	import { cn } from '#lib/utils.ts';
+	import type { AnalyticsBucket, AnalyticsGrain, AnalyticsMetric } from '#lib/invoicing/analytics.ts';
+	import { tooltipPeriodLabel } from '#lib/invoicing/analytics.ts';
 
 	let {
 		series,

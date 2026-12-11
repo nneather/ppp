@@ -6,7 +6,7 @@ import {
 	markSourceCitedAction,
 	softDeleteStudyNoteAction,
 	updateStudyNoteAction
-} from '$lib/studies/server/note-actions';
+} from '#lib/studies/server/note-actions.ts';
 
 const NOTE_ACTIONS = [
 	'createStudyNote',

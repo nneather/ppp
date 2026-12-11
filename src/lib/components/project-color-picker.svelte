@@ -1,16 +1,16 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
-	import type { SubmitFunction } from '@sveltejs/kit';
-	import { Button } from '$lib/components/ui/button';
-	import * as Dialog from '$lib/components/ui/dialog';
-	import { cn } from '$lib/utils';
+	import type { SubmitFunction } from '$app/forms';
+	import { Button } from '#lib/components/ui/button/index.ts';
+	import * as Dialog from '#lib/components/ui/dialog/index.ts';
+	import { cn } from '#lib/utils.ts';
 	import {
 		PROJECT_COLOR_KEYS,
 		PROJECT_COLOR_LABELS,
 		PROJECT_COLOR_DOT_CLASS,
 		parseProjectColorKey,
 		type ProjectColorKey
-	} from '$lib/projects/project-colors';
+	} from '#lib/projects/project-colors.ts';
 
 	let {
 		projectId,
@@ -30,7 +30,7 @@
 
 	const submitEnhance: SubmitFunction = () => {
 		return async ({ result, update }) => {
-			await update();
+			await update({ navigate: false });
 			if (result.type === 'success') {
 				open = false;
 				await onSaved?.();

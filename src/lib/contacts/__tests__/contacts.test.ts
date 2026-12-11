@@ -3,7 +3,7 @@ import {
 	cadenceToDays,
 	daysToCadence,
 	formatCadenceLabel
-} from '$lib/contacts/cadence';
+} from '#lib/contacts/cadence.ts';
 import {
 	contactDisplayName,
 	effectiveCadenceDays,
@@ -11,12 +11,12 @@ import {
 	formatHouseholdAddress,
 	householdNameFromContact,
 	parseFrequency
-} from '$lib/contacts/names';
+} from '#lib/contacts/names.ts';
 import {
 	CONTACT_FREQUENCY_LABELS,
 	type ContactDueRow,
 	type ContactFrequency
-} from '$lib/types/contacts';
+} from '#lib/types/contacts.ts';
 import {
 	computePaceSummary,
 	dueFanoutContactIds,
@@ -27,19 +27,19 @@ import {
 	isContactCurrentForPeriod,
 	isContactDueForPeriod,
 	selectContactsDue
-} from '$lib/contacts/due';
+} from '#lib/contacts/due.ts';
 import {
 	filterContactListCandidates,
 	filterHouseholdListCandidates,
 	householdHasMailingAddress
-} from '$lib/contacts/list-candidates';
-import { listMemberToColumns, validateListMemberXor } from '$lib/contacts/list-member';
+} from '#lib/contacts/list-candidates.ts';
+import { listMemberToColumns, validateListMemberXor } from '#lib/contacts/list-member.ts';
 import {
 	activePeriodForFrequency,
 	periodFromKey,
 	recentClosedPeriods,
 	touchFulfillsPeriod
-} from '$lib/contacts/period';
+} from '#lib/contacts/period.ts';
 
 describe('contactDisplayName', () => {
 	it('joins first and last', () => {

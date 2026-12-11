@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 
-vi.mock('$lib/sermons/server/commentary-shelf', () => ({
+vi.mock('#lib/sermons/server/commentary-shelf.ts', () => ({
 	loadCommentaryShelves: vi.fn(async (_supabase: unknown, books: string[]) => ({
 		error: null,
 		shelves: books.map((bibleBook) => ({

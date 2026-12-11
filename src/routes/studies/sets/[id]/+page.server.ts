@@ -5,14 +5,14 @@ import {
 	loadResourceSetDetail,
 	loadResourceSetMoveTargets,
 	searchBooksToAdd
-} from '$lib/studies/server/resource-set-loaders';
+} from '#lib/studies/server/resource-set-loaders.ts';
 import {
 	excludeSetMemberAction,
 	moveSetMembersAction,
 	removeSetMemberAction,
 	restoreSetMemberAction,
 	setMemberBibliographicalAction
-} from '$lib/studies/server/resource-set-actions';
+} from '#lib/studies/server/resource-set-actions.ts';
 
 export const load: PageServerLoad = async ({ locals, params, url, depends }) => {
 	const { user } = await locals.safeGetSession();

@@ -6,10 +6,10 @@
  * An index hit does not remove a section candidate and is not itself a candidate.
  * When several sections overlap, the footnote page is the tightest span.
  */
-import { assignPassageBands } from '$lib/library/passage-search-bands';
-import { formatScriptureRefPageSummary } from '$lib/library/scripture-ref-format';
-import { titleSortKey } from '$lib/library/title-sort';
-import type { ImportCandidate } from '$lib/studies/import-suggest';
+import { assignPassageBands } from '#lib/library/passage-search-bands.ts';
+import { formatScriptureRefPageSummary } from '#lib/library/scripture-ref-format.ts';
+import { titleSortKey } from '#lib/library/title-sort.ts';
+import type { ImportCandidate } from '#lib/studies/import-suggest.ts';
 
 export const PASSAGE_SECTION_IMPORT_KEY = 'sections';
 export const PASSAGE_SECTION_GROUP_NAME = 'On this passage';

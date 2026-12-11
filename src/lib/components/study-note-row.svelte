@@ -1,12 +1,12 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
-	import type { SubmitFunction } from '@sveltejs/kit';
-	import ConfirmDialog from '$lib/components/confirm-dialog.svelte';
-	import { Button } from '$lib/components/ui/button';
-	import { copyCitationToClipboard } from '$lib/library/turabian';
-	import { studySourceFootnote } from '$lib/studies/source-citation';
-	import type { PaperSourceView } from '$lib/studies/paper-sources';
-	import type { StudyNoteView } from '$lib/studies/study-note';
+	import type { SubmitFunction } from '$app/forms';
+	import ConfirmDialog from '#lib/components/confirm-dialog.svelte';
+	import { Button } from '#lib/components/ui/button/index.ts';
+	import { copyCitationToClipboard } from '#lib/library/turabian/index.ts';
+	import { studySourceFootnote } from '#lib/studies/source-citation.ts';
+	import type { PaperSourceView } from '#lib/studies/paper-sources.ts';
+	import type { StudyNoteView } from '#lib/studies/study-note.ts';
 
 	let {
 		note,
@@ -41,7 +41,7 @@
 		pending = true;
 		return async ({ result, update }) => {
 			pending = false;
-			await update({ reset: false, invalidateAll: false });
+			await update({ navigate: false, reset: false, refreshAll: false });
 			if (result.type === 'success') {
 				editing = false;
 				deleteOpen = false;

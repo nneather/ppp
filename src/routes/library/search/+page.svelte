@@ -1,7 +1,7 @@
 <script lang="ts">
-	import { Button } from '$lib/components/ui/button';
-	import { Input } from '$lib/components/ui/input';
-	import PageHeader from '$lib/components/page-header.svelte';
+	import { Button } from '#lib/components/ui/button/index.ts';
+	import { Input } from '#lib/components/ui/input/index.ts';
+	import PageHeader from '#lib/components/page-header.svelte';
 	import Search from '@lucide/svelte/icons/search';
 	import X from '@lucide/svelte/icons/x';
 	import {
@@ -11,7 +11,7 @@
 		formatContributors,
 		formatEssayPages,
 		formatResultRange
-	} from '$lib/library/essay-search';
+	} from '#lib/library/essay-search.ts';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();

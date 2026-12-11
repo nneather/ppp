@@ -1,23 +1,23 @@
 <script lang="ts">
-	import { browser } from '$app/environment';
+	import { browser } from '$app/env';
 	import { enhance } from '$app/forms';
-	import type { SubmitFunction } from '@sveltejs/kit';
+	import type { SubmitFunction } from '$app/forms';
 	import { onDestroy } from 'svelte';
-	import { Badge } from '$lib/components/ui/badge';
-	import { Button } from '$lib/components/ui/button';
-	import ConfirmDialog from '$lib/components/confirm-dialog.svelte';
-	import InvoicePaidUndoToast from '$lib/components/invoice-paid-undo-toast.svelte';
-	import PageHeader from '$lib/components/page-header.svelte';
-	import * as Dialog from '$lib/components/ui/dialog/index.js';
-	import { Input } from '$lib/components/ui/input';
-	import { Label } from '$lib/components/ui/label/index.js';
-	import { Separator } from '$lib/components/ui/separator';
+	import { Badge } from '#lib/components/ui/badge/index.ts';
+	import { Button } from '#lib/components/ui/button/index.ts';
+	import ConfirmDialog from '#lib/components/confirm-dialog.svelte';
+	import InvoicePaidUndoToast from '#lib/components/invoice-paid-undo-toast.svelte';
+	import PageHeader from '#lib/components/page-header.svelte';
+	import * as Dialog from '#lib/components/ui/dialog/index.js';
+	import { Input } from '#lib/components/ui/input/index.ts';
+	import { Label } from '#lib/components/ui/label/index.js';
+	import { Separator } from '#lib/components/ui/separator/index.ts';
 	import {
 		formatInstantInChicago,
 		formatYmdLongChicago
-	} from '$lib/invoicing/chicago-date';
+	} from '#lib/invoicing/chicago-date.ts';
 	import type { PageProps } from './$types';
-	import type { InvoiceStatus } from '$lib/types/invoicing';
+	import type { InvoiceStatus } from '#lib/types/invoicing.ts';
 
 	let { data, form }: PageProps = $props();
 
@@ -91,7 +91,7 @@
 		return async ({ update }) => {
 			discardPending = false;
 			confirmOpen = false;
-			await update();
+			await update({ navigate: false });
 		};
 	};
 
@@ -112,7 +112,7 @@
 					testSentNotice = d.testEmail;
 				}
 			}
-			await update();
+			await update({ navigate: false });
 		};
 	};
 
@@ -136,7 +136,7 @@
 				a.click();
 				URL.revokeObjectURL(url);
 			}
-			await update();
+			await update({ navigate: false });
 		};
 	};
 
@@ -155,7 +155,7 @@
 					showUndoToast(d.invoiceId, d.invoiceNumber);
 				}
 			}
-			await update();
+			await update({ navigate: false });
 		};
 	};
 
@@ -164,7 +164,7 @@
 		return async ({ result, update }) => {
 			unmarkPaidPending = false;
 			if (result.type === 'success') clearUndoToast();
-			await update();
+			await update({ navigate: false });
 		};
 	};
 

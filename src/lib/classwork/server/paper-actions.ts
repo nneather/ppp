@@ -12,4 +12,4 @@ export {
 	softDeletePaperGroupAction,
 	setPaperSourceGroupAction,
 	createNotOwnedSourceAction
-} from '$lib/studies/server/paper-actions';
+} from '#lib/studies/server/paper-actions.ts';

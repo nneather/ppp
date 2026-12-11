@@ -1,20 +1,20 @@
 <script lang="ts">
-	import { browser } from '$app/environment';
+	import { browser } from '$app/env';
 	import { afterNavigate } from '$app/navigation';
 	import { page } from '$app/state';
 	import { untrack } from 'svelte';
 	import ChevronRight from '@lucide/svelte/icons/chevron-right';
-	import { cn } from '$lib/utils';
-	import HealthTrendBadge from '$lib/components/health-trend-badge.svelte';
-	import { trendDirection } from '$lib/projects/filter';
+	import { cn } from '#lib/utils.ts';
+	import HealthTrendBadge from '#lib/components/health-trend-badge.svelte';
+	import { trendDirection } from '#lib/projects/filter.ts';
 	import {
 		PROJECT_COLOR_DOT_CLASS,
 		PROJECT_COLOR_RAIL_CLASS,
 		PROJECT_COLOR_ROW_TINT_CLASS,
 		parseProjectColorKey,
 		type ProjectColorKey
-	} from '$lib/projects/project-colors';
-	import type { LatestHealth, ProjectNode } from '$lib/types/projects';
+	} from '#lib/projects/project-colors.ts';
+	import type { LatestHealth, ProjectNode } from '#lib/types/projects.ts';
 
 	let {
 		tree,
@@ -64,6 +64,7 @@
 
 	// Every navigation to dashboard — independent of /projects expand state.
 	afterNavigate((nav) => {
+		if (nav.shallow) return;
 		if (!browser || nav.to?.url.pathname !== '/dashboard') return;
 		if (tree.length === 0) return;
 		collapseAllBranches();

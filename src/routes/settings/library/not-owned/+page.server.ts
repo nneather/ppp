@@ -4,8 +4,8 @@ import {
 	NOT_OWNED_QUEUE,
 	normalizeTitleKey,
 	type NotOwnedQueueItem
-} from '$lib/library/not-owned-queue';
-import { createNotOwnedStubAction } from '$lib/library/server/not-owned-actions';
+} from '#lib/library/not-owned-queue.ts';
+import { createNotOwnedStubAction } from '#lib/library/server/not-owned-actions.ts';
 
 export type NotOwnedSettingsRow = NotOwnedQueueItem & {
 	existingBookId: string | null;

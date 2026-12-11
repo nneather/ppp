@@ -6,15 +6,15 @@
 	import GraduationCap from '@lucide/svelte/icons/graduation-cap';
 	import ListChecks from '@lucide/svelte/icons/list-checks';
 	import Users from '@lucide/svelte/icons/users';
-	import DashboardContactsDue from '$lib/components/dashboard-contacts-due.svelte';
-	import DashboardDueSoon from '$lib/components/dashboard-due-soon.svelte';
-	import DashboardLibraryTileFooter from '$lib/components/dashboard-library-tile-footer.svelte';
-	import DashboardInvoicingTileFooter from '$lib/components/dashboard-invoicing-tile-footer.svelte';
-	import DashboardUpcomingSermons from '$lib/components/dashboard-upcoming-sermons.svelte';
-	import DashboardSportsGlance from '$lib/components/dashboard-sports-glance.svelte';
-	import ProjectStatusStrip from '$lib/components/project-status-strip.svelte';
-	import { cn } from '$lib/utils';
-	import { formatWeekLabel } from '$lib/projects/week';
+	import DashboardContactsDue from '#lib/components/dashboard-contacts-due.svelte';
+	import DashboardDueSoon from '#lib/components/dashboard-due-soon.svelte';
+	import DashboardLibraryTileFooter from '#lib/components/dashboard-library-tile-footer.svelte';
+	import DashboardInvoicingTileFooter from '#lib/components/dashboard-invoicing-tile-footer.svelte';
+	import DashboardUpcomingSermons from '#lib/components/dashboard-upcoming-sermons.svelte';
+	import DashboardSportsGlance from '#lib/components/dashboard-sports-glance.svelte';
+	import ProjectStatusStrip from '#lib/components/project-status-strip.svelte';
+	import { cn } from '#lib/utils.ts';
+	import { formatWeekLabel } from '#lib/projects/week.ts';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();

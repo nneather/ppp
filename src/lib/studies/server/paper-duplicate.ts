@@ -3,7 +3,7 @@ import {
 	findPaperDuplicate,
 	type LivePaperRef,
 	type PaperDuplicate
-} from '$lib/studies/paper-dedupe';
+} from '#lib/studies/paper-dedupe.ts';
 
 type PassageEmbed = {
 	bible_book: string;

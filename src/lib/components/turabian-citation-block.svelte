@@ -1,9 +1,9 @@
 <script lang="ts">
-	import { browser } from '$app/environment';
-	import { Button } from '$lib/components/ui/button';
-	import { copyCitationToClipboard } from '$lib/library/turabian/clipboard';
-	import { parseCitationHtmlSegments } from '$lib/library/turabian/html-segments';
-	import type { CitationFormatted } from '$lib/library/turabian';
+	import { browser } from '$app/env';
+	import { Button } from '#lib/components/ui/button/index.ts';
+	import { copyCitationToClipboard } from '#lib/library/turabian/clipboard.ts';
+	import { parseCitationHtmlSegments } from '#lib/library/turabian/html-segments.ts';
+	import type { CitationFormatted } from '#lib/library/turabian/index.ts';
 	import Copy from '@lucide/svelte/icons/copy';
 
 	type Props = {

@@ -2,7 +2,7 @@
  * One-off charge helpers — ledger rows use hours=qty, rate=unit_price, is_one_off=true.
  */
 import { utcNoonFromYmd } from './chicago-date';
-import type { OneOffLineInput } from '$lib/types/invoicing';
+import type { OneOffLineInput } from '#lib/types/invoicing.ts';
 
 export function roundMoney(n: number): number {
 	return Math.round(n * 100) / 100;

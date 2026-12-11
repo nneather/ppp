@@ -1,10 +1,10 @@
-import { multiParam } from '$lib/library/server/url-params';
-import { CITATION_CRITICAL_GENRES } from '$lib/library/turabian/types';
+import { multiParam } from '#lib/library/url-params.ts';
+import { CITATION_CRITICAL_GENRES } from '#lib/library/turabian/types.ts';
 import {
 	IMPORT_MATCH_TYPES,
 	LANGUAGES,
 	READING_STATUSES
-} from '$lib/types/library';
+} from '#lib/types/library.ts';
 import type {
 	ImportMatchType,
 	Language,
@@ -12,7 +12,7 @@ import type {
 	ReviewQueueFilters,
 	ReviewShelfFilter,
 	ReviewSlice
-} from '$lib/types/library';
+} from '#lib/types/library.ts';
 
 const SLICE_SET = new Set<ReviewSlice>(['critical', 'backlog']);
 const SHELF_SET = new Set<ReviewShelfFilter>(['only', 'exclude', 'all']);

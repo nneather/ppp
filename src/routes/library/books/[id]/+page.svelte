@@ -1,13 +1,13 @@
 <script lang="ts">
-	import { browser } from '$app/environment';
+	import { browser } from '$app/env';
 	import { enhance } from '$app/forms';
 	import { beforeNavigate, goto, invalidate } from '$app/navigation';
 	import { page } from '$app/state';
 	import { onMount } from 'svelte';
-	import type { SubmitFunction } from '@sveltejs/kit';
-	import { Button } from '$lib/components/ui/button';
-	import { Input } from '$lib/components/ui/input/index.js';
-	import HotkeyLabel from '$lib/components/hotkey-label.svelte';
+	import type { SubmitFunction } from '$app/forms';
+	import { Button } from '#lib/components/ui/button/index.ts';
+	import { Input } from '#lib/components/ui/input/index.js';
+	import HotkeyLabel from '#lib/components/hotkey-label.svelte';
 	import Pencil from '@lucide/svelte/icons/pencil';
 	import ScanBarcode from '@lucide/svelte/icons/scan-barcode';
 	import Trash2 from '@lucide/svelte/icons/trash-2';
@@ -16,32 +16,32 @@
 	import MoreHorizontal from '@lucide/svelte/icons/more-horizontal';
 	import Copy from '@lucide/svelte/icons/copy';
 	import Quote from '@lucide/svelte/icons/quote';
-	import PersonEditDialog from '$lib/components/person-edit-dialog.svelte';
+	import PersonEditDialog from '#lib/components/person-edit-dialog.svelte';
 	import {
 		bookDetailToCitationInput,
 		copyCitationToClipboard,
 		formatBibliography,
 		formatFootnote
-	} from '$lib/library/turabian';
+	} from '#lib/library/turabian/index.ts';
 	import {
 		computeMissingImportant,
 		incompleteCitationCaption
-	} from '$lib/library/missing-important';
-	import { copyPublisherYearLine } from '$lib/library/book-copy-text';
-	import { formatHitRate } from '$lib/studies/hit-rate';
-	import { STUDY_USAGE_LABELS } from '$lib/studies/source-usage';
+	} from '#lib/library/missing-important.ts';
+	import { copyPublisherYearLine } from '#lib/library/book-copy-text.ts';
+	import { formatHitRate } from '#lib/studies/hit-rate.ts';
+	import { STUDY_USAGE_LABELS } from '#lib/studies/source-usage.ts';
 	import {
 		LIBRARY_ANCIENT_TEXTS_JSON,
 		LIBRARY_PEOPLE_JSON,
 		LIBRARY_TOPIC_COUNTS_JSON
-	} from '$lib/library/vocab-cache-paths';
+	} from '#lib/library/vocab-cache-paths.ts';
 	import {
 		AUTHOR_ROLE_LABELS,
 		LANGUAGE_LABELS,
 		READING_STATUSES,
 		READING_STATUS_LABELS,
 		WORK_TYPE_LABELS
-	} from '$lib/types/library';
+	} from '#lib/types/library.ts';
 	import type {
 		AlsoByAuthorShelf,
 		AncientTextRow,
@@ -54,35 +54,35 @@
 		PersonRow,
 		ReadingStatus,
 		TopicCount
-	} from '$lib/types/library';
-	import { siblingBookLabel } from '$lib/library/book-detail-related';
-	import type { OutlineBookSpan } from '$lib/library/outline';
-	import type { SetVolumeBook } from '$lib/library/systematics-set-routing';
+	} from '#lib/types/library.ts';
+	import { siblingBookLabel } from '#lib/library/book-detail-related.ts';
+	import type { OutlineBookSpan } from '#lib/library/outline.ts';
+	import type { SetVolumeBook } from '#lib/library/systematics-set-routing.ts';
 	import {
 		formatScriptureRefPageSummary,
 		formatScriptureRefRangeDisplay
-	} from '$lib/library/scripture-ref-format';
+	} from '#lib/library/scripture-ref-format.ts';
 	import {
 		aggregateScriptureCounts,
 		type BibleBookTally,
 		type ScriptureCountRow,
 		type ScriptureIndexScope
-	} from '$lib/library/scripture-index';
-	import type { ScriptureIndexRefRow } from '$lib/library/server/scripture-index-loaders';
-	import ConfirmDialog from '$lib/components/confirm-dialog.svelte';
-	import BookEssaysEditor from '$lib/components/book-essays-editor.svelte';
-	import BookRatingScale from '$lib/components/book-rating-scale.svelte';
-	import PassageSectionForm from '$lib/components/passage-section-form.svelte';
-	import OutlineSectionForm from '$lib/components/outline-section-form.svelte';
-	import OutlineSectionList from '$lib/components/outline-section-list.svelte';
-	import ScriptureIndexSummary from '$lib/components/scripture-index-summary.svelte';
-	import BookLoanCard from '$lib/components/book-loan-card.svelte';
-	import { canCheckOutCopy } from '$lib/email/loans';
-	import PageHeader from '$lib/components/page-header.svelte';
-	import { Label } from '$lib/components/ui/label';
-	import * as Sheet from '$lib/components/ui/sheet';
+	} from '#lib/library/scripture-index.ts';
+	import type { ScriptureIndexRefRow } from '#lib/library/server/scripture-index-loaders.ts';
+	import ConfirmDialog from '#lib/components/confirm-dialog.svelte';
+	import BookEssaysEditor from '#lib/components/book-essays-editor.svelte';
+	import BookRatingScale from '#lib/components/book-rating-scale.svelte';
+	import PassageSectionForm from '#lib/components/passage-section-form.svelte';
+	import OutlineSectionForm from '#lib/components/outline-section-form.svelte';
+	import OutlineSectionList from '#lib/components/outline-section-list.svelte';
+	import ScriptureIndexSummary from '#lib/components/scripture-index-summary.svelte';
+	import BookLoanCard from '#lib/components/book-loan-card.svelte';
+	import { canCheckOutCopy } from '#lib/email/loans.ts';
+	import PageHeader from '#lib/components/page-header.svelte';
+	import { Label } from '#lib/components/ui/label/index.ts';
+	import * as Sheet from '#lib/components/ui/sheet/index.ts';
 	import type { PageProps } from './$types';
-	import { cn } from '$lib/utils.js';
+	import { cn } from '#lib/utils.js';
 	import ChevronDown from '@lucide/svelte/icons/chevron-down';
 
 	let { data, form }: PageProps = $props();
@@ -283,7 +283,7 @@
 			statusOptimistic = next as ReadingStatus;
 		}
 		return async ({ update }) => {
-			await update({ reset: false });
+			await update({ navigate: false, reset: false });
 			statusOptimistic = null;
 		};
 	};
@@ -292,7 +292,7 @@
 		const raw = String(formData.get('rating') ?? '').trim();
 		ratingOptimistic = raw.length === 0 ? null : Number(raw);
 		return async ({ update }) => {
-			await update({ reset: false });
+			await update({ navigate: false, reset: false });
 			await invalidateBook();
 			ratingOptimistic = undefined;
 		};
@@ -301,7 +301,7 @@
 	const ownedSubmit: SubmitFunction = ({ formData }) => {
 		ownedOptimistic = String(formData.get('owned') ?? '') === 'true';
 		return async ({ update }) => {
-			await update({ reset: false });
+			await update({ navigate: false, reset: false });
 			await invalidateBook();
 			ownedOptimistic = undefined;
 		};
@@ -313,7 +313,7 @@
 		const keepFocus = notesEditing;
 		const scrollTop = mainScrollEl()?.scrollTop ?? null;
 		return async ({ update, result }) => {
-			await update({ reset: false });
+			await update({ navigate: false, reset: false });
 			await invalidateBook();
 			notesPending = false;
 			if (result.type === 'success') {
@@ -362,7 +362,7 @@
 	const deleteEnhance: SubmitFunction = () => {
 		deletePending = true;
 		return async ({ update }) => {
-			await update({ reset: false });
+			await update({ navigate: false, reset: false });
 			deletePending = false;
 			confirmDeleteBookOpen = false;
 		};
@@ -634,7 +634,7 @@
 		outlineDeletePending = true;
 		return async ({ result, update }) => {
 			outlineDeletePending = false;
-			await update({ reset: false });
+			await update({ navigate: false, reset: false });
 			if (result.type === 'success') {
 				outlineConfirmDeleteOpen = false;
 				outlinePendingDeleteId = null;
@@ -845,11 +845,11 @@
 	let dialogHighlightId = $state<string | null>(null);
 	/** `undefined` = auto first chapter; `null` = whole-book chip; number = chapter. */
 	let dialogInitialChapter = $state<number | null | undefined>(undefined);
-	let ScriptureIndexDialogCmp = $state<typeof import('$lib/components/scripture-index-dialog.svelte').default | null>(null);
+	let ScriptureIndexDialogCmp = $state<typeof import('#lib/components/scripture-index-dialog.svelte').default | null>(null);
 
 	async function ensureScriptureDialog() {
 		if (ScriptureIndexDialogCmp) return;
-		const m = await import('$lib/components/scripture-index-dialog.svelte');
+		const m = await import('#lib/components/scripture-index-dialog.svelte');
 		ScriptureIndexDialogCmp = m.default;
 	}
 
@@ -898,7 +898,9 @@
 		}
 	});
 
-	beforeNavigate(({ cancel, to, type }) => {
+	beforeNavigate(({ cancel, to, type, shallow }) => {
+		// Kit 3: shallow goto (URL-only updates) now fires nav hooks; never treat it as leaving.
+		if (shallow) return;
 		if (!addOpen || !batchFormDirty || confirmedBatchDiscard) return;
 		if (type === 'leave') return;
 		if (!to) return;
@@ -1188,14 +1190,14 @@
 	});
 
 	type ScriptureReferenceFormType = Awaited<
-		typeof import('$lib/components/scripture-reference-form.svelte')
+		typeof import('#lib/components/scripture-reference-form.svelte')
 	>['default'];
-	type BookTopicFormType = Awaited<typeof import('$lib/components/book-topic-form.svelte')>['default'];
+	type BookTopicFormType = Awaited<typeof import('#lib/components/book-topic-form.svelte')>['default'];
 	type BookBibleCoverageEditorType = Awaited<
-		typeof import('$lib/components/book-bible-coverage-editor.svelte')
+		typeof import('#lib/components/book-bible-coverage-editor.svelte')
 	>['default'];
 	type BookAncientCoverageEditorType = Awaited<
-		typeof import('$lib/components/book-ancient-coverage-editor.svelte')
+		typeof import('#lib/components/book-ancient-coverage-editor.svelte')
 	>['default'];
 
 	let ScriptureReferenceFormCmp = $state<ScriptureReferenceFormType | null>(null);
@@ -1209,12 +1211,12 @@
 	async function ensureCoverageEditors() {
 		if (!browser) return;
 		if (BookBibleCoverageEditorCmp === null && loadedBibleCoverageCmp === null) {
-			const m = await import('$lib/components/book-bible-coverage-editor.svelte');
+			const m = await import('#lib/components/book-bible-coverage-editor.svelte');
 			loadedBibleCoverageCmp = m.default;
 		}
 		void ensureAncientTexts();
 		if (BookAncientCoverageEditorCmp === null && loadedAncientCoverageCmp === null) {
-			const m = await import('$lib/components/book-ancient-coverage-editor.svelte');
+			const m = await import('#lib/components/book-ancient-coverage-editor.svelte');
 			loadedAncientCoverageCmp = m.default;
 		}
 		if (notesFocused || notesEditing) {
@@ -1232,7 +1234,7 @@
 	$effect(() => {
 		if (!browser) return;
 		if ((addOpen || editingId !== null) && ScriptureReferenceFormCmp === null) {
-			void import('$lib/components/scripture-reference-form.svelte').then((m) => {
+			void import('#lib/components/scripture-reference-form.svelte').then((m) => {
 				ScriptureReferenceFormCmp = m.default;
 			});
 		}
@@ -1242,7 +1244,7 @@
 		if (!browser) return;
 		if ((topicAddOpen || editingTopicId !== null) && BookTopicFormCmp === null) {
 			void ensureTopicCounts();
-			void import('$lib/components/book-topic-form.svelte').then((m) => {
+			void import('#lib/components/book-topic-form.svelte').then((m) => {
 				BookTopicFormCmp = m.default;
 			});
 		}

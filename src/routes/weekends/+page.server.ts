@@ -10,9 +10,9 @@ import {
 	toggleTentativeAction,
 	updateItemAction,
 	type WeekendActionKind
-} from '$lib/weekends/server/actions';
-import { loadWeekendsPage } from '$lib/weekends/server/loaders';
-import { parseYearParam } from '$lib/weekends/weeks';
+} from '#lib/weekends/server/actions.ts';
+import { loadWeekendsPage } from '#lib/weekends/server/loaders.ts';
+import { parseYearParam } from '#lib/weekends/weeks.ts';
 
 export const load: PageServerLoad = async ({ locals, url, depends }) => {
 	const { user } = await locals.safeGetSession();

@@ -3,7 +3,7 @@
  * Shared by ppp MCP tools (and any future callers).
  */
 
-import { ALL_BIBLE_BOOK_NAMES, BIBLE_BOOK_NAMES } from '$lib/library/bible-book-names';
+import { ALL_BIBLE_BOOK_NAMES, BIBLE_BOOK_NAMES } from '#lib/library/bible-book-names.ts';
 
 const ALIASES: Record<string, string> = {
 	ps: 'Psalms',

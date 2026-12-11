@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { formatBibliography, formatFootnote } from '../format';
 import { bookDetailToCitationInput, citationAuthorsForBook } from '../types';
 import { reviewCardToCitationInput } from '../review-card';
-import type { BookDetail, ReviewCard } from '$lib/types/library';
+import type { BookDetail, ReviewCard } from '#lib/types/library.ts';
 
 const strayAuthor = {
 	person_id: 'p1',

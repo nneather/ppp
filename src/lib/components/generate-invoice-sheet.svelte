@@ -1,21 +1,21 @@
 <script lang="ts">
-	import { browser } from '$app/environment';
+	import { browser } from '$app/env';
 	import { enhance } from '$app/forms';
-	import type { SubmitFunction } from '@sveltejs/kit';
-	import * as Sheet from '$lib/components/ui/sheet/index.js';
-	import * as Select from '$lib/components/ui/select/index.js';
-	import { Button } from '$lib/components/ui/button/index.js';
-	import { Input } from '$lib/components/ui/input/index.js';
-	import { Label } from '$lib/components/ui/label/index.js';
-	import { cn } from '$lib/utils.js';
+	import type { SubmitFunction } from '$app/forms';
+	import * as Sheet from '#lib/components/ui/sheet/index.js';
+	import * as Select from '#lib/components/ui/select/index.js';
+	import { Button } from '#lib/components/ui/button/index.js';
+	import { Input } from '#lib/components/ui/input/index.js';
+	import { Label } from '#lib/components/ui/label/index.js';
+	import { cn } from '#lib/utils.js';
 	import {
 		firstOfMonthThroughYmd,
 		monthSpanFromMinMaxYmd,
 		previousMondaySundayWeekChicago,
 		utcNoonFromYmd,
 		ymdInChicago
-	} from '$lib/invoicing/chicago-date';
-	import type { ClientOption, UnbilledBounds, UnbilledEntryPreview } from '$lib/types/invoicing';
+	} from '#lib/invoicing/chicago-date.ts';
+	import type { ClientOption, UnbilledBounds, UnbilledEntryPreview } from '#lib/types/invoicing.ts';
 	import Plus from '@lucide/svelte/icons/plus';
 	import Trash2 from '@lucide/svelte/icons/trash-2';
 
@@ -210,7 +210,7 @@
 		pending = true;
 		return async ({ result, update }) => {
 			pending = false;
-			await update();
+			await update({ navigate: false });
 			if (result.type === 'redirect') {
 				open = false;
 			}

@@ -3,7 +3,7 @@ import {
 	reduceCarryForwardUpdates,
 	type CarryForwardFields,
 	type CarryForwardRow
-} from '$lib/projects/carry-forward';
+} from '#lib/projects/carry-forward.ts';
 import {
 	LIFECYCLE_STATUSES,
 	HEALTH_STATUSES,
@@ -14,7 +14,7 @@ import {
 	type ProjectUpdateRow,
 	type ProjectFlatOption,
 	type LatestHealth
-} from '$lib/types/projects';
+} from '#lib/types/projects.ts';
 
 const MAX_TREE_DEPTH = 32;
 

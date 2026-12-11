@@ -1,10 +1,10 @@
 <script lang="ts">
-	import { browser } from '$app/environment';
+	import { browser } from '$app/env';
 	import { enhance } from '$app/forms';
-	import type { SubmitFunction } from '@sveltejs/kit';
-	import { Button } from '$lib/components/ui/button';
-	import { Input } from '$lib/components/ui/input';
-	import * as Sheet from '$lib/components/ui/sheet';
+	import type { SubmitFunction } from '$app/forms';
+	import { Button } from '#lib/components/ui/button/index.ts';
+	import { Input } from '#lib/components/ui/input/index.ts';
+	import * as Sheet from '#lib/components/ui/sheet/index.ts';
 	import {
 		FIND_PAGE_SIZE,
 		FIND_REASON_LABELS,
@@ -13,7 +13,7 @@
 		type FindHit,
 		type FindReason,
 		type FindSourcesResult
-	} from '$lib/studies/find-sources';
+	} from '#lib/studies/find-sources.ts';
 	import Search from '@lucide/svelte/icons/search';
 
 	let {
@@ -109,7 +109,7 @@
 				pendingKey = null;
 				if (res.type === 'success') {
 					addedKeys = new Set([...addedKeys, hit.key]);
-					await update({ invalidateAll: false, reset: false });
+					await update({ navigate: false, refreshAll: false, reset: false });
 					await onAdded();
 					return;
 				}
@@ -120,7 +120,7 @@
 				// Already attached elsewhere: treat as done.
 				if (/already attached/i.test(message)) addedKeys = new Set([...addedKeys, hit.key]);
 				else rowError = { key: hit.key, message };
-				await update({ invalidateAll: false, reset: false });
+				await update({ navigate: false, refreshAll: false, reset: false });
 			};
 		};
 	}

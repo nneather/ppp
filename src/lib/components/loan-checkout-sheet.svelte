@@ -1,11 +1,11 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
-	import { Button } from '$lib/components/ui/button';
-	import { Input } from '$lib/components/ui/input';
-	import { Label } from '$lib/components/ui/label';
-	import * as Sheet from '$lib/components/ui/sheet';
-	import { isLoanEmail } from '$lib/email/loans';
-	import type { LoanBookHit, LoanContactHit } from '$lib/types/loans';
+	import { Button } from '#lib/components/ui/button/index.ts';
+	import { Input } from '#lib/components/ui/input/index.ts';
+	import { Label } from '#lib/components/ui/label/index.ts';
+	import * as Sheet from '#lib/components/ui/sheet/index.ts';
+	import { isLoanEmail } from '#lib/email/loans.ts';
+	import type { LoanBookHit, LoanContactHit } from '#lib/types/loans.ts';
 
 	let {
 		open = $bindable(false),
@@ -137,7 +137,7 @@
 				pending = true;
 				return async ({ result, update }) => {
 					pending = false;
-					await update();
+					await update({ navigate: false });
 					if (result.type === 'success') open = false;
 				};
 			}}

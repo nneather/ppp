@@ -1,16 +1,16 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
 	import { goto, invalidate } from '$app/navigation';
-	import type { SubmitFunction } from '@sveltejs/kit';
-	import PageHeader from '$lib/components/page-header.svelte';
-	import SermonFormSheet from '$lib/components/sermon-form-sheet.svelte';
-	import StudyNotesPanel from '$lib/components/study-notes-panel.svelte';
-	import StudySourcesPanel from '$lib/components/study-sources-panel.svelte';
-	import ConfirmDialog from '$lib/components/confirm-dialog.svelte';
-	import HotkeyLabel from '$lib/components/hotkey-label.svelte';
-	import { Button } from '$lib/components/ui/button';
-	import { formatYmdMediumChicago } from '$lib/invoicing/chicago-date';
-	import { parsePassageDisplay } from '$lib/sermons/passage-parse';
+	import type { SubmitFunction } from '$app/forms';
+	import PageHeader from '#lib/components/page-header.svelte';
+	import SermonFormSheet from '#lib/components/sermon-form-sheet.svelte';
+	import StudyNotesPanel from '#lib/components/study-notes-panel.svelte';
+	import StudySourcesPanel from '#lib/components/study-sources-panel.svelte';
+	import ConfirmDialog from '#lib/components/confirm-dialog.svelte';
+	import HotkeyLabel from '#lib/components/hotkey-label.svelte';
+	import { Button } from '#lib/components/ui/button/index.ts';
+	import { formatYmdMediumChicago } from '#lib/invoicing/chicago-date.ts';
+	import { parsePassageDisplay } from '#lib/sermons/passage-parse.ts';
 	import Pencil from '@lucide/svelte/icons/pencil';
 	import Trash2 from '@lucide/svelte/icons/trash-2';
 	import type { PageProps } from './$types';
@@ -55,7 +55,7 @@
 		deletePending = true;
 		return async ({ result, update }) => {
 			deletePending = false;
-			await update({ reset: false });
+			await update({ navigate: false, reset: false });
 			if (result.type === 'success') {
 				deleteOpen = false;
 				await goto('/studies/sermons');

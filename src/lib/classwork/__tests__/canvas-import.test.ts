@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { planCanvasImport } from '$lib/classwork/server/canvas-import';
-import type { CanvasAssignmentInput, CanvasCourseInput } from '$lib/classwork/canvas-map';
+import { planCanvasImport } from '#lib/classwork/server/canvas-import.ts';
+import type { CanvasAssignmentInput, CanvasCourseInput } from '#lib/classwork/canvas-map.ts';
 
 describe('planCanvasImport', () => {
 	it('inserts FA-26 work and skips Default Term plus attendance/zero-pt', () => {

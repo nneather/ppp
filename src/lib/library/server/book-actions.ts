@@ -1,13 +1,13 @@
 import { fail } from '@sveltejs/kit';
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { GENRES, LANGUAGES, READING_STATUSES, AUTHOR_ROLES, WORK_TYPES } from '$lib/types/library';
-import type { AuthorRole, Genre, Language, ReadingStatus, WorkType } from '$lib/types/library';
-import { findOrCreatePerson, parseTypedName } from '$lib/library/server/people-actions';
-import { markProposalResolved, markProposalPending } from '$lib/library/server/proposal-actions';
-import { ensureShelfMarkerNote } from '$lib/library/review';
-import { parseIsbnWithChecksum } from '$lib/library/isbn';
-import { normalizePublisherLocationOrNull } from '$lib/library/publisher-location';
-import { normalizeCitationAbbreviationOrNull } from '$lib/library/citation-abbreviation';
+import { GENRES, LANGUAGES, READING_STATUSES, AUTHOR_ROLES, WORK_TYPES } from '#lib/types/library.ts';
+import type { AuthorRole, Genre, Language, ReadingStatus, WorkType } from '#lib/types/library.ts';
+import { findOrCreatePerson, parseTypedName } from '#lib/library/server/people-actions.ts';
+import { markProposalResolved, markProposalPending } from '#lib/library/server/proposal-actions.ts';
+import { ensureShelfMarkerNote } from '#lib/library/review.ts';
+import { parseIsbnWithChecksum } from '#lib/library/isbn.ts';
+import { normalizePublisherLocationOrNull } from '#lib/library/publisher-location.ts';
+import { normalizeCitationAbbreviationOrNull } from '#lib/library/citation-abbreviation.ts';
 
 /**
  * Server-side helpers for the books vertical slice. Both `/library` (list) and
@@ -91,7 +91,7 @@ export type BookFormPayload = {
 
 /**
  * Important fields / missing-citation helpers — pure module
- * `$lib/library/missing-important` (client-safe).
+ * `#lib/library/missing-important.ts` (client-safe).
  */
 import {
 	IMPORTANT_FIELDS,
@@ -99,7 +99,7 @@ import {
 	incompleteCitationCaption,
 	type ImportantField,
 	type MissingImportantAuthor
-} from '$lib/library/missing-important';
+} from '#lib/library/missing-important.ts';
 
 export {
 	IMPORTANT_FIELDS,

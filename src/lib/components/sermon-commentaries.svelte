@@ -1,20 +1,20 @@
 <script lang="ts">
-	import { browser } from '$app/environment';
-	import CommentaryShelfHit from '$lib/components/commentary-shelf-hit.svelte';
-	import { Button } from '$lib/components/ui/button';
-	import { BIBLE_BOOK_NAMES } from '$lib/library/bible-book-names';
+	import { browser } from '$app/env';
+	import CommentaryShelfHit from '#lib/components/commentary-shelf-hit.svelte';
+	import { Button } from '#lib/components/ui/button/index.ts';
+	import { BIBLE_BOOK_NAMES } from '#lib/library/bible-book-names.ts';
 	import {
 		commentaryDismissKey,
 		loadDismissedCommentaries,
 		saveDismissedCommentaries
-	} from '$lib/sermons/commentary-dismiss';
+	} from '#lib/sermons/commentary-dismiss.ts';
 	import {
 		loadCommentaryBooks,
 		saveCommentaryBooks,
 		uniqueBibleBooks
-	} from '$lib/sermons/commentary-books';
-	import { partitionCommentaryHits } from '$lib/sermons/by-book';
-	import type { ByBookShelfHit, SermonCommentaryShelf } from '$lib/types/sermons';
+	} from '#lib/sermons/commentary-books.ts';
+	import { partitionCommentaryHits } from '#lib/sermons/by-book.ts';
+	import type { ByBookShelfHit, SermonCommentaryShelf } from '#lib/types/sermons.ts';
 	import ChevronDown from '@lucide/svelte/icons/chevron-down';
 
 	let {

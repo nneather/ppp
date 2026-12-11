@@ -1,6 +1,6 @@
 <script lang="ts">
 	import CheckCircle2 from '@lucide/svelte/icons/check-circle-2';
-	import type { SprintState } from '$lib/library/turabian';
+	import type { SprintState } from '#lib/library/turabian/index.ts';
 
 	/**
 	 * Header HUD for `/library/review`: today/session counts, the live

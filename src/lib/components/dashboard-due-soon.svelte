@@ -1,7 +1,7 @@
 <script lang="ts">
-	import AssignmentRow from '$lib/components/assignment-row.svelte';
-	import { formatYmdMediumChicago, ymdInChicago } from '$lib/invoicing/chicago-date';
-	import type { DueSoonAssignment } from '$lib/types/classwork';
+	import AssignmentRow from '#lib/components/assignment-row.svelte';
+	import { formatYmdMediumChicago, ymdInChicago } from '#lib/invoicing/chicago-date.ts';
+	import type { DueSoonAssignment } from '#lib/types/classwork.ts';
 
 	let {
 		assignments,

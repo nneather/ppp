@@ -8,7 +8,7 @@
 	import Mic from '@lucide/svelte/icons/mic';
 	import Mail from '@lucide/svelte/icons/mail';
 	import Users from '@lucide/svelte/icons/users';
-	import { cn } from '$lib/utils';
+	import { cn } from '#lib/utils.ts';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();

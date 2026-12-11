@@ -6,16 +6,16 @@ import {
 	utcNoonFromYmd,
 	ymdFromUtcNoon,
 	ymdInChicago
-} from '$lib/invoicing/chicago-date';
-import { parseHoursInput, snapHoursToQuarter } from '$lib/invoicing/hours';
+} from '#lib/invoicing/chicago-date.ts';
+import { parseHoursInput, snapHoursToQuarter } from '#lib/invoicing/hours.ts';
 import {
 	oneOffLedgerFromAmount,
 	parseMoneyAmount
-} from '$lib/invoicing/one-off';
+} from '#lib/invoicing/one-off.ts';
 import type { Actions, PageServerLoad } from './$types';
-import type { ClientOption, PeriodView, TimeEntryRow, UnbilledCount } from '$lib/types/invoicing';
-import { parseBillingCadence, parseConsultationGrouping } from '$lib/types/invoicing';
-export type { ClientOption, PeriodView, TimeEntryRow, UnbilledCount } from '$lib/types/invoicing';
+import type { ClientOption, PeriodView, TimeEntryRow, UnbilledCount } from '#lib/types/invoicing.ts';
+import { parseBillingCadence, parseConsultationGrouping } from '#lib/types/invoicing.ts';
+export type { ClientOption, PeriodView, TimeEntryRow, UnbilledCount } from '#lib/types/invoicing.ts';
 
 function periodBounds(
 	view: PeriodView,

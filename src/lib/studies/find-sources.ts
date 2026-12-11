@@ -12,8 +12,8 @@
  * loader (`server/find-sources.ts`) gathers evidence; this file never
  * touches the database so it can be tested on its own.
  */
-import { BIBLE_BOOK_NAMES } from '$lib/library/bible-book-names';
-import type { StudyPassageRange } from '$lib/studies/passage-ranges';
+import { BIBLE_BOOK_NAMES } from '#lib/library/bible-book-names.ts';
+import type { StudyPassageRange } from '#lib/studies/passage-ranges.ts';
 
 export type FindReason = 'exact' | 'commentary' | 'chapter' | 'title' | 'outline';
 

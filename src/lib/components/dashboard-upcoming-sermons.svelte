@@ -1,9 +1,9 @@
 <script lang="ts">
-	import { formatYmdMediumChicago } from '$lib/invoicing/chicago-date';
+	import { formatYmdMediumChicago } from '#lib/invoicing/chicago-date.ts';
 	import {
 		CONTEXT_TYPE_SHORT,
 		type DashboardSermonRow
-	} from '$lib/types/sermons';
+	} from '#lib/types/sermons.ts';
 
 	let {
 		sermons

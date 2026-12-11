@@ -2,7 +2,7 @@
  * Pure helpers for Open Library → book form matching (people + series).
  */
 
-import type { PersonRow, PublisherRow, SeriesRow } from '$lib/types/library';
+import type { PersonRow, PublisherRow, SeriesRow } from '#lib/types/library.ts';
 
 export function normalizePersonName(s: string): string {
 	return s

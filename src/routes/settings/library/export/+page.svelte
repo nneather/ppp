@@ -5,11 +5,11 @@
 	import FileUp from '@lucide/svelte/icons/file-up';
 	import Loader2 from '@lucide/svelte/icons/loader-2';
 	import { enhance } from '$app/forms';
-	import ConfirmDialog from '$lib/components/confirm-dialog.svelte';
-	import { Button } from '$lib/components/ui/button';
-	import { Label } from '$lib/components/ui/label';
-	import { HOTKEY } from '$lib/hotkeys/registry';
-	import type { LibraryCsvPreviewError } from '$lib/library/server/books-csv';
+	import ConfirmDialog from '#lib/components/confirm-dialog.svelte';
+	import { Button } from '#lib/components/ui/button/index.ts';
+	import { Label } from '#lib/components/ui/label/index.ts';
+	import { HOTKEY } from '#lib/hotkeys/registry.ts';
+	import type { LibraryCsvPreviewError } from '#lib/library/server/books-csv.ts';
 	import type { PageProps } from './$types';
 	import { tick } from 'svelte';
 
@@ -248,7 +248,7 @@
 		return async ({ update }) => {
 			previewPending = true;
 			try {
-				await update();
+				await update({ navigate: false });
 				await scrollActivityIntoView();
 			} finally {
 				previewPending = false;

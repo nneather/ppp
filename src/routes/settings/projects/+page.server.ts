@@ -3,13 +3,13 @@ import type { Actions, PageServerLoad } from './$types';
 import {
 	flattenProjectTree,
 	loadProjectTree
-} from '$lib/projects/server/loaders';
-import { parseTaskSavedViews } from '$lib/projects/task-views';
+} from '#lib/projects/server/loaders.ts';
+import { parseTaskSavedViews } from '#lib/projects/task-views.ts';
 import {
 	deleteTaskSavedViewAction,
 	setDefaultTaskProjectAction,
 	upsertTaskSavedViewAction
-} from '$lib/projects/server/task-prefs-actions';
+} from '#lib/projects/server/task-prefs-actions.ts';
 
 export const load: PageServerLoad = async ({ locals }) => {
 	const { user } = await locals.safeGetSession();

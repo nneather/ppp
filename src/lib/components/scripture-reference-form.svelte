@@ -1,31 +1,31 @@
 <script lang="ts">
-	import { browser } from '$app/environment';
+	import { browser } from '$app/env';
 	import { deserialize } from '$app/forms';
 	import { enhance } from '$app/forms';
-	import type { SubmitFunction } from '@sveltejs/kit';
-	import { Button } from '$lib/components/ui/button/index.js';
-	import { Label } from '$lib/components/ui/label/index.js';
-	import { cn } from '$lib/utils.js';
+	import type { SubmitFunction } from '$app/forms';
+	import { Button } from '#lib/components/ui/button/index.js';
+	import { Label } from '#lib/components/ui/label/index.js';
+	import { cn } from '#lib/utils.js';
 	import Plus from '@lucide/svelte/icons/plus';
 	import MapPin from '@lucide/svelte/icons/map-pin';
-	import SourcePicker from '$lib/components/source-picker.svelte';
-	import ScriptureBiblePickerSheet from '$lib/components/scripture-bible-picker-sheet.svelte';
-	import ScriptureOcrQueue from '$lib/components/scripture-ocr-queue.svelte';
-	import ScriptureRowEditor from '$lib/components/scripture-row-editor.svelte';
-	import type { PolymorphicParent } from '$lib/library/polymorphic';
-	import type { BookListRow, ScriptureRefRow } from '$lib/types/library';
-	import { createClient } from '$lib/supabase/client';
+	import SourcePicker from '#lib/components/source-picker.svelte';
+	import ScriptureBiblePickerSheet from '#lib/components/scripture-bible-picker-sheet.svelte';
+	import ScriptureOcrQueue from '#lib/components/scripture-ocr-queue.svelte';
+	import ScriptureRowEditor from '#lib/components/scripture-row-editor.svelte';
+	import type { PolymorphicParent } from '#lib/library/polymorphic.ts';
+	import type { BookListRow, ScriptureRefRow } from '#lib/types/library.ts';
+	import { createClient } from '#lib/supabase/client.ts';
 	import {
 		SCRIPTURE_IMAGES_BUCKET,
 		scriptureImagePath
-	} from '$lib/library/storage';
+	} from '#lib/library/storage.ts';
 	import {
 		clearScriptureBatchDraft,
 		loadScriptureBatchDraft,
 		saveScriptureBatchDraft,
 		serializePagesForDraft,
 		type ScriptureBatchDraft
-	} from '$lib/library/scripture-batch-draft';
+	} from '#lib/library/scripture-batch-draft.ts';
 	import {
 		BATCH_ROW_WINDOW_THRESHOLD,
 		BATCH_SAVE_CHUNK_SIZE,
@@ -33,7 +33,7 @@
 		chunkArray,
 		computeRowWindow,
 		ocrPipelineProgressLabel
-	} from '$lib/library/scripture-batch-upload';
+	} from '#lib/library/scripture-batch-upload.ts';
 	import {
 		blankDraftRow,
 		continuationNeedsBook,
@@ -43,13 +43,13 @@
 		isDraftRowSaveable,
 		type ScriptureDraftRow,
 		type ScripturePageJob
-	} from '$lib/library/scripture-draft-row';
-	import { applyIndexQualifierFields } from '$lib/library/scripture-index-qualifiers';
+	} from '#lib/library/scripture-draft-row.ts';
+	import { applyIndexQualifierFields } from '#lib/library/scripture-index-qualifiers.ts';
 	import {
 		routeIndexRowToVolume,
 		stripVolumeFromPageToken,
 		type SetVolumeBook
-	} from '$lib/library/systematics-set-routing';
+	} from '#lib/library/systematics-set-routing.ts';
 
 	/**
 	 * <ScriptureReferenceForm>
@@ -607,7 +607,7 @@
 		pending = true;
 		return async ({ result, update }) => {
 			pending = false;
-			await update({ reset: false });
+			await update({ navigate: false, reset: false });
 			if (result.type === 'success') {
 				const r = (result.data ?? {}) as { kind?: string; refId?: string };
 				if (isEdit && r.refId) onSaved?.(r.refId);

@@ -1,7 +1,7 @@
 import { fail, redirect } from '@sveltejs/kit';
-import { ymdInChicago } from '$lib/invoicing/chicago-date';
-import type { BillingCadence, ConsultationGrouping } from '$lib/types/invoicing';
-import { parseBillingCadence, parseConsultationGrouping } from '$lib/types/invoicing';
+import { ymdInChicago } from '#lib/invoicing/chicago-date.ts';
+import type { BillingCadence, ConsultationGrouping } from '#lib/types/invoicing.ts';
+import { parseBillingCadence, parseConsultationGrouping } from '#lib/types/invoicing.ts';
 import type { Actions, PageServerLoad } from './$types';
 
 export type ClientRateRow = {

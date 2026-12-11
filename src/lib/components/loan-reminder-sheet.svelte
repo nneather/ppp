@@ -1,11 +1,11 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
-	import { Button } from '$lib/components/ui/button';
-	import { Input } from '$lib/components/ui/input';
-	import { Label } from '$lib/components/ui/label';
-	import * as Sheet from '$lib/components/ui/sheet';
-	import { EMAIL_VARIABLES } from '$lib/email/variables';
-	import type { LoanReminderModel } from '$lib/types/loans';
+	import { Button } from '#lib/components/ui/button/index.ts';
+	import { Input } from '#lib/components/ui/input/index.ts';
+	import { Label } from '#lib/components/ui/label/index.ts';
+	import * as Sheet from '#lib/components/ui/sheet/index.ts';
+	import { EMAIL_VARIABLES } from '#lib/email/variables.ts';
+	import type { LoanReminderModel } from '#lib/types/loans.ts';
 
 	let {
 		open = $bindable(false),
@@ -45,7 +45,7 @@
 					pending = true;
 					return async ({ update }) => {
 						pending = false;
-						await update();
+						await update({ navigate: false });
 					};
 				}}
 				class="mt-4 flex flex-col gap-3"
@@ -61,7 +61,7 @@
 					<Input id="reminder-subject" name="subject" bind:value={subject} />
 				</div>
 				{#if open}
-					{#await import('$lib/components/email-body-editor.svelte') then Editor}
+					{#await import('#lib/components/email-body-editor.svelte') then Editor}
 						<Editor.default bind:html onReady={(insert) => (insertToken = insert)} />
 					{/await}
 				{/if}

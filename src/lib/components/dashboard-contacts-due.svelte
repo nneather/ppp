@@ -1,12 +1,12 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
 	import { invalidate } from '$app/navigation';
-	import type { SubmitFunction } from '@sveltejs/kit';
-	import { Button } from '$lib/components/ui/button';
-	import { groupContactsDueByFrequency } from '$lib/contacts/due';
-	import { formatYmdMediumChicago } from '$lib/invoicing/chicago-date';
-	import type { ContactDueRow } from '$lib/types/contacts';
-	import { cn } from '$lib/utils';
+	import type { SubmitFunction } from '$app/forms';
+	import { Button } from '#lib/components/ui/button/index.ts';
+	import { groupContactsDueByFrequency } from '#lib/contacts/due.ts';
+	import { formatYmdMediumChicago } from '#lib/invoicing/chicago-date.ts';
+	import type { ContactDueRow } from '#lib/types/contacts.ts';
+	import { cn } from '#lib/utils.ts';
 
 	let {
 		contacts
@@ -30,7 +30,7 @@
 
 	const dueEnhance: SubmitFunction = () => {
 		return async ({ result, update }) => {
-			await update({ reset: false });
+			await update({ navigate: false, reset: false });
 			if (result.type === 'success') {
 				await invalidate('app:contacts:list');
 			}

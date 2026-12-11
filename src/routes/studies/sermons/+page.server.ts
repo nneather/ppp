@@ -1,12 +1,12 @@
 import { fail, redirect } from '@sveltejs/kit';
 import type { Actions, PageServerLoad } from './$types';
-import { loadSermonVenues, loadSermons, parseSermonListFilters } from '$lib/sermons/server/loaders';
+import { loadSermonVenues, loadSermons, parseSermonListFilters } from '#lib/sermons/server/loaders.ts';
 import {
 	createSermonAction,
 	createVenueAction,
 	softDeleteSermonAction,
 	updateSermonAction
-} from '$lib/sermons/server/actions';
+} from '#lib/sermons/server/actions.ts';
 
 export const load: PageServerLoad = async ({ locals, url, depends }) => {
 	const { user } = await locals.safeGetSession();

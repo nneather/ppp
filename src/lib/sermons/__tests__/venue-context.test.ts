@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { contextTypeForVenue, parseContextType } from '../venue-context';
-import type { ContextType } from '$lib/types/sermons';
+import type { ContextType } from '#lib/types/sermons.ts';
 
 describe('parseContextType', () => {
 	it('accepts the closed C/P/A enum', () => {

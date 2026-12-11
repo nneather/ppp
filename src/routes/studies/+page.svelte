@@ -1,7 +1,7 @@
 <script lang="ts">
-	import PageHeader from '$lib/components/page-header.svelte';
-	import { paperDisplayLead } from '$lib/studies/paper-display';
-	import { PAPER_STATUS_LABELS } from '$lib/types/classwork';
+	import PageHeader from '#lib/components/page-header.svelte';
+	import { paperDisplayLead } from '#lib/studies/paper-display.ts';
+	import { PAPER_STATUS_LABELS } from '#lib/types/classwork.ts';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();

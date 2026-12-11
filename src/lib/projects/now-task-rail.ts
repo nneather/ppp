@@ -2,7 +2,7 @@ import type {
 	ProjectFlatOption,
 	ProjectTaskSeriesView,
 	TaskZoneGroup
-} from '$lib/types/projects';
+} from '#lib/types/projects.ts';
 
 /** Lazy JSON for the desktop Now rail — not SW-cached (authenticated, must be fresh). */
 export const NOW_TASK_RAIL_JSON = '/tasks/now.json';

@@ -1,18 +1,18 @@
 <script lang="ts">
 	import { goto, invalidate } from '$app/navigation';
 	import { page } from '$app/state';
-	import PageHeader from '$lib/components/page-header.svelte';
-	import ScriptureIndexTable from '$lib/components/scripture-index-table.svelte';
-	import { Button } from '$lib/components/ui/button';
-	import { Input } from '$lib/components/ui/input/index.js';
-	import { Label } from '$lib/components/ui/label';
+	import PageHeader from '#lib/components/page-header.svelte';
+	import ScriptureIndexTable from '#lib/components/scripture-index-table.svelte';
+	import { Button } from '#lib/components/ui/button/index.ts';
+	import { Input } from '#lib/components/ui/input/index.js';
+	import { Label } from '#lib/components/ui/label/index.ts';
 	import {
 		SCRIPTURE_INDEX_MANAGE_PAGE_SIZE,
 		scriptureManageFiltersToSearchParams,
 		type ScriptureManageFilters
-	} from '$lib/library/scripture-index';
+	} from '#lib/library/scripture-index.ts';
 	import type { PageProps } from './$types';
-	import { cn } from '$lib/utils.js';
+	import { cn } from '#lib/utils.js';
 
 	let { data }: PageProps = $props();
 
@@ -61,8 +61,7 @@
 		if (merged.chapter != null && !Number.isInteger(merged.chapter)) merged.chapter = null;
 		const qs = scriptureManageFiltersToSearchParams(merged).toString();
 		void goto(`${page.url.pathname}${qs ? `?${qs}` : ''}`, {
-			keepFocus: true,
-			noScroll: true
+			reset: false
 		});
 	}
 

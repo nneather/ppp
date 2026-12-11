@@ -4,7 +4,7 @@
  * Per `.cursor/rules/library-module.mdc` (Session 3 — URL-param-as-source-of-
  * truth pattern): server `load` parses URL into a typed filter shape; the
  * page renders against `data.filters`; toggles call `pushFilters(next)` which
- * builds a new URL and `goto(target, { keepFocus: true, noScroll: true })`.
+ * builds a new URL and `goto(target, { reset: false })`.
  *
  * Originally lived inline at `src/routes/library/+page.server.ts`; lifted here
  * Session 5.5 so `/library/review/+page.server.ts` could reuse the same parser
@@ -13,9 +13,9 @@
  * pagination + `/library/books.json`.
  */
 
-import { BIBLE_BOOK_NAMES } from '$lib/library/bible-book-names';
-import { LANGUAGES, READING_STATUSES } from '$lib/types/library';
-import type { BookListFilters, Language, ReadingStatus } from '$lib/types/library';
+import { BIBLE_BOOK_NAMES } from '#lib/library/bible-book-names.ts';
+import { LANGUAGES, READING_STATUSES } from '#lib/types/library.ts';
+import type { BookListFilters, Language, ReadingStatus } from '#lib/types/library.ts';
 
 const BIBLE_BOOK_SET = new Set<string>(BIBLE_BOOK_NAMES);
 
@@ -93,7 +93,7 @@ export function bookListFiltersAreDefault(filters: BookListFilters): boolean {
  */
 export function bookListFiltersToSearchParams(
 	filters: BookListFilters,
-	currentUrl?: URL
+	currentUrl?: { readonly searchParams: Pick<URLSearchParams, 'get'> }
 ): URLSearchParams {
 	const keep = new URLSearchParams();
 	if (currentUrl) {
@@ -122,7 +122,7 @@ export function bookListFiltersToSearchParams(
  * `action="?/updateReadingStatus"` is query-relative, so the browser replaces
  * `?q=` (and every other facet) with only the action name.
  */
-export function libraryListFormAction(name: string, currentUrl: URL): string {
+export function libraryListFormAction(name: string, currentUrl: Pick<URL, 'search'>): string {
 	const params = new URLSearchParams(currentUrl.search);
 	for (const key of [...params.keys()]) {
 		if (key.startsWith('/')) params.delete(key);

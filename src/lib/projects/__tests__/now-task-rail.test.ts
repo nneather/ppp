@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { isNowTaskRailData, taskFormAction } from '$lib/projects/now-task-rail';
+import { isNowTaskRailData, taskFormAction } from '#lib/projects/now-task-rail.ts';
 
 describe('taskFormAction', () => {
 	it('uses the current page when prefix is empty', () => {

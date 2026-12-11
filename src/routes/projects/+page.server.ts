@@ -7,8 +7,8 @@ import {
 	flattenProjectTree,
 	loadProjectRows,
 	loadLatestHealth
-} from '$lib/projects/server/loaders';
-import { loadLinksByProject } from '$lib/projects/server/task-loaders';
+} from '#lib/projects/server/loaders.ts';
+import { loadLinksByProject } from '#lib/projects/server/task-loaders.ts';
 import {
 	saveWeeklyCheckinAction,
 	createProjectAction,
@@ -20,9 +20,9 @@ import {
 	updateProjectLinkAction,
 	deleteProjectLinkAction,
 	reorderProjectLinksAction
-} from '$lib/projects/server/actions';
-import { currentSundayChicago, parseYmd, sundayContaining } from '$lib/projects/week';
-import type { ProjectUpdateRow, LatestHealth } from '$lib/types/projects';
+} from '#lib/projects/server/actions.ts';
+import { currentSundayChicago, parseYmd, sundayContaining } from '#lib/projects/week.ts';
+import type { ProjectUpdateRow, LatestHealth } from '#lib/types/projects.ts';
 
 function parseWeekParam(raw: string | null): string {
 	const t = (raw ?? '').trim();

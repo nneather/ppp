@@ -3,11 +3,11 @@
 	import FileUp from '@lucide/svelte/icons/file-up';
 	import Loader2 from '@lucide/svelte/icons/loader-2';
 	import { enhance } from '$app/forms';
-	import ConfirmDialog from '$lib/components/confirm-dialog.svelte';
-	import { Button } from '$lib/components/ui/button';
-	import { Label } from '$lib/components/ui/label';
+	import ConfirmDialog from '#lib/components/confirm-dialog.svelte';
+	import { Button } from '#lib/components/ui/button/index.ts';
+	import { Label } from '#lib/components/ui/label/index.ts';
 	import type { PageProps } from './$types';
-	import type { SubmitFunction } from '@sveltejs/kit';
+	import type { SubmitFunction } from '$app/forms';
 
 	/** Soft cap — Goodreads exports with long reviews can be large; keep under Vercel body limits. */
 	const MAX_CSV_BYTES = 8 * 1024 * 1024;
@@ -65,7 +65,7 @@
 		fileError = null;
 		return async ({ update }) => {
 			try {
-				await update({ reset: false });
+				await update({ navigate: false, reset: false });
 			} finally {
 				previewPending = false;
 			}
@@ -83,7 +83,7 @@
 		applyPending = true;
 		return async ({ update }) => {
 			try {
-				await update({ reset: false });
+				await update({ navigate: false, reset: false });
 			} finally {
 				applyPending = false;
 				confirmOpen = false;

@@ -1,6 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { ymdInChicago } from '$lib/invoicing/chicago-date';
-import type { WeekSermon, WeekView, WeekendItemRow } from '$lib/types/weekends';
+import { ymdInChicago } from '#lib/invoicing/chicago-date.ts';
+import type { WeekSermon, WeekView, WeekendItemRow } from '#lib/types/weekends.ts';
 import {
 	addWeeks,
 	addDays,
@@ -12,7 +12,7 @@ import {
 	weekKeyFor,
 	weekKeyForEvent,
 	type BusyLevel
-} from '$lib/weekends/weeks';
+} from '#lib/weekends/weeks.ts';
 
 export const UPCOMING_WEEKS = 8;
 

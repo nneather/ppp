@@ -1,20 +1,21 @@
 <script lang="ts">
+	import { stayOnPage } from '#lib/forms/stay-on-page.ts';
 	import { enhance } from '$app/forms';
-	import type { SubmitFunction } from '@sveltejs/kit';
+	import type { SubmitFunction } from '$app/forms';
 	import FolderKanban from '@lucide/svelte/icons/folder-kanban';
 	import Plus from '@lucide/svelte/icons/plus';
 	import Trash2 from '@lucide/svelte/icons/trash-2';
-	import PageHeader from '$lib/components/page-header.svelte';
-	import { Button } from '$lib/components/ui/button';
-	import { Input } from '$lib/components/ui/input';
-	import { Label } from '$lib/components/ui/label';
-	import * as Select from '$lib/components/ui/select';
-	import ConfirmDialog from '$lib/components/confirm-dialog.svelte';
+	import PageHeader from '#lib/components/page-header.svelte';
+	import { Button } from '#lib/components/ui/button/index.ts';
+	import { Input } from '#lib/components/ui/input/index.ts';
+	import { Label } from '#lib/components/ui/label/index.ts';
+	import * as Select from '#lib/components/ui/select/index.ts';
+	import ConfirmDialog from '#lib/components/confirm-dialog.svelte';
 	import {
 		TASK_VIEW_MODES,
 		type TaskSavedView,
 		type TaskViewMode
-	} from '$lib/projects/task-views';
+	} from '#lib/projects/task-views.ts';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
@@ -94,7 +95,7 @@
 
 	const actionEnhance: SubmitFunction = () => {
 		return async ({ result, update }) => {
-			await update();
+			await update({ navigate: false });
 			if (result.type === 'success') {
 				cancelEditor();
 			}
@@ -132,7 +133,7 @@
 			<p class="text-sm text-muted-foreground">
 				Used when opening New Task with no project filter on <code class="text-xs">/tasks</code>.
 			</p>
-			<form method="POST" action="?/setDefaultTaskProject" use:enhance class="flex flex-col gap-3 sm:flex-row sm:items-end">
+			<form method="POST" action="?/setDefaultTaskProject" use:enhance={stayOnPage} class="flex flex-col gap-3 sm:flex-row sm:items-end">
 				<div class="min-w-0 flex-1 space-y-2">
 					<Label>Default project</Label>
 					<Select.Root
@@ -280,7 +281,7 @@
 	{/if}
 </div>
 
-<form bind:this={deleteFormEl} method="POST" action="?/deleteTaskSavedView" use:enhance class="hidden">
+<form bind:this={deleteFormEl} method="POST" action="?/deleteTaskSavedView" use:enhance={stayOnPage} class="hidden">
 	{#if deleteTarget}
 		<input type="hidden" name="id" value={deleteTarget.id} />
 	{/if}

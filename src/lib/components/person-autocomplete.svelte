@@ -1,11 +1,11 @@
 <script lang="ts">
 	import { tick } from 'svelte';
-	import { Input } from '$lib/components/ui/input/index.js';
-	import { cn } from '$lib/utils.js';
+	import { Input } from '#lib/components/ui/input/index.js';
+	import { cn } from '#lib/utils.js';
 	import UserPlus from '@lucide/svelte/icons/user-plus';
 	import X from '@lucide/svelte/icons/x';
-	import type { PersonRow } from '$lib/types/library';
-	import { filterPeople } from '$lib/library/person-search';
+	import type { PersonRow } from '#lib/types/library.ts';
+	import { filterPeople } from '#lib/library/person-search.ts';
 
 	/**
 	 * <PersonAutocomplete>
