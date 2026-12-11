@@ -25,6 +25,7 @@
 		isOwner,
 		attachedBookIds = [],
 		attachedEssayIds = [],
+		compact = false,
 		onAttached
 	}: {
 		shelves: SermonCommentaryShelf[];
@@ -35,6 +36,8 @@
 		isOwner: boolean;
 		attachedBookIds?: string[];
 		attachedEssayIds?: string[];
+		/** Papers: a parent already supplies the heading, so skip title and lead. */
+		compact?: boolean;
 		onAttached: () => void | Promise<void>;
 	} = $props();
 
@@ -177,8 +180,10 @@
 	);
 </script>
 
-<h2 class="text-sm font-semibold">Commentaries</h2>
-<p class="mt-0.5 text-xs text-muted-foreground">{lead}</p>
+{#if !compact}
+	<h2 class="text-sm font-semibold">Commentaries</h2>
+	<p class="mt-0.5 text-xs text-muted-foreground">{lead}</p>
+{/if}
 {#if concealedCount > 0}
 	<button
 		type="button"
@@ -232,7 +237,7 @@
 {/if}
 
 {#if displayShelves.length > 0}
-	<div class="mt-3 flex flex-col gap-2">
+	<div class={compact ? 'flex flex-col gap-2' : 'mt-3 flex flex-col gap-2'}>
 		{#each displayShelves as shelf (shelf.bibleBook)}
 			{@const parts = partitionCommentaryHits(shelf.commentaries)}
 			{@const visible = shelf.commentaries.filter((hit) => showDismissed || !rowConcealed(hit))}

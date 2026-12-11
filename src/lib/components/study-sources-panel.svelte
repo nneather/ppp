@@ -9,6 +9,7 @@
 	import PaperImportDialog from '$lib/components/paper-import-dialog.svelte';
 	import PaperSourceRow from '$lib/components/paper-source-row.svelte';
 	import PaperAddSourcePanel from '$lib/components/paper-add-source-panel.svelte';
+	import PaperFindSources from '$lib/components/paper-find-sources.svelte';
 	import PaperGroupHeader from '$lib/components/paper-group-header.svelte';
 	import SermonCommentaries from '$lib/components/sermon-commentaries.svelte';
 	import SystematicsOnPassage from '$lib/components/systematics-on-passage.svelte';
@@ -87,7 +88,7 @@
 		sectionCandidateCount?: number;
 		footnotePages?: Record<string, string>;
 		systematics: Promise<SystematicSetBlock[]>;
-		/** Sermon only. Topical shelves sit under systematic theologies. */
+		/** Topical shelves sit under systematic theologies; passage shelves sit above. */
 		topical?: boolean;
 		commentaryShelves?: Promise<{ shelves: SermonCommentaryShelf[]; error: string | null }>;
 		systematicsQuery?: {
@@ -537,7 +538,54 @@
 {/if}
 
 {#snippet commentariesSection()}
-	{#if parentKind === 'sermon' && commentaryShelves}
+	{#if parentKind === 'paper' && commentaryShelves}
+		<!-- Papers: one closed row. Shelves per Bible book open inside it. -->
+		{#await commentaryShelves}
+			<div
+				class="mt-4 flex items-center gap-2 rounded-lg border border-border bg-card px-4 py-3 text-sm"
+			>
+				<ChevronRightIcon class="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+				<span class="font-medium">Commentaries</span>
+				<span class="text-xs text-muted-foreground">Loading…</span>
+			</div>
+		{:then result}
+			{#if result.error}
+				<p class="mt-4 text-sm text-destructive" role="alert">{result.error}</p>
+			{:else if result.shelves.length > 0 || topical}
+				{@const total = result.shelves.reduce((n, shelf) => n + shelf.commentaries.length, 0)}
+				<details class="group mt-4 rounded-lg border border-border bg-card">
+					<summary
+						class="flex cursor-pointer list-none items-center gap-2 px-4 py-3 [&::-webkit-details-marker]:hidden"
+					>
+						<ChevronRightIcon
+							class="size-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-90"
+							aria-hidden="true"
+						/>
+						<span class="text-sm font-medium">Commentaries</span>
+						<span class="min-w-0 flex-1 truncate text-xs text-muted-foreground">
+							{result.shelves.map((shelf) => shelf.bibleBook).join(' · ')}
+						</span>
+						<span class="shrink-0 text-xs text-muted-foreground tabular-nums">{total}</span>
+					</summary>
+					<div class="border-t border-border px-3 py-3">
+						<SermonCommentaries
+							compact
+							shelves={result.shelves}
+							mode={topical ? 'add' : 'passage'}
+							{parentField}
+							{parentId}
+							{isOwner}
+							{attachedBookIds}
+							{attachedEssayIds}
+							onAttached={refresh}
+						/>
+					</div>
+				</details>
+			{/if}
+		{:catch}
+			<p class="mt-4 text-sm text-destructive">Could not load commentaries.</p>
+		{/await}
+	{:else if parentKind === 'sermon' && commentaryShelves}
 		<section class="mt-8">
 			{#await commentaryShelves}
 				<h2 class="text-sm font-semibold">Commentaries</h2>
@@ -593,11 +641,11 @@
 	{/if}
 {/snippet}
 
-{#if parentKind === 'sermon' && !topical}
+{#if !topical}
 	{@render commentariesSection()}
 {/if}
 {@render systematicsSection()}
-{#if parentKind === 'sermon' && topical}
+{#if topical}
 	{@render commentariesSection()}
 {/if}
 
@@ -623,6 +671,9 @@
 					<FolderInput class="size-4" />
 					Import sources
 				</Button>
+				{#if parentKind === 'paper'}
+					<PaperFindSources paperId={parentId} {attachedBookIds} {attachedEssayIds} onAdded={refresh} />
+				{/if}
 			{/if}
 			<label class="flex items-center gap-1.5 text-xs text-muted-foreground">
 				<input

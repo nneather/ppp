@@ -54,8 +54,8 @@ export type StudyWorkspace = {
 	/** Systematic theology index hits for the study's primary passage ([252]). */
 	systematics: Promise<SystematicSetBlock[]>;
 	/**
-	 * Commentary shelves for the sermon's primary Bible books.
-	 * Papers resolve empty. Streamed so the shelf does not block the page.
+	 * Commentary shelves for every primary Bible book on the sermon or paper.
+	 * Streamed so the shelf does not block the page.
 	 */
 	commentaryShelves: Promise<{ shelves: SermonCommentaryShelf[]; error: string | null }>;
 	notes: StudyNoteView[];
@@ -176,12 +176,11 @@ export async function loadStudyWorkspace(
 	const systematics = systematicsQuery
 		? loadSystematicsForPassage(supabase, systematicsQuery)
 		: Promise.resolve([] as SystematicSetBlock[]);
+	// Every Bible book on the study (all passages, not just the first).
+	const commentaryBooks = uniqueBibleBooks(ranges.map((range) => range.bibleBook));
 	const commentaryShelves =
-		parent.kind === 'sermon'
-			? loadCommentaryShelves(
-					supabase,
-					uniqueBibleBooks(ranges.map((range) => range.bibleBook))
-				)
+		commentaryBooks.length > 0 || parent.kind === 'sermon'
+			? loadCommentaryShelves(supabase, commentaryBooks)
 			: Promise.resolve({ shelves: [] as SermonCommentaryShelf[], error: null });
 
 	return {
