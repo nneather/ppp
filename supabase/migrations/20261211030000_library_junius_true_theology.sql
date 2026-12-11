@@ -1,6 +1,6 @@
 -- library_junius_true_theology: not-owned add (decision 356)
 -- Junius, A Treatise on True Theology, trans. Noe (Reformation Heritage Books, 2014).
--- Parker confirmed in chat; owned = false. Idempotent by natural keys.
+-- Parker confirmed in chat; owned = false. Idempotent by natural keys. title_sort_key is generated.
 
 INSERT INTO public.people (first_name, middle_name, last_name, aliases, created_by)
 SELECT v.first_name, v.middle_name, v.last_name, v.aliases, 'a14833c9-459e-4667-aef3-dae698734f6d'::uuid
@@ -19,14 +19,13 @@ WHERE NOT EXISTS (
 INSERT INTO public.books (
 	title, subtitle, publisher, publisher_id, publisher_location, year, original_year, isbn,
 	page_count, genre, work_type, language, reading_status, needs_review, owned,
-	title_sort_key, personal_notes, created_by
+	personal_notes, created_by
 )
 SELECT
 	'A Treatise on True Theology', 'With the Life of Franciscus Junius',
 	'Reformation Heritage Books', '97a8412b-85e5-4be8-ab62-8fcfb59be7fe'::uuid, 'Grand Rapids, MI',
 	2014, 1594, '9781601783417',
 	247, 'Systematic Theology', 'monograph', 'english', 'unread', false, false,
-	'treatise on true theology',
 	'Cited pp. 164–165. Companion: http://www.juniusinstitute.org/companion/junius_de_vera/ — Latin original De vera theologia (Leiden, 1594). Intro by Willem J. van Asselt; foreword by Richard A. Muller.',
 	'a14833c9-459e-4667-aef3-dae698734f6d'::uuid
 WHERE NOT EXISTS (
