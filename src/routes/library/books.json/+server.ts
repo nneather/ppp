@@ -1,6 +1,7 @@
 import { error, json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
-import { loadBookListFiltered, loadEssaySearchHits } from '$lib/library/server/loaders';
+import { loadBookListFiltered } from '$lib/library/server/loaders';
+import { countEssayMatches } from '$lib/library/server/essay-search';
 import { parseBookListFilters } from '$lib/library/server/url-params';
 import { LIBRARY_PAGE_SIZE } from '$lib/types/library';
 
@@ -19,16 +20,16 @@ export const GET: RequestHandler = async ({ url, locals }) => {
 		limit: LIBRARY_PAGE_SIZE,
 		offset
 	});
-	// Essay hits only on the first page of a keyword search (not on infinite-scroll chunks).
-	const essayHitsPromise =
+	// Contents matches are only counted (for the "search inside books" hint), on the first page of a keyword search.
+	const essayMatchPromise =
 		offset === 0 && q.length > 0
-			? loadEssaySearchHits(supabase, q)
-			: Promise.resolve([]);
+			? countEssayMatches(supabase, q, { includeUnowned: filters.includeUnowned === true })
+			: Promise.resolve(0);
 
-	const [{ books, filteredCount }, essayHits] = await Promise.all([
+	const [{ books, filteredCount }, essayMatchCount] = await Promise.all([
 		booksPromise,
-		essayHitsPromise
+		essayMatchPromise
 	]);
 
-	return json({ books, filteredCount, essayHits });
+	return json({ books, filteredCount, essayMatchCount });
 };

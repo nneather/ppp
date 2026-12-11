@@ -38,9 +38,9 @@
 		BookListFilters,
 		PersonRow,
 		Genre,
-		BookListRow,
-		EssaySearchHit
+		BookListRow
 	} from '$lib/types/library';
+	import { essaySearchHref } from '$lib/library/essay-search';
 	import {
 		bookListFiltersToSearchParams,
 		libraryListFormAction
@@ -77,7 +77,7 @@
 	const filters = $derived<BookListFilters>(clientFilters ?? data.filters);
 
 	let loadedBooks = $state<BookListRow[]>([]);
-	let essayHits = $state<EssaySearchHit[]>([]);
+	let essayMatchCount = $state(0);
 	let clientFilteredCount = $state<number | null>(null);
 	let loadingMore = $state(false);
 	let loadMoreError = $state<string | null>(null);
@@ -89,10 +89,10 @@
 	$effect(() => {
 		void data.books;
 		void data.filters;
-		void data.essayHits;
+		void data.essayMatchCount;
 		clientFilters = null;
 		loadedBooks = [...data.books];
-		essayHits = [...(data.essayHits ?? [])];
+		essayMatchCount = data.essayMatchCount ?? 0;
 		clientFilteredCount = null;
 		loadMoreError = null;
 		listFetchError = null;
@@ -114,7 +114,7 @@
 	async function fetchBooksPage(
 		next: BookListFilters,
 		offset: number
-	): Promise<{ books: BookListRow[]; filteredCount: number; essayHits: EssaySearchHit[] }> {
+	): Promise<{ books: BookListRow[]; filteredCount: number; essayMatchCount: number }> {
 		const q = bookListFiltersToSearchParams(next, page.url);
 		if (offset > 0) q.set('offset', String(offset));
 		const res = await fetch(`/library/books.json?${q.toString()}`);
@@ -122,12 +122,12 @@
 		const body = (await res.json()) as {
 			books: BookListRow[];
 			filteredCount: number;
-			essayHits?: EssaySearchHit[];
+			essayMatchCount?: number;
 		};
 		return {
 			books: body.books,
 			filteredCount: body.filteredCount,
-			essayHits: body.essayHits ?? []
+			essayMatchCount: body.essayMatchCount ?? 0
 		};
 	}
 
@@ -151,11 +151,11 @@
 			const {
 				books,
 				filteredCount: count,
-				essayHits: nextEssayHits
+				essayMatchCount: nextEssayMatchCount
 			} = await fetchBooksPage(next, 0);
 			if (seq !== listFetchSeq) return;
 			loadedBooks = books;
-			essayHits = nextEssayHits;
+			essayMatchCount = nextEssayMatchCount;
 			clientFilteredCount = count;
 			loadMoreError = null;
 		} catch {
@@ -796,8 +796,26 @@
 	</span>
 {/snippet}
 
+{#snippet essayMatchHint()}
+	{#if essayMatchCount > 0 && filters.q?.trim()}
+		<a
+			href={essaySearchHref({ q: filters.q, includeUnowned: filters.includeUnowned === true })}
+			class="mb-4 flex items-center gap-2 rounded-lg border border-border bg-muted/40 px-3 py-2 text-sm text-foreground transition-colors hover:border-ring/50"
+		>
+			<Search class="size-4 shrink-0 text-muted-foreground" />
+			<span>
+				{essayMatchCount.toLocaleString()}
+				{essayMatchCount === 1 ? 'article also matches' : 'articles also match'} — search inside books →
+			</span>
+		</a>
+	{/if}
+{/snippet}
+
 {#snippet libraryListActions()}
 	<div class="hidden w-max max-w-full md:flex md:flex-wrap md:items-center md:justify-end md:gap-2">
+		<Button variant="outline" href="/library/search">
+			<Search class="size-4" /> Search inside books
+		</Button>
 		<Button variant="outline" href="/library/search-passage">
 			<Search class="size-4" /> Search passage
 		</Button>
@@ -1055,7 +1073,7 @@
 	{/if}
 
 	<div class="mt-6 min-w-0">
-			{#if data.totalCount === 0 && loadedBooks.length === 0 && essayHits.length === 0 && !listFetchPending}
+			{#if data.totalCount === 0 && loadedBooks.length === 0 && !listFetchPending}
 				<div class="rounded-xl border border-dashed border-border p-8 text-center">
 					<BookOpen class="mx-auto size-8 text-muted-foreground" />
 					<p class="mt-3 text-sm text-muted-foreground">No books yet. Add one to get started.</p>
@@ -1063,59 +1081,19 @@
 						<Plus class="size-4" /> Add book
 					</Button>
 				</div>
-			{:else if filteredCount === 0 && loadedBooks.length === 0 && essayHits.length === 0 && !listFetchPending}
+			{:else if filteredCount === 0 && loadedBooks.length === 0 && !listFetchPending}
 				<div class="rounded-xl border border-dashed border-border p-8 text-center">
 					<Search class="mx-auto size-8 text-muted-foreground" />
 					<p class="mt-3 text-sm text-muted-foreground">
 						No books match these filters.
 					</p>
+					<div class="mt-4 text-left">{@render essayMatchHint()}</div>
 					<Button variant="outline" class="mt-4" onclick={clearAll}>
 						Clear filters
 					</Button>
 				</div>
 			{:else}
-				{#if essayHits.length > 0}
-					<section class="mb-6" aria-label="Articles in volumes">
-						<h2 class="text-sm font-semibold tracking-tight text-foreground">
-							Articles in volumes
-							<span class="ml-1 font-normal text-muted-foreground">({essayHits.length})</span>
-						</h2>
-						<ul class="mt-2 flex flex-col gap-2">
-							{#each essayHits as hit (hit.id)}
-								<li>
-									<a
-										href={`/library/books/${hit.parent_book_id}#essay-${hit.id}`}
-										data-sveltekit-preload-data="hover"
-										class="block rounded-xl border border-border bg-card px-3 py-2.5 text-card-foreground transition-colors hover:border-ring/50"
-									>
-										<p class="text-sm font-medium leading-snug text-foreground">
-											{hit.essay_title}
-										</p>
-										{#if hit.authors_label}
-											<p class="mt-0.5 truncate text-xs text-muted-foreground">
-												{hit.authors_label}
-											</p>
-										{/if}
-										<p class="mt-0.5 truncate text-xs text-muted-foreground">
-											in
-											<span class="text-foreground/80">
-												{hit.parent_book_title?.trim() || '(untitled volume)'}
-											</span>
-											{#if hit.page_start != null}
-												<span class="text-muted-foreground">
-													· p.
-													{hit.page_end != null && hit.page_end !== hit.page_start
-														? `${hit.page_start}–${hit.page_end}`
-														: hit.page_start}
-												</span>
-											{/if}
-										</p>
-									</a>
-								</li>
-							{/each}
-						</ul>
-					</section>
-				{/if}
+				{@render essayMatchHint()}
 
 				{#if selectedCount > 0}
 					<div
@@ -1143,11 +1121,6 @@
 					</div>
 				{/if}
 
-				{#if essayHits.length > 0 && loadedBooks.length > 0}
-					<h2 class="mb-2 text-sm font-semibold tracking-tight text-foreground">Books</h2>
-				{:else if essayHits.length > 0 && loadedBooks.length === 0}
-					<p class="mb-4 text-sm text-muted-foreground">No matching books — articles above.</p>
-				{/if}
 
 				{#if loadedBooks.length > 0}
 				<!-- Mobile cards -->
