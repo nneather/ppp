@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
 	import { page } from '$app/state';
+	import { onMount } from 'svelte';
 	import PageHeader from '$lib/components/page-header.svelte';
 	import * as Sheet from '$lib/components/ui/sheet';
 	import { Button } from '$lib/components/ui/button';
@@ -15,7 +16,8 @@
 		formatSundayLong,
 		formatWeekSpan,
 		formatWeekend,
-		groupByMonth
+		groupByMonth,
+		isSunday
 	} from '$lib/weekends/weeks';
 	import { cn } from '$lib/utils';
 	import type { PageProps } from './$types';
@@ -65,6 +67,12 @@
 		editingId = null;
 		sheetOpen = true;
 	}
+
+	// Deep link: /weekends?week=2026-11-15 opens that week.
+	onMount(() => {
+		const key = page.url.searchParams.get('week');
+		if (key && isSunday(key)) openWeek(key);
+	});
 
 	const submitKeepOpen = () => {
 		pending = true;

@@ -25,10 +25,7 @@ export const load: PageServerLoad = async ({ locals, url, depends }) => {
 };
 
 /** Owner-only module: RLS enforces it; this gives a clear message instead of a silent no-op. */
-async function requireOwner(
-	locals: App.Locals,
-	kind: WeekendActionKind
-) {
+async function requireOwner(locals: App.Locals, kind: WeekendActionKind) {
 	const { user } = await locals.safeGetSession();
 	if (!user) return { error: fail(401, { kind, message: 'Unauthorized' }) };
 	const { data } = await locals.supabase
