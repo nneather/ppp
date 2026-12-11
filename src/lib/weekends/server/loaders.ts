@@ -54,13 +54,15 @@ async function fetchSermons(
 		console.error('[weekends] sermons', error);
 		return [];
 	}
-	return ((data ?? []) as unknown as {
-		id: string;
-		preached_on: string;
-		topic: string | null;
-		passage_display: string | null;
-		sermon_venues: { name: string } | { name: string }[] | null;
-	}[]).map((r) => {
+	return (
+		(data ?? []) as unknown as {
+			id: string;
+			preached_on: string;
+			topic: string | null;
+			passage_display: string | null;
+			sermon_venues: { name: string } | { name: string }[] | null;
+		}[]
+	).map((r) => {
 		const v = Array.isArray(r.sermon_venues) ? r.sermon_venues[0] : r.sermon_venues;
 		return {
 			id: r.id,
@@ -111,7 +113,10 @@ export function buildWeekViews(
 		const items = (row?.weekend_items ?? [])
 			.filter((i) => i.deleted_at == null)
 			.sort((a, b) => a.sort_order - b.sort_order || a.text.localeCompare(b.text))
-			.map(({ deleted_at: _d, ...rest }) => ({ ...rest, whole_weekend: rest.whole_weekend ?? false }));
+			.map(({ deleted_at: _d, ...rest }) => ({
+				...rest,
+				whole_weekend: rest.whole_weekend ?? false
+			}));
 		const weekSermons = sermonsByWeek.get(week_of) ?? [];
 		const auto_level = busyLevel(items, { sunday: week_of, sermons: weekSermons });
 		const raw = row?.busy_override ?? null;
@@ -126,8 +131,7 @@ export function buildWeekViews(
 			auto_level,
 			override,
 			level: override ?? auto_level,
-			no_data:
-				row == null && weekSermons.length === 0 && (firstWeek == null || week_of < firstWeek)
+			no_data: row == null && weekSermons.length === 0 && (firstWeek == null || week_of < firstWeek)
 		};
 	});
 }

@@ -209,8 +209,10 @@
 								{#if w.sermons.length > 0}
 									<span
 										class="absolute top-0.5 right-0.5 text-[0.55rem] leading-none font-bold opacity-80"
-										aria-hidden="true">S</span
+										aria-hidden="true"
 									>
+										S
+									</span>
 								{/if}
 								{#if w.override}
 									<span
@@ -247,8 +249,8 @@
 			</span>
 		{/if}
 		<span class="w-full">
-			Busy = two firm plans, or one firm plan that takes the whole weekend. Light = one plan or
-			only maybes. S = sermon. Dot = set by hand.
+			Busy = two firm plans, or one firm plan that takes the whole weekend. Light = one plan or only
+			maybes. S = sermon. Dot = set by hand.
 		</span>
 	</div>
 
@@ -269,8 +271,11 @@
 						</span>
 						<span class="min-w-0 flex-1 text-sm">
 							{#if w.sermons.length > 0}
-								{#each w.sermons as sm (sm.id)}<span class="font-medium">S: {sermonLabel(sm)}</span
-									>{#if w.items.length > 0}<span class="text-muted-foreground"> · </span>{/if}{/each}
+								{#each w.sermons as sm (sm.id)}<span class="font-medium">
+										S: {sermonLabel(sm)}
+									</span>{#if w.items.length > 0}<span class="text-muted-foreground">
+											·
+										</span>{/if}{/each}
 							{/if}
 							{#if w.items.length === 0 && w.sermons.length === 0}
 								<span class="text-muted-foreground">Open</span>
@@ -279,7 +284,9 @@
 										class={cn(it.is_tentative && 'text-muted-foreground italic')}
 									>
 										{it.text}
-									</span>{#if i < w.items.filter((x) => !w.merged_item_ids.includes(x.id)).length - 1}<span class="text-muted-foreground">
+									</span>{#if i < w.items.filter((x) => !w.merged_item_ids.includes(x.id)).length - 1}<span
+											class="text-muted-foreground"
+										>
 											·
 										</span>{/if}{/each}
 							{/if}
@@ -354,10 +361,13 @@
 								>
 									<span
 										class="rounded bg-foreground px-1.5 py-0.5 text-[0.65rem] font-bold text-background"
-										>S</span
 									>
+										S
+									</span>
 									<span class="min-w-0 flex-1">{sermonLabel(sm)}</span>
-									<span class="text-xs text-muted-foreground tabular-nums">{sm.preached_on.slice(5)}</span>
+									<span class="text-xs text-muted-foreground tabular-nums">
+										{sm.preached_on.slice(5)}
+									</span>
 								</a>
 							</li>
 						{/each}
@@ -440,10 +450,14 @@
 									>
 										{it.text}
 										{#if !it.is_tentative && isWholeWeekend(it, selected.week_of)}
-											<span class="ml-1 text-xs text-muted-foreground not-italic">· whole weekend</span>
+											<span class="ml-1 text-xs text-muted-foreground not-italic">
+												· whole weekend
+											</span>
 										{/if}
 										{#if selected.merged_item_ids.includes(it.id)}
-											<span class="ml-1 text-xs text-muted-foreground not-italic">· same as sermon</span>
+											<span class="ml-1 text-xs text-muted-foreground not-italic">
+												· same as sermon
+											</span>
 										{/if}
 									</span>
 									{#if data.isOwner}

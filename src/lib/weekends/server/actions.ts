@@ -153,7 +153,8 @@ export async function setOverrideAction(supabase: SupabaseClient, fd: FormData, 
 	const weekOf = str(fd, 'week_of');
 	if (!isSunday(weekOf)) return bad(kind, 'Pick a week.');
 	const raw = str(fd, 'level');
-	if (!['auto', 'open', 'light', 'busy'].includes(raw)) return bad(kind, 'Pick a level.', { weekOf });
+	if (!['auto', 'open', 'light', 'busy'].includes(raw))
+		return bad(kind, 'Pick a level.', { weekOf });
 	const week = await ensureWeek(supabase, weekOf, userId);
 	if ('error' in week) return fail(500, { kind, weekOf, message: week.error });
 	const { error } = await supabase

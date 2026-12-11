@@ -60,12 +60,17 @@ export function venueKeyword(venue: string | null): string | null {
 }
 
 /**
- * True when a list item is the same event as a sermon row on that week
- * ("Mt. Zion (Mark 9:2-13)" vs a sermon at Mt. Zion Presbyterian).
+ * True when a list item is the same event as a sermon row on that week:
+ * it names the sermon's church ("Mt. Zion (Mark 9:2-13)" vs Mt. Zion
+ * Presbyterian; consonant match so "Grandcoate" = "Grandcote"), or it is a
+ * preaching note ("Preach", "Preaching").
  */
 export function itemMatchesSermon(item: WeekItemLike, sermon: WeekSermonLike): boolean {
+	if (!item.text) return false;
+	// "Preach", "Preaching", "Presbytery Preach": the list's note for the sermon itself.
+	if (/\bpreach/i.test(item.text)) return true;
 	const key = venueKeyword(sermon.venue_name);
-	if (!key || !item.text) return false;
+	if (!key) return false;
 	const k = skeleton(key);
 	if (!k) return false;
 	const text = item.text.replace(/\([^)]*\)/g, ' ');

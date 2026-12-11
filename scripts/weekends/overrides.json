@@ -1,5 +1,5 @@
 {
-	"_about": "Hand-split lines the generic parser can't read safely, keyed by the date as written on the list (YYYY-MM-DD). Every word of the original line is kept. Decision 369.",
+	"_about": "Hand-split lines the generic parser can't read safely, keyed by the date as written on the list (YYYY-MM-DD). Every word of the original line is kept, except that 2022\u0027s W) prefix is written Work: (Parker: it meant Work; decision 370). Decision 369.",
 	"2025-02-08": [{ "text": "MNA Readiness" }, { "text": "Super Bowl" }],
 	"2025-03-15": [
 		{ "text": "Spring Break" },
@@ -41,6 +41,12 @@
 		{ "text": "Housemoot" },
 		{ "text": "Old Orchard Presbyterian Church" }
 	],
+	"2022-06-18": [{ "text": "Work: Epicnic" }],
+	"2022-06-25": [{ "text": "Work: artwork?" }],
+	"2022-07-16": [{ "text": "Work: Work at House" }, { "text": "Pack Garage" }],
+	"2022-07-30": [{ "text": "Work: Move" }, { "text": "Pack all else" }],
+	"2022-08-13": [{ "text": "Work: Wisconsin State Fair" }],
+	"2022-08-27": [{ "text": "Work: For Dane" }, { "text": "Aug 29 MN Fair", "is_tentative": true }],
 	"2022-06-04": [
 		{ "text": "Catudal's at Epic" },
 		{ "text": "Ricky Pancakes & Matt's last Sunday" }
