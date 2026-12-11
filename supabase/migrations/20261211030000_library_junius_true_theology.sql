@@ -6,7 +6,7 @@ INSERT INTO public.people (first_name, middle_name, last_name, aliases, created_
 SELECT v.first_name, v.middle_name, v.last_name, v.aliases, 'a14833c9-459e-4667-aef3-dae698734f6d'::uuid
 FROM (VALUES
 	('Franciscus', NULL, 'Junius', ARRAY['François du Jon', 'Franciscus Junius the Elder']::text[]),
-	('David', 'C.', 'Noe', NULL::text[])
+	('David', 'C.', 'Noe', '{}'::text[])
 ) AS v(first_name, middle_name, last_name, aliases)
 WHERE NOT EXISTS (
 	SELECT 1 FROM public.people p
