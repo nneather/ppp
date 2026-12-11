@@ -3,7 +3,10 @@
  * `Virgil · trans. John Dryden`, `Plato · trans. Benjamin Jowett`, or just
  * `trans. Edward William Lane` when the piece has no recorded author.
  */
-export function essayCreditsLabel(authorLabels: string[], translatorLabels: string[]): string | null {
+export function essayCreditsLabel(
+	authorLabels: string[],
+	translatorLabels: string[]
+): string | null {
 	const authors = authorLabels.map((s) => s.trim()).filter((s) => s.length > 0);
 	const translators = translatorLabels.map((s) => s.trim()).filter((s) => s.length > 0);
 	const authorPart = authors.length > 0 ? authors.join(', ') : null;
