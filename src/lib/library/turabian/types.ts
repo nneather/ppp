@@ -57,6 +57,15 @@ export type BookCitationInput = {
 	 * series_name/abbr may still be present for UI.
 	 */
 	series_include_in_citation?: boolean;
+	/**
+	 * Numbered series that a whole multi-volume set belongs to (Calvin's
+	 * Institutes, McNeill/Battles = LCC 20–21). Printed in place of the
+	 * set-series segment: note "LCC 20–21", bibliography "Library of
+	 * Christian Classics 20–21" ([362]).
+	 */
+	parent_series_name?: string | null;
+	parent_series_abbreviation?: string | null;
+	parent_series_numbers?: string | null;
 	volume_number: string | null;
 	genre: string | null;
 	work_type: WorkType;
@@ -100,6 +109,9 @@ export function bookDetailToCitationInput(book: BookDetail): BookCitationInput {
 		series_name: book.series_name,
 		series_abbreviation: book.series_abbreviation,
 		series_include_in_citation: book.series_include_in_citation !== false,
+		parent_series_name: book.parent_series_name ?? null,
+		parent_series_abbreviation: book.parent_series_abbreviation ?? null,
+		parent_series_numbers: book.parent_series_numbers ?? null,
 		volume_number: book.volume_number,
 		genre: book.genre,
 		work_type: book.work_type,

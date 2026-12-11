@@ -230,6 +230,13 @@ export type BookDetail = {
 	series_abbreviation: string | null;
 	/** From `series.include_in_citation`; gates Turabian series segment ([142]). */
 	series_include_in_citation: boolean;
+	/**
+	 * Set-series that sits inside a numbered series (Calvin McNeill/Battles = LCC 20–21).
+	 * From `series.parent_series_*`; null when the series has no parent ([362]).
+	 */
+	parent_series_name?: string | null;
+	parent_series_abbreviation?: string | null;
+	parent_series_numbers?: string | null;
 	/** Raw per-book override; null means fall back to series abbr. */
 	citation_abbreviation: string | null;
 	volume_number: string | null;

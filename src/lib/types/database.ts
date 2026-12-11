@@ -3223,6 +3223,9 @@ export type Database = {
           deleted_at: string | null
           id: string
           include_in_citation: boolean
+          parent_series_abbreviation: string | null
+          parent_series_name: string | null
+          parent_series_numbers: string | null
           name: string
           updated_at: string
         }
@@ -3233,6 +3236,9 @@ export type Database = {
           deleted_at?: string | null
           id?: string
           include_in_citation?: boolean
+          parent_series_abbreviation?: string | null
+          parent_series_name?: string | null
+          parent_series_numbers?: string | null
           name: string
           updated_at?: string
         }
@@ -3243,6 +3249,9 @@ export type Database = {
           deleted_at?: string | null
           id?: string
           include_in_citation?: boolean
+          parent_series_abbreviation?: string | null
+          parent_series_name?: string | null
+          parent_series_numbers?: string | null
           name?: string
           updated_at?: string
         }
