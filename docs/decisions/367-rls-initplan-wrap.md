@@ -1,4 +1,4 @@
-# 367 — RLS initplan speedup (PROPOSED — awaiting independent review, not applied)
+# 367 — RLS initplan speedup (APPLIED 2026-12-11)
 
 **Date:** 2026-12-11
 **Module:** platform / database (RLS)
@@ -12,7 +12,7 @@ search spend most of their time in this per-row overhead (0.5–3 s average per 
 
 ## Change (performance only; same rules, same results)
 
-`supabase/migrations/20261211090000_rls_initplan_wrap.sql`: 145 `ALTER POLICY` statements (public + storage)
+`supabase/migrations/20261211142221_rls_initplan_wrap.sql`: 145 `ALTER POLICY` statements (public + storage)
 that wrap each helper call as `(SELECT public.app_is_owner())`. Postgres then evaluates it once per query
 (an "InitPlan"). No policy is added, removed or renamed; commands, roles and PERMISSIVE flags are untouched
 (`ALTER POLICY` without `TO` keeps them). No GRANT/REVOKE, no auth settings, no function changes.
@@ -33,9 +33,21 @@ Regenerated from live `pg_policies` on 2026-12-11 (145 policies, same as in 364)
      anon unchanged at ~6 ms). Earlier spot check: owned-books count 524 ms → 2.3 ms.
    - Afterwards prod was re-checked: 0 policies wrapped, no migration recorded, so the dry run left nothing behind.
 
-## What a reviewer should check
+## Review and apply
 
-- `node scripts/rls-initplan/rls-initplan.mjs verify scripts/rls-initplan/policies-before.json supabase/migrations/20261211090000_rls_initplan_wrap.sql` prints PASS.
+- Independent review PASSED at commit `2229b7c` (145/145 match live once wrappers are stripped; every wrapped
+  function is STABLE with constant arguments; migration is ALTER POLICY only; CI green). Owner approved applying.
+- Pre-apply (2026-12-11 ~08:20 CT): live `pg_policies` identical to `policies-before.json` (145, none changed);
+  `verify-in-transaction.sql` re-run → PASS, including all 10 `storage.objects` policies (no "must be owner" error
+  as `postgres`); app connections idle.
+- Applied via `apply_migration` as `20261211142221_rls_initplan_wrap` (08:22 CT). Post-apply: 145/145 policies wrapped.
+- Smoke (as Parker, read-only): owned books 1,588 in 20 ms (was 524 ms); Romans 8 scripture search 598 refs in
+  127 ms; people "B…" 253 in 21 ms; Gold and Pearls paper 85 sources in 10 ms; 43 sermons; 26 scripture images
+  visible in storage. Live site `/`, `/library`, `/login` return 200.
+
+## What a reviewer should check (kept for reference)
+
+- `node scripts/rls-initplan/rls-initplan.mjs verify scripts/rls-initplan/policies-before.json supabase/migrations/20261211142221_rls_initplan_wrap.sql` prints PASS.
 - Re-run `verify-in-transaction.sql` just before applying (expects `"result":"PASS"`); if policies changed
   since the snapshot, regenerate first.
 - Only helper **calls** are wrapped. The helpers are `SECURITY DEFINER` and `STABLE`, take no per-row
@@ -43,7 +55,7 @@ Regenerated from live `pg_policies` on 2026-12-11 (145 policies, same as in 364)
   evaluating once per query is semantically the same.
 - `ALTER POLICY` takes a brief table lock; apply when the app is idle.
 
-## After approval
+## After approval (done)
 
 1. Apply with `apply_migration` (name `rls_initplan_wrap`), rename the repo file to the version prod assigns.
 2. Smoke test: library list, people picker, `/library/search`, a sermon/paper page, a storage image.
