@@ -45,6 +45,9 @@ export type BavinckParseResult = {
 	duplicateHits: number;
 };
 
+/** Last chapter of books that an index line can run out of. */
+const LAST_CHAPTER: Record<string, number> = { '1 Kings': 22 };
+
 type Passage = {
 	chapter_start: number;
 	verse_start: number | null;
@@ -52,6 +55,8 @@ type Passage = {
 	verse_end: number | null;
 	notes: string[];
 	needsReview: boolean;
+	/** A range that continues into the next book: `17–2 Kings 13`. */
+	spill?: { book: string; chapter: number };
 };
 
 export function parseBavinckParagraphs(paras: readonly string[]): BavinckParseResult {
@@ -113,6 +118,20 @@ export function parseBavinckParagraphs(paras: readonly string[]): BavinckParseRe
 				review_note: notes.length > 0 ? notes.join('; ') : null,
 				needs_review: p.needsReview
 			});
+			if (p.spill) {
+				rows.push({
+					bible_book: p.spill.book,
+					chapter_start: 1,
+					verse_start: null,
+					chapter_end: p.spill.chapter,
+					verse_end: null,
+					volume: hit.volume,
+					page_start: hit.pageStart,
+					page_end: hit.pageEnd,
+					review_note: notes.join('; ') || null,
+					needs_review: true
+				});
+			}
 		}
 	}
 	return { rows, failures, duplicateHits };
@@ -147,17 +166,27 @@ function parsePassage(
 	book: string,
 	raw: string
 ): { ok: true; passage: Passage } | { ok: false; reason: string } {
-	let core = raw.trim();
-	const notes: string[] = [];
-	let needsReview = false;
+	// 1 Kings "17–2 Kings 13": runs into the next book. Two rows, both flagged.
+	const cross = raw.trim().match(new RegExp(`^(\\d+)${DASH}(\\d?\\s?[A-Z][A-Za-z]+)\\s+(\\d+)$`));
+	if (!cross) return parsePassageInner(book, raw, [], false);
+	const next = cross[2]!.trim();
+	const last = LAST_CHAPTER[book];
+	if (!last || !KNOWN_BOOKS.has(next)) return { ok: false, reason: `cross-book range ${raw}` };
+	const res = parsePassageInner(book, `${cross[1]}\u2013${last}`, [raw.trim()], true);
+	if (!res.ok) return res;
+	return {
+		ok: true,
+		passage: { ...res.passage, spill: { book: next, chapter: Number(cross[3]) } }
+	};
+}
 
-	// 1 Kings "17–2 Kings 13": runs past the book. Keep to chapter 17 on, flag it.
-	const cross = core.match(new RegExp(`^(\\d+)${DASH}(\\d?\\s?[A-Z][A-Za-z]+)\\s+(\\d+)$`));
-	if (cross) {
-		notes.push(core);
-		needsReview = true;
-		core = cross[1]!;
-	}
+function parsePassageInner(
+	book: string,
+	raw: string,
+	notes: string[],
+	needsReview: boolean
+): { ok: true; passage: Passage } | { ok: false; reason: string } {
+	let core = raw.trim();
 
 	const tag = core.match(/^(.*?)\s*(MT|LXX)$/);
 	if (tag) {

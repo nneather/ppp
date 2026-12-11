@@ -40,3 +40,25 @@ describe('parseBavinckParagraphs', () => {
 		expect(parseHit('9.12').ok).toBe(false);
 	});
 });
+
+describe('cross-book ranges', () => {
+	it('splits 1 Kings 17–2 Kings 13 into two flagged rows on the same page', () => {
+		const r = parseBavinckParagraphs(['1 Kings', '17–2 Kings 13\t1.338']);
+		expect(r.failures).toEqual([]);
+		expect(r.rows).toHaveLength(2);
+		expect(r.rows[0]).toMatchObject({
+			bible_book: '1 Kings',
+			chapter_start: 17,
+			chapter_end: 22,
+			page_start: '338',
+			needs_review: true
+		});
+		expect(r.rows[1]).toMatchObject({
+			bible_book: '2 Kings',
+			chapter_start: 1,
+			chapter_end: 13,
+			page_start: '338',
+			needs_review: true
+		});
+	});
+});
