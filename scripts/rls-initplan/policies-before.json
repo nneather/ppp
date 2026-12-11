@@ -1,0 +1,1452 @@
+[
+ {
+  "schemaname": "public",
+  "tablename": "ancient_texts",
+  "policyname": "ancient_texts_owner_insert",
+  "permissive": "PERMISSIVE",
+  "roles": "{public}",
+  "cmd": "INSERT",
+  "qual": null,
+  "with_check": "app_is_owner()"
+ },
+ {
+  "schemaname": "public",
+  "tablename": "ancient_texts",
+  "policyname": "ancient_texts_owner_update",
+  "permissive": "PERMISSIVE",
+  "roles": "{public}",
+  "cmd": "UPDATE",
+  "qual": "app_is_owner()",
+  "with_check": "app_is_owner()"
+ },
+ {
+  "schemaname": "public",
+  "tablename": "ancient_texts",
+  "policyname": "ancient_texts_select",
+  "permissive": "PERMISSIVE",
+  "roles": "{public}",
+  "cmd": "SELECT",
+  "qual": "(app_is_owner() OR (app_has_module_read('library'::text) AND (deleted_at IS NULL)))",
+  "with_check": null
+ },
+ {
+  "schemaname": "public",
+  "tablename": "assignments",
+  "policyname": "assignments_select",
+  "permissive": "PERMISSIVE",
+  "roles": "{public}",
+  "cmd": "SELECT",
+  "qual": "(app_is_owner() OR app_has_module_read('classwork'::text))",
+  "with_check": null
+ },
+ {
+  "schemaname": "public",
+  "tablename": "assignments",
+  "policyname": "assignments_write",
+  "permissive": "PERMISSIVE",
+  "roles": "{public}",
+  "cmd": "ALL",
+  "qual": "app_is_owner()",
+  "with_check": "app_is_owner()"
+ },
+ {
+  "schemaname": "public",
+  "tablename": "audit_log",
+  "policyname": "audit_log_owner_all",
+  "permissive": "PERMISSIVE",
+  "roles": "{public}",
+  "cmd": "ALL",
+  "qual": "app_is_owner()",
+  "with_check": "app_is_owner()"
+ },
+ {
+  "schemaname": "public",
+  "tablename": "bible_books",
+  "policyname": "bible_books_select",
+  "permissive": "PERMISSIVE",
+  "roles": "{public}",
+  "cmd": "SELECT",
+  "qual": "app_has_module_read('library'::text)",
+  "with_check": null
+ },
+ {
+  "schemaname": "public",
+  "tablename": "book_ancient_coverage",
+  "policyname": "book_ancient_coverage_library_read_select",
+  "permissive": "PERMISSIVE",
+  "roles": "{public}",
+  "cmd": "SELECT",
+  "qual": "app_has_module_read('library'::text)",
+  "with_check": null
+ },
+ {
+  "schemaname": "public",
+  "tablename": "book_ancient_coverage",
+  "policyname": "book_ancient_coverage_owner_all",
+  "permissive": "PERMISSIVE",
+  "roles": "{public}",
+  "cmd": "ALL",
+  "qual": "app_is_owner()",
+  "with_check": "app_is_owner()"
+ },
+ {
+  "schemaname": "public",
+  "tablename": "book_ancient_coverage",
+  "policyname": "book_ancient_coverage_viewer_write",
+  "permissive": "PERMISSIVE",
+  "roles": "{public}",
+  "cmd": "ALL",
+  "qual": "app_is_viewer_writer('library'::text)",
+  "with_check": "app_is_viewer_writer('library'::text)"
+ },
+ {
+  "schemaname": "public",
+  "tablename": "book_authors",
+  "policyname": "book_authors_library_read_select",
+  "permissive": "PERMISSIVE",
+  "roles": "{public}",
+  "cmd": "SELECT",
+  "qual": "app_has_module_read('library'::text)",
+  "with_check": null
+ },
+ {
+  "schemaname": "public",
+  "tablename": "book_authors",
+  "policyname": "book_authors_owner_all",
+  "permissive": "PERMISSIVE",
+  "roles": "{public}",
+  "cmd": "ALL",
+  "qual": "app_is_owner()",
+  "with_check": "app_is_owner()"
+ },
+ {
+  "schemaname": "public",
+  "tablename": "book_authors",
+  "policyname": "book_authors_viewer_write",
+  "permissive": "PERMISSIVE",
+  "roles": "{public}",
+  "cmd": "ALL",
+  "qual": "app_is_viewer_writer('library'::text)",
+  "with_check": "app_is_viewer_writer('library'::text)"
+ },
+ {
+  "schemaname": "public",
+  "tablename": "book_bible_coverage",
+  "policyname": "book_bible_coverage_library_read_select",
+  "permissive": "PERMISSIVE",
+  "roles": "{public}",
+  "cmd": "SELECT",
+  "qual": "app_has_module_read('library'::text)",
+  "with_check": null
+ },
+ {
+  "schemaname": "public",
+  "tablename": "book_bible_coverage",
+  "policyname": "book_bible_coverage_owner_all",
+  "permissive": "PERMISSIVE",
+  "roles": "{public}",
+  "cmd": "ALL",
+  "qual": "app_is_owner()",
+  "with_check": "app_is_owner()"
+ },
+ {
+  "schemaname": "public",
+  "tablename": "book_bible_coverage",
+  "policyname": "book_bible_coverage_viewer_write",
+  "permissive": "PERMISSIVE",
+  "roles": "{public}",
+  "cmd": "ALL",
+  "qual": "app_is_viewer_writer('library'::text)",
+  "with_check": "app_is_viewer_writer('library'::text)"
+ },
+ {
+  "schemaname": "public",
+  "tablename": "book_loan_messages",
+  "policyname": "book_loan_messages_owner",
+  "permissive": "PERMISSIVE",
+  "roles": "{public}",
+  "cmd": "ALL",
+  "qual": "app_is_owner()",
+  "with_check": "app_is_owner()"
+ },
+ {
+  "schemaname": "public",
+  "tablename": "book_loans",
+  "policyname": "book_loans_delete",
+  "permissive": "PERMISSIVE",
+  "roles": "{public}",
+  "cmd": "DELETE",
+  "qual": "app_is_owner()",
+  "with_check": null
+ },
+ {
+  "schemaname": "public",
+  "tablename": "book_loans",
+  "policyname": "book_loans_insert",
+  "permissive": "PERMISSIVE",
+  "roles": "{public}",
+  "cmd": "INSERT",
+  "qual": null,
+  "with_check": "app_is_owner()"
+ },
+ {
+  "schemaname": "public",
+  "tablename": "book_loans",
+  "policyname": "book_loans_select",
+  "permissive": "PERMISSIVE",
+  "roles": "{public}",
+  "cmd": "SELECT",
+  "qual": "(app_is_owner() OR app_has_module_read('library'::text))",
+  "with_check": null
+ },
+ {
+  "schemaname": "public",
+  "tablename": "book_loans",
+  "policyname": "book_loans_update",
+  "permissive": "PERMISSIVE",
+  "roles": "{public}",
+  "cmd": "UPDATE",
+  "qual": "app_is_owner()",
+  "with_check": "app_is_owner()"
+ },
+ {
+  "schemaname": "public",
+  "tablename": "book_metadata_proposals",
+  "policyname": "book_metadata_proposals_owner_all",
+  "permissive": "PERMISSIVE",
+  "roles": "{public}",
+  "cmd": "ALL",
+  "qual": "app_is_owner()",
+  "with_check": "app_is_owner()"
+ },
+ {
+  "schemaname": "public",
+  "tablename": "book_metadata_proposals",
+  "policyname": "book_metadata_proposals_select",
+  "permissive": "PERMISSIVE",
+  "roles": "{public}",
+  "cmd": "SELECT",
+  "qual": "app_has_module_read('library'::text)",
+  "with_check": null
+ },
+ {
+  "schemaname": "public",
+  "tablename": "book_metadata_proposals",
+  "policyname": "book_metadata_proposals_viewer_insert",
+  "permissive": "PERMISSIVE",
+  "roles": "{public}",
+  "cmd": "INSERT",
+  "qual": null,
+  "with_check": "app_is_viewer_writer('library'::text)"
+ },
+ {
+  "schemaname": "public",
+  "tablename": "book_metadata_proposals",
+  "policyname": "book_metadata_proposals_viewer_update",
+  "permissive": "PERMISSIVE",
+  "roles": "{public}",
+  "cmd": "UPDATE",
+  "qual": "app_is_viewer_writer('library'::text)",
+  "with_check": "app_is_viewer_writer('library'::text)"
+ },
+ {
+  "schemaname": "public",
+  "tablename": "book_outline_sections",
+  "policyname": "book_outline_sections_owner_all",
+  "permissive": "PERMISSIVE",
+  "roles": "{public}",
+  "cmd": "ALL",
+  "qual": "app_is_owner()",
+  "with_check": "app_is_owner()"
+ },
+ {
+  "schemaname": "public",
+  "tablename": "book_outline_sections",
+  "policyname": "book_outline_sections_select",
+  "permissive": "PERMISSIVE",
+  "roles": "{public}",
+  "cmd": "SELECT",
+  "qual": "app_has_module_read('library'::text)",
+  "with_check": null
+ },
+ {
+  "schemaname": "public",
+  "tablename": "book_outline_sections",
+  "policyname": "book_outline_sections_viewer_insert",
+  "permissive": "PERMISSIVE",
+  "roles": "{public}",
+  "cmd": "INSERT",
+  "qual": null,
+  "with_check": "app_is_viewer_writer('library'::text)"
+ },
+ {
+  "schemaname": "public",
+  "tablename": "book_outline_sections",
+  "policyname": "book_outline_sections_viewer_update",
+  "permissive": "PERMISSIVE",
+  "roles": "{public}",
+  "cmd": "UPDATE",
+  "qual": "app_is_viewer_writer('library'::text)",
+  "with_check": "app_is_viewer_writer('library'::text)"
+ },
+ {
+  "schemaname": "public",
+  "tablename": "book_passage_sections",
+  "policyname": "book_passage_sections_owner_all",
+  "permissive": "PERMISSIVE",
+  "roles": "{public}",
+  "cmd": "ALL",
+  "qual": "app_is_owner()",
+  "with_check": "app_is_owner()"
+ },
+ {
+  "schemaname": "public",
+  "tablename": "book_passage_sections",
+  "policyname": "book_passage_sections_select",
+  "permissive": "PERMISSIVE",
+  "roles": "{public}",
+  "cmd": "SELECT",
+  "qual": "app_has_module_read('library'::text)",
+  "with_check": null
+ },
+ {
+  "schemaname": "public",
+  "tablename": "book_passage_sections",
+  "policyname": "book_passage_sections_viewer_insert",
+  "permissive": "PERMISSIVE",
+  "roles": "{public}",
+  "cmd": "INSERT",
+  "qual": null,
+  "with_check": "app_is_viewer_writer('library'::text)"
+ },
+ {
+  "schemaname": "public",
+  "tablename": "book_passage_sections",
+  "policyname": "book_passage_sections_viewer_update",
+  "permissive": "PERMISSIVE",
+  "roles": "{public}",
+  "cmd": "UPDATE",
+  "qual": "app_is_viewer_writer('library'::text)",
+  "with_check": "app_is_viewer_writer('library'::text)"
+ },
+ {
+  "schemaname": "public",
+  "tablename": "book_topics",
+  "policyname": "book_topics_owner_all",
+  "permissive": "PERMISSIVE",
+  "roles": "{public}",
+  "cmd": "ALL",
+  "qual": "app_is_owner()",
+  "with_check": "app_is_owner()"
+ },
+ {
+  "schemaname": "public",
+  "tablename": "book_topics",
+  "policyname": "book_topics_viewer_insert",
+  "permissive": "PERMISSIVE",
+  "roles": "{public}",
+  "cmd": "INSERT",
+  "qual": null,
+  "with_check": "app_is_viewer_writer('library'::text)"
+ },
+ {
+  "schemaname": "public",
+  "tablename": "book_topics",
+  "policyname": "book_topics_viewer_select",
+  "permissive": "PERMISSIVE",
+  "roles": "{public}",
+  "cmd": "SELECT",
+  "qual": "app_has_module_read('library'::text)",
+  "with_check": null
+ },
+ {
+  "schemaname": "public",
+  "tablename": "book_topics",
+  "policyname": "book_topics_viewer_update",
+  "permissive": "PERMISSIVE",
+  "roles": "{public}",
+  "cmd": "UPDATE",
+  "qual": "app_is_viewer_writer('library'::text)",
+  "with_check": "app_is_viewer_writer('library'::text)"
+ },
+ {
+  "schemaname": "public",
+  "tablename": "books",
+  "policyname": "books_owner_all",
+  "permissive": "PERMISSIVE",
+  "roles": "{public}",
+  "cmd": "ALL",
+  "qual": "app_is_owner()",
+  "with_check": "app_is_owner()"
+ },
+ {
+  "schemaname": "public",
+  "tablename": "books",
+  "policyname": "books_viewer_insert",
+  "permissive": "PERMISSIVE",
+  "roles": "{public}",
+  "cmd": "INSERT",
+  "qual": null,
+  "with_check": "app_is_viewer_writer('library'::text)"
+ },
+ {
+  "schemaname": "public",
+  "tablename": "books",
+  "policyname": "books_viewer_read_update",
+  "permissive": "PERMISSIVE",
+  "roles": "{public}",
+  "cmd": "UPDATE",
+  "qual": "((app_module_access_level('library'::text) = 'read'::text) AND (EXISTS ( SELECT 1\n   FROM profiles p\n  WHERE ((p.id = auth.uid()) AND (p.role = 'viewer'::text) AND (p.deleted_at IS NULL)))))",
+  "with_check": "((app_module_access_level('library'::text) = 'read'::text) AND (EXISTS ( SELECT 1\n   FROM profiles p\n  WHERE ((p.id = auth.uid()) AND (p.role = 'viewer'::text) AND (p.deleted_at IS NULL)))))"
+ },
+ {
+  "schemaname": "public",
+  "tablename": "books",
+  "policyname": "books_viewer_select",
+  "permissive": "PERMISSIVE",
+  "roles": "{public}",
+  "cmd": "SELECT",
+  "qual": "app_has_module_read('library'::text)",
+  "with_check": null
+ },
+ {
+  "schemaname": "public",
+  "tablename": "books",
+  "policyname": "books_viewer_update",
+  "permissive": "PERMISSIVE",
+  "roles": "{public}",
+  "cmd": "UPDATE",
+  "qual": "app_is_viewer_writer('library'::text)",
+  "with_check": "app_is_viewer_writer('library'::text)"
+ },
+ {
+  "schemaname": "public",
+  "tablename": "client_rates",
+  "policyname": "client_rates_owner_all",
+  "permissive": "PERMISSIVE",
+  "roles": "{public}",
+  "cmd": "ALL",
+  "qual": "app_is_owner()",
+  "with_check": "app_is_owner()"
+ },
+ {
+  "schemaname": "public",
+  "tablename": "clients",
+  "policyname": "clients_owner_all",
+  "permissive": "PERMISSIVE",
+  "roles": "{public}",
+  "cmd": "ALL",
+  "qual": "app_is_owner()",
+  "with_check": "app_is_owner()"
+ },
+ {
+  "schemaname": "public",
+  "tablename": "contact_list_members",
+  "policyname": "contact_list_members_select",
+  "permissive": "PERMISSIVE",
+  "roles": "{public}",
+  "cmd": "SELECT",
+  "qual": "(app_is_owner() OR app_has_module_read('contacts'::text))",
+  "with_check": null
+ },
+ {
+  "schemaname": "public",
+  "tablename": "contact_list_members",
+  "policyname": "contact_list_members_write",
+  "permissive": "PERMISSIVE",
+  "roles": "{public}",
+  "cmd": "ALL",
+  "qual": "app_is_owner()",
+  "with_check": "app_is_owner()"
+ },
+ {
+  "schemaname": "public",
+  "tablename": "contact_lists",
+  "policyname": "contact_lists_select",
+  "permissive": "PERMISSIVE",
+  "roles": "{public}",
+  "cmd": "SELECT",
+  "qual": "(app_is_owner() OR app_has_module_read('contacts'::text))",
+  "with_check": null
+ },
+ {
+  "schemaname": "public",
+  "tablename": "contact_lists",
+  "policyname": "contact_lists_write",
+  "permissive": "PERMISSIVE",
+  "roles": "{public}",
+  "cmd": "ALL",
+  "qual": "app_is_owner()",
+  "with_check": "app_is_owner()"
+ },
+ {
+  "schemaname": "public",
+  "tablename": "contact_period_skips",
+  "policyname": "contact_period_skips_select",
+  "permissive": "PERMISSIVE",
+  "roles": "{public}",
+  "cmd": "SELECT",
+  "qual": "(app_is_owner() OR app_has_module_read('contacts'::text))",
+  "with_check": null
+ },
+ {
+  "schemaname": "public",
+  "tablename": "contact_period_skips",
+  "policyname": "contact_period_skips_write",
+  "permissive": "PERMISSIVE",
+  "roles": "{public}",
+  "cmd": "ALL",
+  "qual": "app_is_owner()",
+  "with_check": "app_is_owner()"
+ },
+ {
+  "schemaname": "public",
+  "tablename": "contact_touches",
+  "policyname": "contact_touches_select",
+  "permissive": "PERMISSIVE",
+  "roles": "{public}",
+  "cmd": "SELECT",
+  "qual": "(app_is_owner() OR app_has_module_read('contacts'::text))",
+  "with_check": null
+ },
+ {
+  "schemaname": "public",
+  "tablename": "contact_touches",
+  "policyname": "contact_touches_write",
+  "permissive": "PERMISSIVE",
+  "roles": "{public}",
+  "cmd": "ALL",
+  "qual": "app_is_owner()",
+  "with_check": "app_is_owner()"
+ },
+ {
+  "schemaname": "public",
+  "tablename": "contacts",
+  "policyname": "contacts_select",
+  "permissive": "PERMISSIVE",
+  "roles": "{public}",
+  "cmd": "SELECT",
+  "qual": "(app_is_owner() OR app_has_module_read('contacts'::text))",
+  "with_check": null
+ },
+ {
+  "schemaname": "public",
+  "tablename": "contacts",
+  "policyname": "contacts_write",
+  "permissive": "PERMISSIVE",
+  "roles": "{public}",
+  "cmd": "ALL",
+  "qual": "app_is_owner()",
+  "with_check": "app_is_owner()"
+ },
+ {
+  "schemaname": "public",
+  "tablename": "courses",
+  "policyname": "courses_select",
+  "permissive": "PERMISSIVE",
+  "roles": "{public}",
+  "cmd": "SELECT",
+  "qual": "(app_is_owner() OR app_has_module_read('classwork'::text))",
+  "with_check": null
+ },
+ {
+  "schemaname": "public",
+  "tablename": "courses",
+  "policyname": "courses_write",
+  "permissive": "PERMISSIVE",
+  "roles": "{public}",
+  "cmd": "ALL",
+  "qual": "app_is_owner()",
+  "with_check": "app_is_owner()"
+ },
+ {
+  "schemaname": "public",
+  "tablename": "email_template_bindings",
+  "policyname": "email_template_bindings_owner",
+  "permissive": "PERMISSIVE",
+  "roles": "{public}",
+  "cmd": "ALL",
+  "qual": "app_is_owner()",
+  "with_check": "app_is_owner()"
+ },
+ {
+  "schemaname": "public",
+  "tablename": "email_template_folders",
+  "policyname": "email_template_folders_owner",
+  "permissive": "PERMISSIVE",
+  "roles": "{public}",
+  "cmd": "ALL",
+  "qual": "app_is_owner()",
+  "with_check": "app_is_owner()"
+ },
+ {
+  "schemaname": "public",
+  "tablename": "email_templates",
+  "policyname": "email_templates_owner",
+  "permissive": "PERMISSIVE",
+  "roles": "{public}",
+  "cmd": "ALL",
+  "qual": "app_is_owner()",
+  "with_check": "app_is_owner()"
+ },
+ {
+  "schemaname": "public",
+  "tablename": "essay_authors",
+  "policyname": "essay_authors_owner_all",
+  "permissive": "PERMISSIVE",
+  "roles": "{public}",
+  "cmd": "ALL",
+  "qual": "app_is_owner()",
+  "with_check": "app_is_owner()"
+ },
+ {
+  "schemaname": "public",
+  "tablename": "essay_authors",
+  "policyname": "essay_authors_viewer_select",
+  "permissive": "PERMISSIVE",
+  "roles": "{public}",
+  "cmd": "SELECT",
+  "qual": "app_has_module_read('library'::text)",
+  "with_check": null
+ },
+ {
+  "schemaname": "public",
+  "tablename": "essays",
+  "policyname": "essays_owner_all",
+  "permissive": "PERMISSIVE",
+  "roles": "{public}",
+  "cmd": "ALL",
+  "qual": "app_is_owner()",
+  "with_check": "app_is_owner()"
+ },
+ {
+  "schemaname": "public",
+  "tablename": "essays",
+  "policyname": "essays_viewer_select",
+  "permissive": "PERMISSIVE",
+  "roles": "{public}",
+  "cmd": "SELECT",
+  "qual": "app_has_module_read('library'::text)",
+  "with_check": null
+ },
+ {
+  "schemaname": "public",
+  "tablename": "household_children",
+  "policyname": "household_children_select",
+  "permissive": "PERMISSIVE",
+  "roles": "{public}",
+  "cmd": "SELECT",
+  "qual": "(app_is_owner() OR app_has_module_read('contacts'::text))",
+  "with_check": null
+ },
+ {
+  "schemaname": "public",
+  "tablename": "household_children",
+  "policyname": "household_children_write",
+  "permissive": "PERMISSIVE",
+  "roles": "{public}",
+  "cmd": "ALL",
+  "qual": "app_is_owner()",
+  "with_check": "app_is_owner()"
+ },
+ {
+  "schemaname": "public",
+  "tablename": "household_grade_changes",
+  "policyname": "household_grade_changes_select",
+  "permissive": "PERMISSIVE",
+  "roles": "{public}",
+  "cmd": "SELECT",
+  "qual": "(app_is_owner() OR app_has_module_read('contacts'::text))",
+  "with_check": null
+ },
+ {
+  "schemaname": "public",
+  "tablename": "household_grade_changes",
+  "policyname": "household_grade_changes_write",
+  "permissive": "PERMISSIVE",
+  "roles": "{public}",
+  "cmd": "ALL",
+  "qual": "app_is_owner()",
+  "with_check": "app_is_owner()"
+ },
+ {
+  "schemaname": "public",
+  "tablename": "households",
+  "policyname": "households_select",
+  "permissive": "PERMISSIVE",
+  "roles": "{public}",
+  "cmd": "SELECT",
+  "qual": "(app_is_owner() OR app_has_module_read('contacts'::text))",
+  "with_check": null
+ },
+ {
+  "schemaname": "public",
+  "tablename": "households",
+  "policyname": "households_write",
+  "permissive": "PERMISSIVE",
+  "roles": "{public}",
+  "cmd": "ALL",
+  "qual": "app_is_owner()",
+  "with_check": "app_is_owner()"
+ },
+ {
+  "schemaname": "public",
+  "tablename": "invoice_line_items",
+  "policyname": "invoice_line_items_owner_all",
+  "permissive": "PERMISSIVE",
+  "roles": "{public}",
+  "cmd": "ALL",
+  "qual": "app_is_owner()",
+  "with_check": "app_is_owner()"
+ },
+ {
+  "schemaname": "public",
+  "tablename": "invoices",
+  "policyname": "invoices_owner_all",
+  "permissive": "PERMISSIVE",
+  "roles": "{public}",
+  "cmd": "ALL",
+  "qual": "app_is_owner()",
+  "with_check": "app_is_owner()"
+ },
+ {
+  "schemaname": "public",
+  "tablename": "journal_article_authors",
+  "policyname": "journal_article_authors_select",
+  "permissive": "PERMISSIVE",
+  "roles": "{public}",
+  "cmd": "SELECT",
+  "qual": "(app_is_owner() OR app_has_module_read('studies'::text))",
+  "with_check": null
+ },
+ {
+  "schemaname": "public",
+  "tablename": "journal_article_authors",
+  "policyname": "journal_article_authors_write",
+  "permissive": "PERMISSIVE",
+  "roles": "{public}",
+  "cmd": "ALL",
+  "qual": "app_is_owner()",
+  "with_check": "app_is_owner()"
+ },
+ {
+  "schemaname": "public",
+  "tablename": "journal_articles",
+  "policyname": "journal_articles_select",
+  "permissive": "PERMISSIVE",
+  "roles": "{public}",
+  "cmd": "SELECT",
+  "qual": "(app_is_owner() OR app_has_module_read('studies'::text))",
+  "with_check": null
+ },
+ {
+  "schemaname": "public",
+  "tablename": "journal_articles",
+  "policyname": "journal_articles_write",
+  "permissive": "PERMISSIVE",
+  "roles": "{public}",
+  "cmd": "ALL",
+  "qual": "app_is_owner()",
+  "with_check": "app_is_owner()"
+ },
+ {
+  "schemaname": "public",
+  "tablename": "module_registry",
+  "policyname": "module_registry_select",
+  "permissive": "PERMISSIVE",
+  "roles": "{public}",
+  "cmd": "SELECT",
+  "qual": "(auth.uid() IS NOT NULL)",
+  "with_check": null
+ },
+ {
+  "schemaname": "public",
+  "tablename": "paper_passages",
+  "policyname": "paper_passages_select",
+  "permissive": "PERMISSIVE",
+  "roles": "{public}",
+  "cmd": "SELECT",
+  "qual": "(app_is_owner() OR app_has_module_read('studies'::text))",
+  "with_check": null
+ },
+ {
+  "schemaname": "public",
+  "tablename": "paper_passages",
+  "policyname": "paper_passages_write",
+  "permissive": "PERMISSIVE",
+  "roles": "{public}",
+  "cmd": "ALL",
+  "qual": "app_is_owner()",
+  "with_check": "app_is_owner()"
+ },
+ {
+  "schemaname": "public",
+  "tablename": "papers",
+  "policyname": "papers_select",
+  "permissive": "PERMISSIVE",
+  "roles": "{public}",
+  "cmd": "SELECT",
+  "qual": "(app_is_owner() OR app_has_module_read('studies'::text))",
+  "with_check": null
+ },
+ {
+  "schemaname": "public",
+  "tablename": "papers",
+  "policyname": "papers_write",
+  "permissive": "PERMISSIVE",
+  "roles": "{public}",
+  "cmd": "ALL",
+  "qual": "app_is_owner()",
+  "with_check": "app_is_owner()"
+ },
+ {
+  "schemaname": "public",
+  "tablename": "people",
+  "policyname": "people_owner_all",
+  "permissive": "PERMISSIVE",
+  "roles": "{public}",
+  "cmd": "ALL",
+  "qual": "app_is_owner()",
+  "with_check": "app_is_owner()"
+ },
+ {
+  "schemaname": "public",
+  "tablename": "people",
+  "policyname": "people_select",
+  "permissive": "PERMISSIVE",
+  "roles": "{public}",
+  "cmd": "SELECT",
+  "qual": "app_has_module_read('library'::text)",
+  "with_check": null
+ },
+ {
+  "schemaname": "public",
+  "tablename": "people",
+  "policyname": "people_viewer_write",
+  "permissive": "PERMISSIVE",
+  "roles": "{public}",
+  "cmd": "ALL",
+  "qual": "app_is_viewer_writer('library'::text)",
+  "with_check": "app_is_viewer_writer('library'::text)"
+ },
+ {
+  "schemaname": "public",
+  "tablename": "postcard_designs",
+  "policyname": "postcard_designs_owner",
+  "permissive": "PERMISSIVE",
+  "roles": "{public}",
+  "cmd": "ALL",
+  "qual": "app_is_owner()",
+  "with_check": "app_is_owner()"
+ },
+ {
+  "schemaname": "public",
+  "tablename": "postcard_sends",
+  "policyname": "postcard_sends_owner",
+  "permissive": "PERMISSIVE",
+  "roles": "{public}",
+  "cmd": "ALL",
+  "qual": "app_is_owner()",
+  "with_check": "app_is_owner()"
+ },
+ {
+  "schemaname": "public",
+  "tablename": "profiles",
+  "policyname": "profiles_owner_all",
+  "permissive": "PERMISSIVE",
+  "roles": "{public}",
+  "cmd": "ALL",
+  "qual": "app_is_owner()",
+  "with_check": "app_is_owner()"
+ },
+ {
+  "schemaname": "public",
+  "tablename": "profiles",
+  "policyname": "profiles_viewer_select",
+  "permissive": "PERMISSIVE",
+  "roles": "{public}",
+  "cmd": "SELECT",
+  "qual": "(id = auth.uid())",
+  "with_check": null
+ },
+ {
+  "schemaname": "public",
+  "tablename": "project_links",
+  "policyname": "project_links_select",
+  "permissive": "PERMISSIVE",
+  "roles": "{public}",
+  "cmd": "SELECT",
+  "qual": "(app_is_owner() OR app_has_module_read('projects'::text))",
+  "with_check": null
+ },
+ {
+  "schemaname": "public",
+  "tablename": "project_links",
+  "policyname": "project_links_write",
+  "permissive": "PERMISSIVE",
+  "roles": "{public}",
+  "cmd": "ALL",
+  "qual": "app_is_owner()",
+  "with_check": "app_is_owner()"
+ },
+ {
+  "schemaname": "public",
+  "tablename": "project_task_series",
+  "policyname": "project_task_series_select",
+  "permissive": "PERMISSIVE",
+  "roles": "{public}",
+  "cmd": "SELECT",
+  "qual": "(app_is_owner() OR app_has_module_read('projects'::text))",
+  "with_check": null
+ },
+ {
+  "schemaname": "public",
+  "tablename": "project_task_series",
+  "policyname": "project_task_series_write",
+  "permissive": "PERMISSIVE",
+  "roles": "{public}",
+  "cmd": "ALL",
+  "qual": "app_is_owner()",
+  "with_check": "app_is_owner()"
+ },
+ {
+  "schemaname": "public",
+  "tablename": "project_tasks",
+  "policyname": "project_tasks_select",
+  "permissive": "PERMISSIVE",
+  "roles": "{public}",
+  "cmd": "SELECT",
+  "qual": "(app_is_owner() OR app_has_module_read('projects'::text))",
+  "with_check": null
+ },
+ {
+  "schemaname": "public",
+  "tablename": "project_tasks",
+  "policyname": "project_tasks_write",
+  "permissive": "PERMISSIVE",
+  "roles": "{public}",
+  "cmd": "ALL",
+  "qual": "app_is_owner()",
+  "with_check": "app_is_owner()"
+ },
+ {
+  "schemaname": "public",
+  "tablename": "project_updates",
+  "policyname": "project_updates_select",
+  "permissive": "PERMISSIVE",
+  "roles": "{public}",
+  "cmd": "SELECT",
+  "qual": "(app_is_owner() OR app_has_module_read('projects'::text))",
+  "with_check": null
+ },
+ {
+  "schemaname": "public",
+  "tablename": "project_updates",
+  "policyname": "project_updates_write",
+  "permissive": "PERMISSIVE",
+  "roles": "{public}",
+  "cmd": "ALL",
+  "qual": "app_is_owner()",
+  "with_check": "app_is_owner()"
+ },
+ {
+  "schemaname": "public",
+  "tablename": "projects",
+  "policyname": "projects_select",
+  "permissive": "PERMISSIVE",
+  "roles": "{public}",
+  "cmd": "SELECT",
+  "qual": "(app_is_owner() OR app_has_module_read('projects'::text))",
+  "with_check": null
+ },
+ {
+  "schemaname": "public",
+  "tablename": "projects",
+  "policyname": "projects_write",
+  "permissive": "PERMISSIVE",
+  "roles": "{public}",
+  "cmd": "ALL",
+  "qual": "app_is_owner()",
+  "with_check": "app_is_owner()"
+ },
+ {
+  "schemaname": "public",
+  "tablename": "publishers",
+  "policyname": "publishers_owner_all",
+  "permissive": "PERMISSIVE",
+  "roles": "{public}",
+  "cmd": "ALL",
+  "qual": "app_is_owner()",
+  "with_check": "app_is_owner()"
+ },
+ {
+  "schemaname": "public",
+  "tablename": "publishers",
+  "policyname": "publishers_select",
+  "permissive": "PERMISSIVE",
+  "roles": "{public}",
+  "cmd": "SELECT",
+  "qual": "(app_is_owner() OR (app_has_module_read('library'::text) AND (deleted_at IS NULL)))",
+  "with_check": null
+ },
+ {
+  "schemaname": "public",
+  "tablename": "publishers",
+  "policyname": "publishers_viewer_insert",
+  "permissive": "PERMISSIVE",
+  "roles": "{public}",
+  "cmd": "INSERT",
+  "qual": null,
+  "with_check": "app_is_viewer_writer('library'::text)"
+ },
+ {
+  "schemaname": "public",
+  "tablename": "publishers",
+  "policyname": "publishers_viewer_update",
+  "permissive": "PERMISSIVE",
+  "roles": "{public}",
+  "cmd": "UPDATE",
+  "qual": "app_is_viewer_writer('library'::text)",
+  "with_check": "app_is_viewer_writer('library'::text)"
+ },
+ {
+  "schemaname": "public",
+  "tablename": "resource_set_members",
+  "policyname": "resource_set_members_select",
+  "permissive": "PERMISSIVE",
+  "roles": "{public}",
+  "cmd": "SELECT",
+  "qual": "(app_is_owner() OR app_has_module_read('studies'::text))",
+  "with_check": null
+ },
+ {
+  "schemaname": "public",
+  "tablename": "resource_set_members",
+  "policyname": "resource_set_members_write",
+  "permissive": "PERMISSIVE",
+  "roles": "{public}",
+  "cmd": "ALL",
+  "qual": "app_is_owner()",
+  "with_check": "app_is_owner()"
+ },
+ {
+  "schemaname": "public",
+  "tablename": "resource_set_sections",
+  "policyname": "resource_set_sections_select",
+  "permissive": "PERMISSIVE",
+  "roles": "{public}",
+  "cmd": "SELECT",
+  "qual": "(app_is_owner() OR app_has_module_read('studies'::text))",
+  "with_check": null
+ },
+ {
+  "schemaname": "public",
+  "tablename": "resource_set_sections",
+  "policyname": "resource_set_sections_write",
+  "permissive": "PERMISSIVE",
+  "roles": "{public}",
+  "cmd": "ALL",
+  "qual": "app_is_owner()",
+  "with_check": "app_is_owner()"
+ },
+ {
+  "schemaname": "public",
+  "tablename": "resource_sets",
+  "policyname": "resource_sets_select",
+  "permissive": "PERMISSIVE",
+  "roles": "{public}",
+  "cmd": "SELECT",
+  "qual": "(app_is_owner() OR app_has_module_read('studies'::text))",
+  "with_check": null
+ },
+ {
+  "schemaname": "public",
+  "tablename": "resource_sets",
+  "policyname": "resource_sets_write",
+  "permissive": "PERMISSIVE",
+  "roles": "{public}",
+  "cmd": "ALL",
+  "qual": "app_is_owner()",
+  "with_check": "app_is_owner()"
+ },
+ {
+  "schemaname": "public",
+  "tablename": "scripture_references",
+  "policyname": "scripture_references_owner_all",
+  "permissive": "PERMISSIVE",
+  "roles": "{public}",
+  "cmd": "ALL",
+  "qual": "app_is_owner()",
+  "with_check": "app_is_owner()"
+ },
+ {
+  "schemaname": "public",
+  "tablename": "scripture_references",
+  "policyname": "scripture_references_viewer_insert",
+  "permissive": "PERMISSIVE",
+  "roles": "{public}",
+  "cmd": "INSERT",
+  "qual": null,
+  "with_check": "app_is_viewer_writer('library'::text)"
+ },
+ {
+  "schemaname": "public",
+  "tablename": "scripture_references",
+  "policyname": "scripture_references_viewer_select",
+  "permissive": "PERMISSIVE",
+  "roles": "{public}",
+  "cmd": "SELECT",
+  "qual": "app_has_module_read('library'::text)",
+  "with_check": null
+ },
+ {
+  "schemaname": "public",
+  "tablename": "scripture_references",
+  "policyname": "scripture_references_viewer_update",
+  "permissive": "PERMISSIVE",
+  "roles": "{public}",
+  "cmd": "UPDATE",
+  "qual": "app_is_viewer_writer('library'::text)",
+  "with_check": "app_is_viewer_writer('library'::text)"
+ },
+ {
+  "schemaname": "public",
+  "tablename": "series",
+  "policyname": "series_owner_all",
+  "permissive": "PERMISSIVE",
+  "roles": "{public}",
+  "cmd": "ALL",
+  "qual": "app_is_owner()",
+  "with_check": "app_is_owner()"
+ },
+ {
+  "schemaname": "public",
+  "tablename": "series",
+  "policyname": "series_select",
+  "permissive": "PERMISSIVE",
+  "roles": "{public}",
+  "cmd": "SELECT",
+  "qual": "app_has_module_read('library'::text)",
+  "with_check": null
+ },
+ {
+  "schemaname": "public",
+  "tablename": "series",
+  "policyname": "series_viewer_write",
+  "permissive": "PERMISSIVE",
+  "roles": "{public}",
+  "cmd": "ALL",
+  "qual": "app_is_viewer_writer('library'::text)",
+  "with_check": "app_is_viewer_writer('library'::text)"
+ },
+ {
+  "schemaname": "public",
+  "tablename": "sermon_passages",
+  "policyname": "sermon_passages_select",
+  "permissive": "PERMISSIVE",
+  "roles": "{public}",
+  "cmd": "SELECT",
+  "qual": "(app_is_owner() OR app_has_module_read('sermons'::text))",
+  "with_check": null
+ },
+ {
+  "schemaname": "public",
+  "tablename": "sermon_passages",
+  "policyname": "sermon_passages_write",
+  "permissive": "PERMISSIVE",
+  "roles": "{public}",
+  "cmd": "ALL",
+  "qual": "app_is_owner()",
+  "with_check": "app_is_owner()"
+ },
+ {
+  "schemaname": "public",
+  "tablename": "sermon_venues",
+  "policyname": "sermon_venues_select",
+  "permissive": "PERMISSIVE",
+  "roles": "{public}",
+  "cmd": "SELECT",
+  "qual": "(app_is_owner() OR app_has_module_read('sermons'::text))",
+  "with_check": null
+ },
+ {
+  "schemaname": "public",
+  "tablename": "sermon_venues",
+  "policyname": "sermon_venues_write",
+  "permissive": "PERMISSIVE",
+  "roles": "{public}",
+  "cmd": "ALL",
+  "qual": "app_is_owner()",
+  "with_check": "app_is_owner()"
+ },
+ {
+  "schemaname": "public",
+  "tablename": "sermons",
+  "policyname": "sermons_select",
+  "permissive": "PERMISSIVE",
+  "roles": "{public}",
+  "cmd": "SELECT",
+  "qual": "(app_is_owner() OR app_has_module_read('sermons'::text))",
+  "with_check": null
+ },
+ {
+  "schemaname": "public",
+  "tablename": "sermons",
+  "policyname": "sermons_write",
+  "permissive": "PERMISSIVE",
+  "roles": "{public}",
+  "cmd": "ALL",
+  "qual": "app_is_owner()",
+  "with_check": "app_is_owner()"
+ },
+ {
+  "schemaname": "public",
+  "tablename": "sports_games",
+  "policyname": "sports_games_select",
+  "permissive": "PERMISSIVE",
+  "roles": "{public}",
+  "cmd": "SELECT",
+  "qual": "(app_is_owner() OR app_has_module_read('sports'::text))",
+  "with_check": null
+ },
+ {
+  "schemaname": "public",
+  "tablename": "sports_games",
+  "policyname": "sports_games_write",
+  "permissive": "PERMISSIVE",
+  "roles": "{public}",
+  "cmd": "ALL",
+  "qual": "app_is_owner()",
+  "with_check": "app_is_owner()"
+ },
+ {
+  "schemaname": "public",
+  "tablename": "sports_standings",
+  "policyname": "sports_standings_select",
+  "permissive": "PERMISSIVE",
+  "roles": "{public}",
+  "cmd": "SELECT",
+  "qual": "(app_is_owner() OR app_has_module_read('sports'::text))",
+  "with_check": null
+ },
+ {
+  "schemaname": "public",
+  "tablename": "sports_standings",
+  "policyname": "sports_standings_write",
+  "permissive": "PERMISSIVE",
+  "roles": "{public}",
+  "cmd": "ALL",
+  "qual": "app_is_owner()",
+  "with_check": "app_is_owner()"
+ },
+ {
+  "schemaname": "public",
+  "tablename": "sports_teams",
+  "policyname": "sports_teams_select",
+  "permissive": "PERMISSIVE",
+  "roles": "{public}",
+  "cmd": "SELECT",
+  "qual": "(app_is_owner() OR app_has_module_read('sports'::text))",
+  "with_check": null
+ },
+ {
+  "schemaname": "public",
+  "tablename": "sports_teams",
+  "policyname": "sports_teams_write",
+  "permissive": "PERMISSIVE",
+  "roles": "{public}",
+  "cmd": "ALL",
+  "qual": "app_is_owner()",
+  "with_check": "app_is_owner()"
+ },
+ {
+  "schemaname": "public",
+  "tablename": "study_notes",
+  "policyname": "study_notes_select",
+  "permissive": "PERMISSIVE",
+  "roles": "{public}",
+  "cmd": "SELECT",
+  "qual": "(app_is_owner() OR app_has_module_read('studies'::text))",
+  "with_check": null
+ },
+ {
+  "schemaname": "public",
+  "tablename": "study_notes",
+  "policyname": "study_notes_write",
+  "permissive": "PERMISSIVE",
+  "roles": "{public}",
+  "cmd": "ALL",
+  "qual": "app_is_owner()",
+  "with_check": "app_is_owner()"
+ },
+ {
+  "schemaname": "public",
+  "tablename": "study_research_groups",
+  "policyname": "study_research_groups_select",
+  "permissive": "PERMISSIVE",
+  "roles": "{public}",
+  "cmd": "SELECT",
+  "qual": "(app_is_owner() OR app_has_module_read('studies'::text))",
+  "with_check": null
+ },
+ {
+  "schemaname": "public",
+  "tablename": "study_research_groups",
+  "policyname": "study_research_groups_write",
+  "permissive": "PERMISSIVE",
+  "roles": "{public}",
+  "cmd": "ALL",
+  "qual": "app_is_owner()",
+  "with_check": "app_is_owner()"
+ },
+ {
+  "schemaname": "public",
+  "tablename": "study_sources",
+  "policyname": "study_sources_select",
+  "permissive": "PERMISSIVE",
+  "roles": "{public}",
+  "cmd": "SELECT",
+  "qual": "(app_is_owner() OR app_has_module_read('studies'::text))",
+  "with_check": null
+ },
+ {
+  "schemaname": "public",
+  "tablename": "study_sources",
+  "policyname": "study_sources_write",
+  "permissive": "PERMISSIVE",
+  "roles": "{public}",
+  "cmd": "ALL",
+  "qual": "app_is_owner()",
+  "with_check": "app_is_owner()"
+ },
+ {
+  "schemaname": "public",
+  "tablename": "time_entries",
+  "policyname": "time_entries_owner_all",
+  "permissive": "PERMISSIVE",
+  "roles": "{public}",
+  "cmd": "ALL",
+  "qual": "app_is_owner()",
+  "with_check": "app_is_owner()"
+ },
+ {
+  "schemaname": "public",
+  "tablename": "user_permissions",
+  "policyname": "user_permissions_owner_all",
+  "permissive": "PERMISSIVE",
+  "roles": "{public}",
+  "cmd": "ALL",
+  "qual": "app_is_owner()",
+  "with_check": "app_is_owner()"
+ },
+ {
+  "schemaname": "public",
+  "tablename": "user_permissions",
+  "policyname": "user_permissions_viewer_select",
+  "permissive": "PERMISSIVE",
+  "roles": "{public}",
+  "cmd": "SELECT",
+  "qual": "(user_id = auth.uid())",
+  "with_check": null
+ },
+ {
+  "schemaname": "storage",
+  "tablename": "objects",
+  "policyname": "library_scripture_images_delete",
+  "permissive": "PERMISSIVE",
+  "roles": "{public}",
+  "cmd": "DELETE",
+  "qual": "((bucket_id = 'library-scripture-images'::text) AND app_is_owner())",
+  "with_check": null
+ },
+ {
+  "schemaname": "storage",
+  "tablename": "objects",
+  "policyname": "library_scripture_images_insert",
+  "permissive": "PERMISSIVE",
+  "roles": "{public}",
+  "cmd": "INSERT",
+  "qual": null,
+  "with_check": "((bucket_id = 'library-scripture-images'::text) AND (app_is_owner() OR app_is_viewer_writer('library'::text)) AND ((storage.foldername(name))[1] = (auth.uid())::text))"
+ },
+ {
+  "schemaname": "storage",
+  "tablename": "objects",
+  "policyname": "library_scripture_images_select",
+  "permissive": "PERMISSIVE",
+  "roles": "{public}",
+  "cmd": "SELECT",
+  "qual": "((bucket_id = 'library-scripture-images'::text) AND app_has_module_read('library'::text))",
+  "with_check": null
+ },
+ {
+  "schemaname": "storage",
+  "tablename": "objects",
+  "policyname": "library_scripture_images_update",
+  "permissive": "PERMISSIVE",
+  "roles": "{public}",
+  "cmd": "UPDATE",
+  "qual": "((bucket_id = 'library-scripture-images'::text) AND app_is_owner())",
+  "with_check": "((bucket_id = 'library-scripture-images'::text) AND app_is_owner())"
+ },
+ {
+  "schemaname": "storage",
+  "tablename": "objects",
+  "policyname": "postcard_artwork_delete",
+  "permissive": "PERMISSIVE",
+  "roles": "{public}",
+  "cmd": "DELETE",
+  "qual": "((bucket_id = 'postcard-artwork'::text) AND app_is_owner() AND ((storage.foldername(name))[1] = (auth.uid())::text))",
+  "with_check": null
+ },
+ {
+  "schemaname": "storage",
+  "tablename": "objects",
+  "policyname": "postcard_artwork_insert",
+  "permissive": "PERMISSIVE",
+  "roles": "{public}",
+  "cmd": "INSERT",
+  "qual": null,
+  "with_check": "((bucket_id = 'postcard-artwork'::text) AND app_is_owner() AND ((storage.foldername(name))[1] = (auth.uid())::text))"
+ },
+ {
+  "schemaname": "storage",
+  "tablename": "objects",
+  "policyname": "postcard_artwork_select",
+  "permissive": "PERMISSIVE",
+  "roles": "{public}",
+  "cmd": "SELECT",
+  "qual": "((bucket_id = 'postcard-artwork'::text) AND app_is_owner() AND ((storage.foldername(name))[1] = (auth.uid())::text))",
+  "with_check": null
+ },
+ {
+  "schemaname": "storage",
+  "tablename": "objects",
+  "policyname": "studies_audio_delete",
+  "permissive": "PERMISSIVE",
+  "roles": "{public}",
+  "cmd": "DELETE",
+  "qual": "((bucket_id = 'studies-audio'::text) AND app_is_owner() AND ((storage.foldername(name))[1] = (auth.uid())::text))",
+  "with_check": null
+ },
+ {
+  "schemaname": "storage",
+  "tablename": "objects",
+  "policyname": "studies_audio_insert",
+  "permissive": "PERMISSIVE",
+  "roles": "{public}",
+  "cmd": "INSERT",
+  "qual": null,
+  "with_check": "((bucket_id = 'studies-audio'::text) AND app_is_owner() AND ((storage.foldername(name))[1] = (auth.uid())::text))"
+ },
+ {
+  "schemaname": "storage",
+  "tablename": "objects",
+  "policyname": "studies_audio_select",
+  "permissive": "PERMISSIVE",
+  "roles": "{public}",
+  "cmd": "SELECT",
+  "qual": "((bucket_id = 'studies-audio'::text) AND app_is_owner() AND ((storage.foldername(name))[1] = (auth.uid())::text))",
+  "with_check": null
+ }
+]
