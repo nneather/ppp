@@ -7,7 +7,7 @@
 	 */
 	import { enhance } from '$app/forms';
 	import { tick } from 'svelte';
-	import type { SubmitFunction } from '@sveltejs/kit';
+	import type { SubmitFunction } from '$app/forms';
 	import { cn } from '#lib/utils.ts';
 	import X from '@lucide/svelte/icons/x';
 
@@ -61,7 +61,7 @@
 		return async ({ result, update }) => {
 			busy = false;
 			if (result.type === 'success') {
-				await update({ reset: false, invalidateAll: false });
+				await update({ navigate: false, reset: false, refreshAll: false });
 				custom = '';
 				await onDone(true);
 			} else if (result.type === 'failure') {

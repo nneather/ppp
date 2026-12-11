@@ -32,7 +32,7 @@
 					action="?/toggleFollowed"
 					use:enhance={() => {
 						return async ({ update }) => {
-							await update({ reset: false });
+							await update({ navigate: false, reset: false });
 							await invalidate('app:sports:list');
 						};
 					}}

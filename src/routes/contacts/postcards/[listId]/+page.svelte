@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { deserialize, enhance } from '$app/forms';
 	import { invalidate } from '$app/navigation';
-	import type { SubmitFunction } from '@sveltejs/kit';
+	import type { SubmitFunction } from '$app/forms';
 	import { untrack } from 'svelte';
 	import ConfirmDialog from '#lib/components/confirm-dialog.svelte';
 	import { Badge } from '#lib/components/ui/badge/index.ts';
@@ -52,13 +52,13 @@
 		saving = true;
 		return async ({ result, update }) => {
 			saving = false;
-			await update({ reset: false });
+			await update({ navigate: false, reset: false });
 			if (result.type === 'success') dirty = false;
 		};
 	};
 	const uploadEnhance: SubmitFunction = () => {
 		return async ({ update }) => {
-			await update({ reset: true });
+			await update({ navigate: false, reset: true });
 		};
 	};
 
@@ -148,7 +148,7 @@
 		submitting = true;
 		return async ({ update }) => {
 			submitting = false;
-			await update({ reset: false });
+			await update({ navigate: false, reset: false });
 		};
 	};
 

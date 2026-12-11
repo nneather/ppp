@@ -1,9 +1,9 @@
 <script lang="ts">
-	import { browser } from '$app/environment';
+	import { browser } from '$app/env';
 	import { enhance } from '$app/forms';
-	import { invalidate, goto, replaceState } from '$app/navigation';
+	import { invalidate, goto } from '$app/navigation';
 	import { page } from '$app/state';
-	import type { SubmitFunction } from '@sveltejs/kit';
+	import type { SubmitFunction } from '$app/forms';
 	import { Button } from '#lib/components/ui/button/index.ts';
 	import { Input } from '#lib/components/ui/input/index.ts';
 	import { Label } from '#lib/components/ui/label/index.ts';
@@ -44,7 +44,7 @@
 	import {
 		bookListFiltersToSearchParams,
 		libraryListFormAction
-	} from '#lib/library/server/url-params.ts';
+	} from '#lib/library/url-params.ts';
 	import {
 		overflowFilterGenres,
 		primaryFilterGenres
@@ -138,11 +138,11 @@
 
 		if (next.all === true) {
 			clientFilteredCount = null;
-			goto(listTargetUrl(next), { keepFocus: true, noScroll: true });
+			goto(listTargetUrl(next), { reset: false });
 			return;
 		}
 
-		replaceState(listTargetUrl(next), {});
+		void goto(listTargetUrl(next), { shallow: true, replace: true });
 
 		const seq = ++listFetchSeq;
 		listFetchPending = true;
@@ -238,7 +238,7 @@
 		if (browser) {
 			const url = new URL(window.location.href);
 			url.searchParams.delete('deleted');
-			goto(url.pathname + (url.search || ''), { replaceState: true, keepFocus: true });
+			goto(url.pathname + (url.search || ''), { replace: true, reset: false });
 		}
 	}
 
@@ -250,7 +250,7 @@
 				clearTimeout(undoTimer);
 				undoTimer = null;
 			}
-			await update({ reset: false });
+			await update({ navigate: false, reset: false });
 			if (result.type === 'success') {
 				undoToastVisible = false;
 				const restoredId = undoToastBookId;
@@ -294,11 +294,11 @@
 				q: qInput.trim() || undefined
 			};
 			return async ({ update }) => {
-				await update({ reset: false, invalidateAll: false });
+				await update({ navigate: false, reset: false, refreshAll: false });
 				if ((snapshot.reading_status?.length ?? 0) > 0) {
 					void applyListFilters(snapshot);
 				} else if (browser) {
-					replaceState(listTargetUrl(snapshot), {});
+					void goto(listTargetUrl(snapshot), { shallow: true, replace: true });
 				}
 			};
 		};
@@ -598,7 +598,7 @@
 		};
 		return async ({ result, update }) => {
 			bulkPending = false;
-			await update({ reset: false, invalidateAll: false });
+			await update({ navigate: false, reset: false, refreshAll: false });
 			if (result.type === 'success') {
 				const d = result.data as { kind?: string; success?: boolean } | undefined;
 				if (d?.kind === 'bulkUpdateBooks' && d.success) {

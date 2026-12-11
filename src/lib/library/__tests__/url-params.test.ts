@@ -4,7 +4,7 @@ import {
 	bookListFiltersToSearchParams,
 	libraryListFormAction,
 	parseBookListFilters
-} from '#lib/library/server/url-params.ts';
+} from '#lib/library/url-params.ts';
 
 describe('parseBookListFilters', () => {
 	it('parses bible_book facet (repeated + CSV) and drops unknown names', () => {

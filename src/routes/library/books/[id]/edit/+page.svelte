@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { beforeNavigate, goto, invalidate } from '$app/navigation';
-	import { browser } from '$app/environment';
+	import { browser } from '$app/env';
 	import { page } from '$app/state';
 	import BookForm from '#lib/components/book-form.svelte';
 	import ConfirmDialog from '#lib/components/confirm-dialog.svelte';
@@ -29,10 +29,12 @@
 		olRefreshOpen = true;
 		const u = new URL(page.url.href);
 		u.searchParams.delete('ol');
-		void goto(`${u.pathname}${u.search}`, { replaceState: true, noScroll: true });
+		void goto(`${u.pathname}${u.search}`, { replace: true, reset: false });
 	});
 
-	beforeNavigate(({ cancel, to, type }) => {
+	beforeNavigate(({ cancel, to, type, shallow }) => {
+		// Kit 3: shallow goto (URL-only updates) now fires nav hooks; never treat it as leaving.
+		if (shallow) return;
 		if (!dirty || confirmedDiscard) return;
 		if (type === 'leave') return;
 		if (!to) return;

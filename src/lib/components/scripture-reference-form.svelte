@@ -1,8 +1,8 @@
 <script lang="ts">
-	import { browser } from '$app/environment';
+	import { browser } from '$app/env';
 	import { deserialize } from '$app/forms';
 	import { enhance } from '$app/forms';
-	import type { SubmitFunction } from '@sveltejs/kit';
+	import type { SubmitFunction } from '$app/forms';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { Label } from '#lib/components/ui/label/index.js';
 	import { cn } from '#lib/utils.js';
@@ -607,7 +607,7 @@
 		pending = true;
 		return async ({ result, update }) => {
 			pending = false;
-			await update({ reset: false });
+			await update({ navigate: false, reset: false });
 			if (result.type === 'success') {
 				const r = (result.data ?? {}) as { kind?: string; refId?: string };
 				if (isEdit && r.refId) onSaved?.(r.refId);

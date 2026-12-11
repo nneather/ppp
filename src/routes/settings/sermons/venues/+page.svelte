@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
 	import { invalidate, invalidateAll } from '$app/navigation';
-	import type { SubmitFunction } from '@sveltejs/kit';
+	import type { SubmitFunction } from '$app/forms';
 	import ConfirmDialog from '#lib/components/confirm-dialog.svelte';
 	import PageHeader from '#lib/components/page-header.svelte';
 	import VenueFormFields from '#lib/components/venue-form-fields.svelte';
@@ -81,7 +81,7 @@
 
 	const enhanceMutation: SubmitFunction = () => {
 		return async ({ result, update }) => {
-			await update({ reset: false });
+			await update({ navigate: false, reset: false });
 			if (result.type === 'success') {
 				createOpen = false;
 				editOpen = false;
@@ -104,7 +104,7 @@
 		deletePending = true;
 		return async ({ result, update }) => {
 			deletePending = false;
-			await update({ reset: false });
+			await update({ navigate: false, reset: false });
 			if (result.type === 'success') {
 				deleteOpen = false;
 				deleteTarget = null;

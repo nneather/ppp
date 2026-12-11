@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
 	import { goto, invalidate } from '$app/navigation';
-	import type { SubmitFunction } from '@sveltejs/kit';
+	import type { SubmitFunction } from '$app/forms';
 	import PageHeader from '#lib/components/page-header.svelte';
 	import ClassworkViewToggle from '#lib/components/classwork-view-toggle.svelte';
 	import CourseFormSheet from '#lib/components/course-form-sheet.svelte';
@@ -137,7 +137,7 @@
 		deletePending = true;
 		return async ({ result, update }) => {
 			deletePending = false;
-			await update({ reset: false });
+			await update({ navigate: false, reset: false });
 			if (result.type === 'success') {
 				deleteOpen = false;
 				deleteCourse = null;
@@ -158,7 +158,7 @@
 		if (group !== 'date') params.set('group', group);
 		if (courseId) params.set('course', courseId);
 		const qs = params.toString();
-		void goto(`/classwork${qs ? `?${qs}` : ''}`, { keepFocus: true, noScroll: true });
+		void goto(`/classwork${qs ? `?${qs}` : ''}`, { reset: false });
 	}
 
 	function formatDate(ymd: string): string {

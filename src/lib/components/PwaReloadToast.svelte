@@ -116,7 +116,7 @@
 		applying = true;
 		suppressToast = true;
 		try {
-			await updateServiceWorker(true);
+			await updateServiceWorker();
 		} finally {
 			// Page should reload; reset if skipWaiting/reload does not run (iOS edge cases).
 			applying = false;

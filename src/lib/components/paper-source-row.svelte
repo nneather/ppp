@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
-	import type { SubmitFunction } from '@sveltejs/kit';
+	import type { SubmitFunction } from '$app/forms';
 	import { Button } from '#lib/components/ui/button/index.ts';
 	import { Input } from '#lib/components/ui/input/index.ts';
 	import { Badge } from '#lib/components/ui/badge/index.ts';
@@ -124,7 +124,7 @@
 		notesPending = true;
 		return async ({ result, update }) => {
 			notesPending = false;
-			await update({ reset: false });
+			await update({ navigate: false, reset: false });
 			if (result.type === 'success') {
 				editingNotes = false;
 				await onSaved?.();
@@ -136,7 +136,7 @@
 		groupPending = true;
 		return async ({ result, update }) => {
 			groupPending = false;
-			await update({ reset: false });
+			await update({ navigate: false, reset: false });
 			if (result.type === 'success') await onSaved?.();
 		};
 	};
@@ -145,7 +145,7 @@
 		usagePending = true;
 		return async ({ result, update }) => {
 			usagePending = false;
-			await update({ reset: false });
+			await update({ navigate: false, reset: false });
 			if (result.type === 'success') await onSaved?.();
 		};
 	};

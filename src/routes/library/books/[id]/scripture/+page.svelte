@@ -61,8 +61,7 @@
 		if (merged.chapter != null && !Number.isInteger(merged.chapter)) merged.chapter = null;
 		const qs = scriptureManageFiltersToSearchParams(merged).toString();
 		void goto(`${page.url.pathname}${qs ? `?${qs}` : ''}`, {
-			keepFocus: true,
-			noScroll: true
+			reset: false
 		});
 	}
 

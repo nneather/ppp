@@ -90,15 +90,15 @@
 
 	const submitKeepOpen = () => {
 		pending = true;
-		return async ({ update }: { update: (o?: { reset?: boolean }) => Promise<void> }) => {
-			await update({ reset: true });
+		return async ({ update }: { update: (o?: { reset?: boolean; navigate?: boolean }) => Promise<void> }) => {
+			await update({ navigate: false, reset: true });
 			pending = false;
 			editingId = null;
 		};
 	};
 
 	function yearHref(y: number | null): string {
-		const url = new URL(page.url);
+		const url = new URL(page.url.href);
 		if (y == null) url.searchParams.delete('year');
 		else url.searchParams.set('year', String(y));
 		return `${url.pathname}${url.search}`;
@@ -563,7 +563,7 @@
 				action="?/previewImport"
 				use:enhance={() =>
 					async ({ update }) =>
-						update({ reset: false, invalidateAll: false })}
+						update({ navigate: false, reset: false, refreshAll: false })}
 				class="flex flex-col gap-3 px-4"
 			>
 				<div class="flex items-center gap-2">

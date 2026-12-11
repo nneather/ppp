@@ -1,7 +1,7 @@
 <script lang="ts">
-	import { browser } from '$app/environment';
+	import { browser } from '$app/env';
 	import { enhance } from '$app/forms';
-	import type { SubmitFunction } from '@sveltejs/kit';
+	import type { SubmitFunction } from '$app/forms';
 	import { untrack } from 'svelte';
 	import { Button } from '#lib/components/ui/button/index.ts';
 	import ContactListToggles from '#lib/components/contact-list-toggles.svelte';
@@ -138,7 +138,7 @@
 		pending = true;
 		return async ({ result, update }) => {
 			pending = false;
-			await update({ reset: false });
+			await update({ navigate: false, reset: false });
 			if (result.type === 'success') {
 				open = false;
 				await onSaved?.();
@@ -200,7 +200,7 @@
 		peopleErr = null;
 		peopleMsg = null;
 		return async ({ result, update }) => {
-			await update({ reset: false, invalidateAll: false });
+			await update({ navigate: false, reset: false, refreshAll: false });
 			if (result.type === 'failure') {
 				peopleErr = (result.data?.message as string | undefined) ?? 'Could not save.';
 				return;
@@ -239,7 +239,7 @@
 
 	const onChildMutation: SubmitFunction = () => {
 		return async ({ result, update }) => {
-			await update({ reset: false });
+			await update({ navigate: false, reset: false });
 			if (result.type === 'success') {
 				childFirst = '';
 				childLast = householdLastName();

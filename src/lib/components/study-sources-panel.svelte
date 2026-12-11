@@ -4,7 +4,7 @@
 	import { page } from '$app/state';
 	import ChevronRightIcon from '@lucide/svelte/icons/chevron-right';
 	import ChevronDownIcon from '@lucide/svelte/icons/chevron-down';
-	import type { SubmitFunction } from '@sveltejs/kit';
+	import type { SubmitFunction } from '$app/forms';
 	import { onDestroy, onMount, untrack } from 'svelte';
 	import PaperImportDialog from '#lib/components/paper-import-dialog.svelte';
 	import PaperSourceRow from '#lib/components/paper-source-row.svelte';
@@ -354,7 +354,7 @@
 					sourceId: snapshot.sourceId
 				});
 			}
-			await update({ reset: false, invalidateAll: false });
+			await update({ navigate: false, reset: false, refreshAll: false });
 		};
 	};
 
@@ -385,7 +385,7 @@
 					essayId: snapshot.essayId
 				});
 			}
-			await update({ reset: false, invalidateAll: false });
+			await update({ navigate: false, reset: false, refreshAll: false });
 		};
 	};
 
@@ -411,7 +411,7 @@
 
 	const quietEnhance: SubmitFunction = () => {
 		return async ({ update }) => {
-			await update({ reset: false, invalidateAll: false });
+			await update({ navigate: false, reset: false, refreshAll: false });
 		};
 	};
 
@@ -475,7 +475,7 @@
 		newGroupPending = true;
 		return async ({ result, update }) => {
 			newGroupPending = false;
-			await update({ reset: false });
+			await update({ navigate: false, reset: false });
 			if (result.type === 'success') {
 				newGroupOpen = false;
 				newGroupName = '';
@@ -501,7 +501,7 @@
 		deleteGroupPending = true;
 		return async ({ result, update }) => {
 			deleteGroupPending = false;
-			await update({ reset: false });
+			await update({ navigate: false, reset: false });
 			if (result.type === 'success') {
 				deleteGroupOpen = false;
 				deleteGroupTarget = null;
@@ -527,7 +527,7 @@
 		reorderPending = true;
 		return async ({ result, update }) => {
 			reorderPending = false;
-			await update({ reset: false });
+			await update({ navigate: false, reset: false });
 			if (result.type === 'success') await refresh();
 		};
 	};

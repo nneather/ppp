@@ -47,6 +47,19 @@ export default defineConfig(() => ({
 				},
 				buildSW: {
 					swSrc: 'src/sw.ts',
+					// withPwa appends prerendered/** and *.webmanifest globs; PPP has neither in the precache.
+					globStrict: false,
+					// Only strip the `client/` prefix. The plugin's default transform also rewrites
+					// `offline.html` -> `offline` (prerendered-page style), which breaks
+					// `matchPrecache('/offline.html')` in src/sw.ts.
+					manifestTransforms: [
+						async (entries) => ({
+							manifest: entries.map((e) => ({
+								...e,
+								url: e.url.startsWith('client/') ? e.url.slice('client/'.length) : e.url
+							}))
+						})
+					],
 					globPatterns: ['client/**/*.{js,css,ico,svg,webp,woff,woff2}', 'client/offline.html'],
 					globIgnores: [
 						'client/manifest.webmanifest',
@@ -74,16 +87,6 @@ export default defineConfig(() => ({
 			'scripts/ocr-index-eval/**/*.test.ts',
 			'scripts/library-import/**/*.test.ts'
 		]
-	},
-	build: {
-		rollupOptions: {
-			output: {
-				// Object manualChunks breaks SSR/nested Kit builds (externals). Function skips absent ids.
-				manualChunks(id) {
-					if (id.includes('node_modules/@supabase/')) return 'supabase';
-					if (id.includes('node_modules/@lucide/svelte')) return 'lucide';
-				}
-			}
-		}
 	}
+	// Kit 3 + Vite 8 (rolldown) own code splitting; the old manualChunks (supabase/lucide) is ignored, so it was removed.
 }));

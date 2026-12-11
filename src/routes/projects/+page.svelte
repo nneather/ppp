@@ -1,9 +1,9 @@
 <script lang="ts">
-	import { browser } from '$app/environment';
+	import { browser } from '$app/env';
 	import { enhance } from '$app/forms';
 	import { invalidate, goto } from '$app/navigation';
 	import { page } from '$app/state';
-	import type { SubmitFunction } from '@sveltejs/kit';
+	import type { SubmitFunction } from '$app/forms';
 	import { Button } from '#lib/components/ui/button/index.ts';
 	import { Input } from '#lib/components/ui/input/index.ts';
 	import PageHeader from '#lib/components/page-header.svelte';
@@ -69,7 +69,7 @@
 	});
 
 	function weekHref(ymd: string): string {
-		const params = new URLSearchParams(page.url.searchParams);
+		const params = new URLSearchParams(page.url.search);
 		params.set('week', ymd);
 		params.delete('deleted');
 		const q = params.toString();
@@ -82,7 +82,7 @@
 		const y = d.getUTCFullYear();
 		const mo = String(d.getUTCMonth() + 1).padStart(2, '0');
 		const day = String(d.getUTCDate()).padStart(2, '0');
-		goto(weekHref(`${y}-${mo}-${day}`), { keepFocus: true, noScroll: true });
+		goto(weekHref(`${y}-${mo}-${day}`), { reset: false });
 	}
 
 	function openCreate(parentId: string | null = null) {
@@ -109,7 +109,7 @@
 		formData.set('rows_json', JSON.stringify(Object.values(drafts)));
 		return async ({ result, update }) => {
 			savePending = false;
-			await update();
+			await update({ navigate: false });
 			if (result.type === 'success') {
 				await invalidate('app:projects:tree');
 				draftSeedKey += 1;
@@ -121,7 +121,7 @@
 		deletePending = true;
 		return async ({ result, update }) => {
 			deletePending = false;
-			await update();
+			await update({ navigate: false });
 			if (result.type === 'success' && deleteTarget) {
 				confirmDeleteOpen = false;
 				const id = deleteTarget.id;
@@ -138,7 +138,7 @@
 
 	const undoEnhance: SubmitFunction = () => {
 		return async ({ result, update }) => {
-			await update();
+			await update({ navigate: false });
 			if (result.type === 'success') {
 				undoId = null;
 				if (undoTimer) clearTimeout(undoTimer);
@@ -210,7 +210,7 @@
 					onchange={(e) => {
 						const v = (e.currentTarget as HTMLInputElement).value;
 						if (!v) return;
-						goto(weekHref(sundayContaining(v)), { keepFocus: true, noScroll: true });
+						goto(weekHref(sundayContaining(v)), { reset: false });
 					}}
 				/>
 				<Button type="button" variant="outline" size="sm" onclick={() => shiftWeek(1)}>

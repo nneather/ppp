@@ -1,7 +1,7 @@
 <script lang="ts">
-	import { browser } from '$app/environment';
+	import { browser } from '$app/env';
 	import { enhance } from '$app/forms';
-	import type { SubmitFunction } from '@sveltejs/kit';
+	import type { SubmitFunction } from '$app/forms';
 	import ChevronRight from '@lucide/svelte/icons/chevron-right';
 	import { Button } from '#lib/components/ui/button/index.ts';
 	import { Input } from '#lib/components/ui/input/index.ts';
@@ -137,7 +137,7 @@
 
 	const onSaved: SubmitFunction = () => {
 		return async ({ result, update }) => {
-			await update();
+			await update({ navigate: false });
 			if (result.type === 'success') {
 				addingSetFor = null;
 				addingSection = false;

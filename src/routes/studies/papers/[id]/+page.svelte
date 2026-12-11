@@ -1,9 +1,9 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
-	import { goto, invalidate, replaceState } from '$app/navigation';
+	import { goto, invalidate } from '$app/navigation';
 	import { page } from '$app/state';
 	import { onMount } from 'svelte';
-	import type { SubmitFunction } from '@sveltejs/kit';
+	import type { SubmitFunction } from '$app/forms';
 	import PageHeader from '#lib/components/page-header.svelte';
 	import PaperFormSheet from '#lib/components/paper-form-sheet.svelte';
 	import StudyNotesPanel from '#lib/components/study-notes-panel.svelte';
@@ -33,9 +33,9 @@
 	// Drop ?import=1 after the panel has used it so a refresh doesn't reopen it.
 	onMount(() => {
 		if (page.url.searchParams.get('import') === '1') {
-			const u = new URL(page.url);
+			const u = new URL(page.url.href);
 			u.searchParams.delete('import');
-			queueMicrotask(() => replaceState(u, page.state));
+			queueMicrotask(() => void goto(u, { shallow: true, replace: true, state: page.state }));
 		}
 	});
 
@@ -109,7 +109,7 @@
 					statusUndoTimer = setTimeout(() => (statusUndo = null), 10000);
 				}
 			}
-			await update({ reset: false, invalidateAll: false });
+			await update({ navigate: false, reset: false, refreshAll: false });
 		};
 	};
 
@@ -117,7 +117,7 @@
 		deletePaperPending = true;
 		return async ({ result, update }) => {
 			deletePaperPending = false;
-			await update({ reset: false });
+			await update({ navigate: false, reset: false });
 			if (result.type === 'success') {
 				deletePaperOpen = false;
 				await goto('/studies/papers');

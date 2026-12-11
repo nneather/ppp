@@ -10,7 +10,7 @@ import {
 	bulkUpdateBooksAction
 } from '#lib/library/server/book-actions.ts';
 import { checkoutBookAction } from '#lib/library/server/loan-actions.ts';
-import { bookListFiltersAreDefault, parseBookListFilters } from '#lib/library/server/url-params.ts';
+import { bookListFiltersAreDefault, parseBookListFilters } from '#lib/library/url-params.ts';
 import { LIBRARY_PAGE_SIZE } from '#lib/types/library.ts';
 
 export const load: PageServerLoad = async ({ locals, url, parent, depends }) => {

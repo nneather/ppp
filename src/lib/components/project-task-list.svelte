@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
-	import type { SubmitFunction } from '@sveltejs/kit';
+	import type { SubmitFunction } from '$app/forms';
 	import { tick } from 'svelte';
 	import { Button } from '#lib/components/ui/button/index.ts';
 	import { Input } from '#lib/components/ui/input/index.ts';
@@ -128,7 +128,7 @@
 	const actionEnhance: SubmitFunction = () => {
 		return async ({ result, update }) => {
 			if (!actionPrefix) {
-				await update();
+				await update({ navigate: false });
 			}
 			if (result.type === 'success') {
 				deferOpen = false;

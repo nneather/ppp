@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
 	import { goto, invalidate } from '$app/navigation';
-	import type { SubmitFunction } from '@sveltejs/kit';
+	import type { SubmitFunction } from '$app/forms';
 	import PageHeader from '#lib/components/page-header.svelte';
 	import SermonFormSheet from '#lib/components/sermon-form-sheet.svelte';
 	import StudyNotesPanel from '#lib/components/study-notes-panel.svelte';
@@ -55,7 +55,7 @@
 		deletePending = true;
 		return async ({ result, update }) => {
 			deletePending = false;
-			await update({ reset: false });
+			await update({ navigate: false, reset: false });
 			if (result.type === 'success') {
 				deleteOpen = false;
 				await goto('/studies/sermons');

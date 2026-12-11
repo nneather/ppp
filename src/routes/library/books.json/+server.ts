@@ -2,7 +2,7 @@ import { error, json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
 import { loadBookListFiltered } from '#lib/library/server/loaders.ts';
 import { countEssayMatches } from '#lib/library/server/essay-search.ts';
-import { parseBookListFilters } from '#lib/library/server/url-params.ts';
+import { parseBookListFilters } from '#lib/library/url-params.ts';
 import { LIBRARY_PAGE_SIZE } from '#lib/types/library.ts';
 
 export const GET: RequestHandler = async ({ url, locals }) => {

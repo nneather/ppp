@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
-	import type { SubmitFunction } from '@sveltejs/kit';
+	import type { SubmitFunction } from '$app/forms';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { Input } from '#lib/components/ui/input/index.js';
 	import { Label } from '#lib/components/ui/label/index.js';
@@ -52,7 +52,7 @@
 		pending = true;
 		return async ({ result, update }) => {
 			pending = false;
-			await update({ reset: false });
+			await update({ navigate: false, reset: false });
 			if (result.type === 'success') {
 				const data = result.data as { sectionId?: string; success?: boolean } | undefined;
 				if (data?.success && data.sectionId) onSaved?.(data.sectionId);

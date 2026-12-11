@@ -1,9 +1,9 @@
 <script lang="ts">
-	import { browser } from '$app/environment';
+	import { browser } from '$app/env';
 	import { enhance } from '$app/forms';
 	import { disableScrollHandling, goto, invalidate } from '$app/navigation';
 	import { page } from '$app/state';
-	import type { SubmitFunction } from '@sveltejs/kit';
+	import type { SubmitFunction } from '$app/forms';
 	import { onMount, tick, untrack } from 'svelte';
 	import TurabianCitationBlock from '#lib/components/turabian-citation-block.svelte';
 	import {
@@ -166,10 +166,10 @@
 			sprint = persisted;
 		}
 		if (!browser) return;
-		const url = new URL(page.url);
+		const url = new URL(page.url.href);
 		if (!hasReviewDeckParams(url)) {
 			url.searchParams.set('slice', defaultReviewSlice());
-			goto(url.pathname + url.search, { replaceState: true, keepFocus: true, noScroll: true });
+			goto(url.pathname + url.search, { replace: true, reset: false });
 		}
 	});
 
@@ -351,7 +351,7 @@
 		if (!browser) return;
 		refilling = true;
 		try {
-			const params = new URLSearchParams(page.url.searchParams);
+			const params = new URLSearchParams(page.url.search);
 			params.set('exclude', Array.from(excludedIds).join(','));
 			params.set('limit', String(data.queuePageSize));
 			const res = await fetch(`/library/review/queue?${params.toString()}`);
@@ -396,7 +396,7 @@
 				return async ({ result, update }) => {
 					try {
 						disableScrollHandling();
-						await update({ reset: false, invalidateAll: false });
+						await update({ navigate: false, reset: false, refreshAll: false });
 						if (result.type === 'success') {
 							clearUndoToast();
 							sprint = recordSprintSkip() ?? sprint;
@@ -429,7 +429,7 @@
 			return async ({ result, update }) => {
 				try {
 					disableScrollHandling();
-					await update({ reset: false, invalidateAll: false });
+					await update({ navigate: false, reset: false, refreshAll: false });
 					if (result.type === 'success') {
 						reviewedThisSession += 1;
 						remaining = Math.max(0, remaining - 1);
@@ -474,7 +474,7 @@
 			undoPending = true;
 			return async ({ result, update }) => {
 				disableScrollHandling();
-				await update({ reset: false, invalidateAll: false });
+				await update({ navigate: false, reset: false, refreshAll: false });
 				undoPending = false;
 				if (result.type === 'success' && undoSnapshot) {
 					const snap = undoSnapshot;
@@ -585,7 +585,7 @@
 			clearUndoToast();
 			return async ({ result, update }) => {
 				disableScrollHandling();
-				await update({ reset: false, invalidateAll: false });
+				await update({ navigate: false, reset: false, refreshAll: false });
 				confirmDeletePending = false;
 				confirmDeleteOpen = false;
 				if (result.type === 'success') {
@@ -607,8 +607,7 @@
 		const params = reviewDeckSearchParams(deck, page.url.searchParams);
 		const search = params.toString();
 		goto(page.url.pathname + (search ? `?${search}` : ''), {
-			keepFocus: true,
-			noScroll: true
+			reset: false
 		});
 	}
 
@@ -616,10 +615,10 @@
 
 	function toggleShuffle() {
 		if (!browser) return;
-		const url = new URL(page.url);
+		const url = new URL(page.url.href);
 		if (shuffleOn) url.searchParams.delete('shuffle');
 		else url.searchParams.set('shuffle', '1');
-		goto(url.pathname + (url.search ? url.search : ''), { keepFocus: true, noScroll: true });
+		goto(url.pathname + (url.search ? url.search : ''), { reset: false });
 	}
 
 	/** Genre Sprint: one tap sets the genre and confirms the card. */
@@ -700,7 +699,7 @@
 			dismissProposalPending = true;
 			return async ({ result, update }) => {
 				disableScrollHandling();
-				await update({ reset: false, invalidateAll: false });
+				await update({ navigate: false, reset: false, refreshAll: false });
 				dismissProposalPending = false;
 				if (result.type === 'success' && currentCard) {
 					const id = currentCard.id;

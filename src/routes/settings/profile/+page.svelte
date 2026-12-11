@@ -84,7 +84,7 @@
 					namePending = true;
 					return async ({ update }) => {
 						namePending = false;
-						await update();
+						await update({ navigate: false });
 					};
 				}}
 			>
@@ -118,7 +118,7 @@
 					passwordPending = true;
 					return async ({ update }) => {
 						passwordPending = false;
-						await update();
+						await update({ navigate: false });
 					};
 				}}
 			>

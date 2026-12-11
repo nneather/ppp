@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
 	import { invalidate } from '$app/navigation';
-	import type { SubmitFunction } from '@sveltejs/kit';
+	import type { SubmitFunction } from '$app/forms';
 	import { cn } from '#lib/utils.js';
 
 	/**
@@ -44,7 +44,7 @@
 			if (adding) covered = [...covered, bible_book];
 			else covered = covered.filter((b) => b !== bible_book);
 			return async ({ result, update }) => {
-				await update({ reset: false });
+				await update({ navigate: false, reset: false });
 				pending = new Set([...pending].filter((b) => b !== bible_book));
 				if (result.type !== 'success') {
 					// Revert optimistic change on failure.

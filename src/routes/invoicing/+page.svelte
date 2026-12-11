@@ -102,12 +102,12 @@
 	}
 
 	function setView(view: PeriodView) {
-		goto(searchFor(view, data.anchor), { replaceState: true, noScroll: true, keepFocus: true });
+		goto(searchFor(view, data.anchor), { replace: true, reset: false });
 	}
 
 	function shiftPeriod(dir: -1 | 1) {
 		const target = dir === -1 ? data.prevAnchor : data.nextAnchor;
-		goto(searchFor(data.view, target), { replaceState: true, noScroll: true, keepFocus: true });
+		goto(searchFor(data.view, target), { replace: true, reset: false });
 	}
 
 	function openCreate() {

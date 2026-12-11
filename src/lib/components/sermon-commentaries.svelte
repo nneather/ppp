@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { browser } from '$app/environment';
+	import { browser } from '$app/env';
 	import CommentaryShelfHit from '#lib/components/commentary-shelf-hit.svelte';
 	import { Button } from '#lib/components/ui/button/index.ts';
 	import { BIBLE_BOOK_NAMES } from '#lib/library/bible-book-names.ts';

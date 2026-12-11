@@ -1,8 +1,8 @@
 <script lang="ts">
-	import { browser } from '$app/environment';
+	import { browser } from '$app/env';
 	import { enhance, deserialize } from '$app/forms';
 	import { invalidate } from '$app/navigation';
-	import type { ActionResult, SubmitFunction } from '@sveltejs/kit';
+	import type { ActionResult, SubmitFunction } from '$app/forms';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { Input } from '#lib/components/ui/input/index.js';
 	import { Label } from '#lib/components/ui/label/index.js';
@@ -110,7 +110,7 @@
 		// Optimistic remove
 		coverage = coverage.filter((c) => c.id !== id);
 		return async ({ result, update }) => {
-			await update({ reset: false });
+			await update({ navigate: false, reset: false });
 			if (result.type !== 'success') {
 				// Book invalidate re-hydrates on failure
 			}

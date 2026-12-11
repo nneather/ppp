@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
-	import type { SubmitFunction } from '@sveltejs/kit';
+	import type { SubmitFunction } from '$app/forms';
 	import ConfirmDialog from '#lib/components/confirm-dialog.svelte';
 	import { Button } from '#lib/components/ui/button/index.ts';
 	import { copyCitationToClipboard } from '#lib/library/turabian/index.ts';
@@ -41,7 +41,7 @@
 		pending = true;
 		return async ({ result, update }) => {
 			pending = false;
-			await update({ reset: false, invalidateAll: false });
+			await update({ navigate: false, reset: false, refreshAll: false });
 			if (result.type === 'success') {
 				editing = false;
 				deleteOpen = false;

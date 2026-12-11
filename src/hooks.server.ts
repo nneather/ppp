@@ -1,8 +1,8 @@
 import { resolveSessionUser, type SessionUser } from '#lib/server/auth-session.ts';
 import { createPerfCollector, mergeServerTimingHeaders } from '#lib/server/perf.ts';
 import { createClient } from '#lib/supabase/server.ts';
-import { PUBLIC_SUPABASE_URL } from '$env/static/public';
-import type { Handle } from '@sveltejs/kit';
+import { PUBLIC_SUPABASE_URL } from '$app/env/public';
+import type { Handle } from '@sveltejs/kit/hooks';
 
 const supabaseOrigin = new URL(PUBLIC_SUPABASE_URL).origin;
 const supabaseWsOrigin = supabaseOrigin.replace(/^https:/, 'wss:');

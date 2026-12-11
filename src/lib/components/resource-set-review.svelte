@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { stayOnPage } from '#lib/forms/stay-on-page.ts';
 	import { enhance } from '$app/forms';
 	import { Button } from '#lib/components/ui/button/index.ts';
 	import { Input } from '#lib/components/ui/input/index.ts';
@@ -93,8 +94,8 @@
 	function enhancePending(keys: string[]) {
 		return () => {
 			markPending(keys);
-			return async ({ update }: { update: () => Promise<void> }) => {
-				await update();
+			return async ({ update }: { update: (o?: { navigate?: boolean }) => Promise<void> }) => {
+				await update({ navigate: false });
 				pendingKeys = new Set([...pendingKeys].filter((k) => !keys.includes(k)));
 				selected = new Set([...selected].filter((k) => !keys.includes(k)));
 				busy = false;
@@ -267,7 +268,7 @@
 						{#if hit.included}
 							<span class="shrink-0 text-xs text-muted-foreground">In set</span>
 						{:else}
-							<form method="POST" action="?/addMember" use:enhance>
+							<form method="POST" action="?/addMember" use:enhance={stayOnPage}>
 								<input type="hidden" name="set_id" value={setId} />
 								{#each hit.bookIds as id (id)}
 									<input type="hidden" name="book_id" value={id} />

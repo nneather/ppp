@@ -1,8 +1,8 @@
 <script lang="ts">
-	import { browser } from '$app/environment';
+	import { browser } from '$app/env';
 	import { enhance } from '$app/forms';
 	import { invalidateAll, invalidate } from '$app/navigation';
-	import type { SubmitFunction } from '@sveltejs/kit';
+	import type { SubmitFunction } from '$app/forms';
 	import { onMount } from 'svelte';
 	import ConfirmDialog from '#lib/components/confirm-dialog.svelte';
 	import { Button } from '#lib/components/ui/button/index.ts';
@@ -63,7 +63,7 @@
 		const mergedAtStart = pendingMergedAway;
 		return async ({ result, update }) => {
 			mergePending = false;
-			await update({ reset: false });
+			await update({ navigate: false, reset: false });
 			if (result.type === 'success') {
 				confirmOpen = false;
 				if (canonAtStart && mergedAtStart) {

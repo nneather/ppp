@@ -30,7 +30,7 @@
 	});
 
 	function tasksHref(patch: Record<string, string | null>): string {
-		const params = new URLSearchParams(page.url.searchParams);
+		const params = new URLSearchParams(page.url.search);
 		for (const [k, v] of Object.entries(patch)) {
 			if (v == null || v === '') params.delete(k);
 			else params.set(k, v);
@@ -41,7 +41,7 @@
 
 	function toggleParam(key: 'deferred' | 'completed' | 'all') {
 		const on = page.url.searchParams.get(key) === '1';
-		goto(tasksHref({ [key]: on ? null : '1' }), { keepFocus: true, noScroll: true });
+		goto(tasksHref({ [key]: on ? null : '1' }), { reset: false });
 	}
 
 	const projectFilterLabel = $derived.by(() => {
@@ -152,8 +152,7 @@
 					value={data.projectId ?? '__all__'}
 					onValueChange={(v) => {
 						goto(tasksHref({ project: v === '__all__' || !v ? null : v, view: null }), {
-							keepFocus: true,
-							noScroll: true
+							reset: false
 						});
 					}}
 				>
@@ -174,8 +173,7 @@
 						value={data.activeViewId ?? '__all__'}
 						onValueChange={(v) => {
 							goto(tasksHref({ view: v === '__all__' || !v ? null : v, project: null }), {
-								keepFocus: true,
-								noScroll: true
+								reset: false
 							});
 						}}
 					>

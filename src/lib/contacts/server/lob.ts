@@ -8,7 +8,7 @@
  *   LOB_TEST_API_KEY=test_...   proofs (renders a PDF, mails nothing)
  *   LOB_LIVE_API_KEY=live_...   real mail
  */
-import { env } from '$env/dynamic/private';
+import { LOB_TEST_API_KEY, LOB_LIVE_API_KEY } from '$app/env/private';
 
 export type LobMode = 'test' | 'live';
 
@@ -40,14 +40,14 @@ const MAX_ATTEMPTS = 3;
 /** Which keys are configured, for the screen to show (never the key itself). */
 export function lobKeysConfigured(): Record<LobMode, boolean> {
 	return {
-		test: (env.LOB_TEST_API_KEY ?? '').startsWith('test_'),
-		live: (env.LOB_LIVE_API_KEY ?? '').startsWith('live_')
+		test: (LOB_TEST_API_KEY ?? '').startsWith('test_'),
+		live: (LOB_LIVE_API_KEY ?? '').startsWith('live_')
 	};
 }
 
 /** The key for a mode, or an error message. A key with the wrong prefix is refused. */
 export function lobKey(mode: LobMode): { key: string } | { error: string } {
-	const key = mode === 'test' ? env.LOB_TEST_API_KEY : env.LOB_LIVE_API_KEY;
+	const key = mode === 'test' ? LOB_TEST_API_KEY : LOB_LIVE_API_KEY;
 	const name = mode === 'test' ? 'LOB_TEST_API_KEY' : 'LOB_LIVE_API_KEY';
 	if (!key) return { error: `${name} is not set.` };
 	if (!key.startsWith(`${mode}_`)) return { error: `${name} must start with ${mode}_.` };

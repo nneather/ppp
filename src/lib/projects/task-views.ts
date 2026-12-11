@@ -43,7 +43,7 @@ export function parseTaskSavedViews(raw: unknown): TaskSavedView[] {
 }
 
 /** Descendant ids of `rootId` (not including root) — mirrors server `collectDescendantIds`. */
-function collectDescendantIds(rows: ProjectRow[], rootId: string): Set<string> {
+export function collectDescendantIds(rows: ProjectRow[], rootId: string): Set<string> {
 	const childrenByParent = new Map<string, string[]>();
 	for (const r of rows) {
 		if (r.parent_id == null) continue;

@@ -1,9 +1,9 @@
 <script lang="ts">
-	import { browser } from '$app/environment';
+	import { browser } from '$app/env';
 	import { untrack } from 'svelte';
 	import { enhance, deserialize } from '$app/forms';
 	import { invalidate } from '$app/navigation';
-	import type { ActionResult, SubmitFunction } from '@sveltejs/kit';
+	import type { ActionResult, SubmitFunction } from '$app/forms';
 	import * as Select from '#lib/components/ui/select/index.js';
 	import * as Dialog from '#lib/components/ui/dialog/index.js';
 	import { Button } from '#lib/components/ui/button/index.js';
@@ -543,7 +543,7 @@
 			if (result.type === 'failure') {
 				console.error('[book form]', result.data);
 			}
-			await update();
+			await update({ navigate: false });
 			if (result.type === 'success') {
 				const data = (result.data ?? {}) as { kind?: string; bookId?: string };
 				const bookId = data.bookId;

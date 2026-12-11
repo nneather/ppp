@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
-	import type { SubmitFunction } from '@sveltejs/kit';
+	import type { SubmitFunction } from '$app/forms';
 	import ChevronDown from '@lucide/svelte/icons/chevron-down';
 	import ChevronLeft from '@lucide/svelte/icons/chevron-left';
 	import Pencil from '@lucide/svelte/icons/pencil';
@@ -142,7 +142,7 @@
 		pendingConfirm = true;
 		return async ({ result, update }) => {
 			pendingConfirm = false;
-			await update();
+			await update({ navigate: false });
 			if (result.type === 'success') {
 				confirmOpen = false;
 			} else {

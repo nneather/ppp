@@ -1,10 +1,10 @@
 <script lang="ts">
-	import { browser } from '$app/environment';
+	import { browser } from '$app/env';
 	import { enhance } from '$app/forms';
 	import { beforeNavigate, goto, invalidate } from '$app/navigation';
 	import { page } from '$app/state';
 	import { onMount } from 'svelte';
-	import type { SubmitFunction } from '@sveltejs/kit';
+	import type { SubmitFunction } from '$app/forms';
 	import { Button } from '#lib/components/ui/button/index.ts';
 	import { Input } from '#lib/components/ui/input/index.js';
 	import HotkeyLabel from '#lib/components/hotkey-label.svelte';
@@ -283,7 +283,7 @@
 			statusOptimistic = next as ReadingStatus;
 		}
 		return async ({ update }) => {
-			await update({ reset: false });
+			await update({ navigate: false, reset: false });
 			statusOptimistic = null;
 		};
 	};
@@ -292,7 +292,7 @@
 		const raw = String(formData.get('rating') ?? '').trim();
 		ratingOptimistic = raw.length === 0 ? null : Number(raw);
 		return async ({ update }) => {
-			await update({ reset: false });
+			await update({ navigate: false, reset: false });
 			await invalidateBook();
 			ratingOptimistic = undefined;
 		};
@@ -301,7 +301,7 @@
 	const ownedSubmit: SubmitFunction = ({ formData }) => {
 		ownedOptimistic = String(formData.get('owned') ?? '') === 'true';
 		return async ({ update }) => {
-			await update({ reset: false });
+			await update({ navigate: false, reset: false });
 			await invalidateBook();
 			ownedOptimistic = undefined;
 		};
@@ -313,7 +313,7 @@
 		const keepFocus = notesEditing;
 		const scrollTop = mainScrollEl()?.scrollTop ?? null;
 		return async ({ update, result }) => {
-			await update({ reset: false });
+			await update({ navigate: false, reset: false });
 			await invalidateBook();
 			notesPending = false;
 			if (result.type === 'success') {
@@ -362,7 +362,7 @@
 	const deleteEnhance: SubmitFunction = () => {
 		deletePending = true;
 		return async ({ update }) => {
-			await update({ reset: false });
+			await update({ navigate: false, reset: false });
 			deletePending = false;
 			confirmDeleteBookOpen = false;
 		};
@@ -634,7 +634,7 @@
 		outlineDeletePending = true;
 		return async ({ result, update }) => {
 			outlineDeletePending = false;
-			await update({ reset: false });
+			await update({ navigate: false, reset: false });
 			if (result.type === 'success') {
 				outlineConfirmDeleteOpen = false;
 				outlinePendingDeleteId = null;
@@ -898,7 +898,9 @@
 		}
 	});
 
-	beforeNavigate(({ cancel, to, type }) => {
+	beforeNavigate(({ cancel, to, type, shallow }) => {
+		// Kit 3: shallow goto (URL-only updates) now fires nav hooks; never treat it as leaving.
+		if (shallow) return;
 		if (!addOpen || !batchFormDirty || confirmedBatchDiscard) return;
 		if (type === 'leave') return;
 		if (!to) return;

@@ -38,7 +38,7 @@
 			next.sortDir = defaultSortDir(patch.sort);
 		}
 		const qs = byBookFiltersToSearchParams(next).toString();
-		void goto(`/studies/by-book${qs ? `?${qs}` : ''}`, { keepFocus: true, noScroll: true });
+		void goto(`/studies/by-book${qs ? `?${qs}` : ''}`, { reset: false });
 	}
 
 	function toggleSort(sort: ByBookSort) {

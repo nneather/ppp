@@ -128,8 +128,8 @@ export function isReviewDeckActive(deck: ReviewDeckSpec, filters: ReviewQueueFil
 }
 
 /** Build the URL search params for a deck (drops all other deck-routing params). */
-export function reviewDeckSearchParams(deck: ReviewDeckSpec, current: URLSearchParams): URLSearchParams {
-	const params = new URLSearchParams(current);
+export function reviewDeckSearchParams(deck: ReviewDeckSpec, current: Pick<URLSearchParams, 'toString'>): URLSearchParams {
+	const params = new URLSearchParams(current.toString());
 	for (const key of ['slice', 'subject', 'match_type', 'missing', 'proposal', 'isbn', 'shelf']) {
 		params.delete(key);
 	}

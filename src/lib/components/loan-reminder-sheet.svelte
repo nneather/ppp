@@ -45,7 +45,7 @@
 					pending = true;
 					return async ({ update }) => {
 						pending = false;
-						await update();
+						await update({ navigate: false });
 					};
 				}}
 				class="mt-4 flex flex-col gap-3"

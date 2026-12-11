@@ -6,7 +6,7 @@
 	 */
 	import { enhance } from '$app/forms';
 	import { invalidate } from '$app/navigation';
-	import type { SubmitFunction } from '@sveltejs/kit';
+	import type { SubmitFunction } from '$app/forms';
 	import ContactListAddPanel from '#lib/components/contact-list-add-panel.svelte';
 	import LogCardsDialog from '#lib/components/log-cards-dialog.svelte';
 	import { Badge } from '#lib/components/ui/badge/index.ts';
@@ -115,7 +115,7 @@
 		const hid = String(formData.get('household_id') ?? '');
 		const isUndo = formData.get('undo') === '1';
 		return async ({ result, update }) => {
-			await update({ reset: false, invalidateAll: false });
+			await update({ navigate: false, reset: false, refreshAll: false });
 			if (result.type === 'success') {
 				if (isUndo) {
 					const { [hid]: _drop, ...rest } = undoPrev;
@@ -131,7 +131,7 @@
 
 	const refreshEnhance: SubmitFunction = () => {
 		return async ({ result, update }) => {
-			await update({ reset: false });
+			await update({ navigate: false, reset: false });
 			if (result.type === 'success') await invalidate('app:contacts:list');
 		};
 	};

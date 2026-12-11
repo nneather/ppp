@@ -1,9 +1,9 @@
 <script lang="ts">
-	import { browser } from '$app/environment';
+	import { browser } from '$app/env';
 	import { enhance } from '$app/forms';
 	import { goto, invalidate } from '$app/navigation';
 	import { page } from '$app/state';
-	import type { SubmitFunction } from '@sveltejs/kit';
+	import type { SubmitFunction } from '$app/forms';
 	import PageHeader from '#lib/components/page-header.svelte';
 	import ContactFormSheet from '#lib/components/contact-form-sheet.svelte';
 	import ContactsListsPanel from '#lib/components/contacts-lists-panel.svelte';
@@ -237,7 +237,7 @@
 		deletePending = true;
 		return async ({ result, update }) => {
 			deletePending = false;
-			await update({ reset: false });
+			await update({ navigate: false, reset: false });
 			if (result.type === 'success') {
 				deleteOpen = false;
 				deleteContact = null;
@@ -249,7 +249,7 @@
 
 	const quickLogEnhance: SubmitFunction = () => {
 		return async ({ result, update }) => {
-			await update({ reset: false });
+			await update({ navigate: false, reset: false });
 			if (result.type === 'success') {
 				await invalidate('app:contacts:list');
 			}
@@ -258,7 +258,7 @@
 
 	const defaultSortEnhance: SubmitFunction = () => {
 		return async ({ result, update }) => {
-			await update({ reset: false });
+			await update({ navigate: false, reset: false });
 			if (result.type === 'success') {
 				await invalidate('app:contacts:list');
 			}
@@ -289,7 +289,7 @@
 		});
 		const qs = params.toString();
 		lastUrlQ = filters.q ?? '';
-		void goto(`/contacts${qs ? `?${qs}` : ''}`, { keepFocus: true, noScroll: true });
+		void goto(`/contacts${qs ? `?${qs}` : ''}`, { reset: false });
 	}
 
 	function pushFilters(next: {

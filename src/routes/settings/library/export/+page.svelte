@@ -248,7 +248,7 @@
 		return async ({ update }) => {
 			previewPending = true;
 			try {
-				await update();
+				await update({ navigate: false });
 				await scrollActivityIntoView();
 			} finally {
 				previewPending = false;

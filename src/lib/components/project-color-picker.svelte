@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
-	import type { SubmitFunction } from '@sveltejs/kit';
+	import type { SubmitFunction } from '$app/forms';
 	import { Button } from '#lib/components/ui/button/index.ts';
 	import * as Dialog from '#lib/components/ui/dialog/index.ts';
 	import { cn } from '#lib/utils.ts';
@@ -30,7 +30,7 @@
 
 	const submitEnhance: SubmitFunction = () => {
 		return async ({ result, update }) => {
-			await update();
+			await update({ navigate: false });
 			if (result.type === 'success') {
 				open = false;
 				await onSaved?.();

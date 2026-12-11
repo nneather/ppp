@@ -37,14 +37,14 @@
 	} = $props();
 
 	function buildParams(mutator: (p: URLSearchParams) => void): string {
-		const params = new URLSearchParams(page.url.searchParams);
+		const params = new URLSearchParams(page.url.search);
 		mutator(params);
 		const q = params.toString();
 		return `/projects${q ? `?${q}` : ''}`;
 	}
 
 	function navigate(mutator: (p: URLSearchParams) => void) {
-		goto(buildParams(mutator), { keepFocus: true, noScroll: true, replaceState: false });
+		goto(buildParams(mutator), { reset: false, replace: false });
 	}
 
 	const activeLifecycles = $derived.by(() => {

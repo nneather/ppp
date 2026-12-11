@@ -137,7 +137,7 @@
 				pending = true;
 				return async ({ result, update }) => {
 					pending = false;
-					await update();
+					await update({ navigate: false });
 					if (result.type === 'success') open = false;
 				};
 			}}

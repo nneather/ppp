@@ -12,7 +12,7 @@
 	] as const;
 
 	function href(next: SportsView): string {
-		const q = new URLSearchParams(page.url.searchParams);
+		const q = new URLSearchParams(page.url.search);
 		if (next === 'scores') q.delete('view');
 		else q.set('view', next);
 		const s = q.toString();

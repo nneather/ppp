@@ -1,7 +1,7 @@
 <script lang="ts">
-	import { browser } from '$app/environment';
+	import { browser } from '$app/env';
 	import { enhance } from '$app/forms';
-	import type { SubmitFunction } from '@sveltejs/kit';
+	import type { SubmitFunction } from '$app/forms';
 	import Receipt from '@lucide/svelte/icons/receipt';
 	import Plus from '@lucide/svelte/icons/plus';
 	import { onDestroy } from 'svelte';
@@ -77,7 +77,7 @@
 					showUndoToast(d.invoiceId, d.invoiceNumber);
 				}
 			}
-			await update();
+			await update({ navigate: false });
 		};
 	};
 
@@ -86,7 +86,7 @@
 		return async ({ result, update }) => {
 			undoPending = false;
 			if (result.type === 'success') clearUndoToast();
-			await update();
+			await update({ navigate: false });
 		};
 	};
 

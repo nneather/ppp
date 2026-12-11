@@ -1,4 +1,4 @@
-import { multiParam } from '#lib/library/server/url-params.ts';
+import { multiParam } from '#lib/library/url-params.ts';
 import { CITATION_CRITICAL_GENRES } from '#lib/library/turabian/types.ts';
 import {
 	IMPORT_MATCH_TYPES,

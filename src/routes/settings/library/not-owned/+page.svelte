@@ -1,8 +1,8 @@
 <script lang="ts">
-	import { browser } from '$app/environment';
+	import { browser } from '$app/env';
 	import { enhance } from '$app/forms';
 	import { invalidate } from '$app/navigation';
-	import type { SubmitFunction } from '@sveltejs/kit';
+	import type { SubmitFunction } from '$app/forms';
 	import { onMount } from 'svelte';
 	import { Button } from '#lib/components/ui/button/index.ts';
 	import {
@@ -63,7 +63,7 @@
 		pendingKey = String(formData.get('queue_key') ?? '');
 		return async ({ result, update }) => {
 			pendingKey = null;
-			await update({ reset: false });
+			await update({ navigate: false, reset: false });
 			if (result.type === 'success') {
 				await invalidate('app:library:not-owned').catch(() => {});
 			}

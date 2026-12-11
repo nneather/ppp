@@ -1,7 +1,7 @@
 <script lang="ts">
-	import { browser } from '$app/environment';
+	import { browser } from '$app/env';
 	import { enhance } from '$app/forms';
-	import type { SubmitFunction } from '@sveltejs/kit';
+	import type { SubmitFunction } from '$app/forms';
 	import { onDestroy } from 'svelte';
 	import { Badge } from '#lib/components/ui/badge/index.ts';
 	import { Button } from '#lib/components/ui/button/index.ts';
@@ -91,7 +91,7 @@
 		return async ({ update }) => {
 			discardPending = false;
 			confirmOpen = false;
-			await update();
+			await update({ navigate: false });
 		};
 	};
 
@@ -112,7 +112,7 @@
 					testSentNotice = d.testEmail;
 				}
 			}
-			await update();
+			await update({ navigate: false });
 		};
 	};
 
@@ -136,7 +136,7 @@
 				a.click();
 				URL.revokeObjectURL(url);
 			}
-			await update();
+			await update({ navigate: false });
 		};
 	};
 
@@ -155,7 +155,7 @@
 					showUndoToast(d.invoiceId, d.invoiceNumber);
 				}
 			}
-			await update();
+			await update({ navigate: false });
 		};
 	};
 
@@ -164,7 +164,7 @@
 		return async ({ result, update }) => {
 			unmarkPaidPending = false;
 			if (result.type === 'success') clearUndoToast();
-			await update();
+			await update({ navigate: false });
 		};
 	};
 

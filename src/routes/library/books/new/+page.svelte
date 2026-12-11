@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { beforeNavigate, goto, invalidate } from '$app/navigation';
-	import { browser } from '$app/environment';
+	import { browser } from '$app/env';
 	import { onMount } from 'svelte';
 	import BookForm from '#lib/components/book-form.svelte';
 	import ConfirmDialog from '#lib/components/confirm-dialog.svelte';
@@ -59,7 +59,9 @@
 	let pendingNav = $state<URL | null>(null);
 	let confirmedDiscard = $state(false);
 
-	beforeNavigate(({ cancel, to, type }) => {
+	beforeNavigate(({ cancel, to, type, shallow }) => {
+		// Kit 3: shallow goto (URL-only updates) now fires nav hooks; never treat it as leaving.
+		if (shallow) return;
 		if (!dirty || confirmedDiscard) return;
 		if (type === 'leave') return;
 		if (!to) return;

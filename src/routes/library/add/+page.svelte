@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { browser } from '$app/environment';
+	import { browser } from '$app/env';
 	import { goto } from '$app/navigation';
 	import { tick, onMount } from 'svelte';
 	import { Button } from '#lib/components/ui/button/index.ts';

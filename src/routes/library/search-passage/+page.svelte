@@ -52,9 +52,8 @@
 		});
 		const qs = params.toString();
 		goto('/library/search-passage' + (qs ? `?${qs}` : ''), {
-			replaceState: false,
-			keepFocus: true,
-			noScroll: true
+			replace: false,
+			reset: false
 		});
 	}
 
