@@ -43,7 +43,8 @@
 		"turretin:review-summary": "tsx scripts/ocr-index-eval/turretin-review-summary.ts",
 		"turretin:gate": "tsx scripts/ocr-index-eval/turretin-gate.ts",
 		"turretin:import": "tsx scripts/ocr-index-eval/import-turretin-index.ts",
-		"calvin:import": "dotenv-cli -e .env -e .env.local -- tsx scripts/ocr-index-eval/import-calvin-index.ts"
+		"calvin:import": "dotenv-cli -e .env -e .env.local -- tsx scripts/ocr-index-eval/import-calvin-index.ts",
+		"bavinck:import": "dotenv-cli -e .env -e .env.local -- tsx scripts/ocr-index-eval/import-bavinck-index.ts"
 	},
 	"devDependencies": {
 		"@fontsource-variable/geist": "^5.2.8",
