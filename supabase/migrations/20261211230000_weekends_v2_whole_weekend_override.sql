@@ -5,8 +5,6 @@
 -- Plus: "W) " → "Work: " on the 2022 items, and soft-delete the five 2027 "Preaching: …" items from 369. The week now
 -- reads those sermons straight from the sermons table.
 
-begin;
-
 alter table public.weekend_items
   add column if not exists whole_weekend boolean not null default false;
 
@@ -35,5 +33,3 @@ where w.id = i.weekend_id
   and i.deleted_at is null
   and i.text like 'W) %'
   and w.week_of between '2022-01-01' and '2023-01-01';
-
-commit;
