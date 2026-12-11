@@ -8,7 +8,8 @@ import {
 	parseYearParam,
 	rollingSundays,
 	sundaysInYear,
-	weekKeyFor
+	weekKeyFor,
+	weekKeyForEvent
 } from '../weeks';
 
 describe('busyLevel', () => {
@@ -36,6 +37,13 @@ describe('week keys', () => {
 		expect(weekKeyFor('2026-12-13')).toBe('2026-12-13'); // Sunday
 		expect(weekKeyFor('2026-12-14')).toBe('2026-12-20'); // Monday
 		expect(weekKeyFor('2027-12-31')).toBe('2028-01-02'); // across years
+	});
+	it('files dated plans: Thu–Sun forward, Mon–Wed back', () => {
+		expect(weekKeyForEvent('2027-01-07')).toBe('2027-01-10'); // Thu
+		expect(weekKeyForEvent('2027-01-23')).toBe('2027-01-24'); // Sat
+		expect(weekKeyForEvent('2027-02-28')).toBe('2027-02-28'); // Sun
+		expect(weekKeyForEvent('2027-04-05')).toBe('2027-04-04'); // Mon
+		expect(weekKeyForEvent('2027-06-16')).toBe('2027-06-13'); // Wed
 	});
 	it('detects Sundays', () => {
 		expect(isSunday('2026-11-15')).toBe(true);

@@ -78,6 +78,19 @@ export function weekKeyFor(ymd: string): string {
 	return addDays(ymd, dow === 0 ? 0 : 7 - dow);
 }
 
+/**
+ * Week key for a dated plan (how Parker's lists file things): Thu–Sun go to
+ * that weekend's Sunday; Mon–Wed go back to the previous Sunday. A multi-day
+ * plan uses its first day. Thu Jan 7 → Sun Jan 10; Mon Jun 14 → Sun Jun 13.
+ */
+export function weekKeyForEvent(ymd: string): string {
+	const d = parseYmd(ymd);
+	if (!d) return ymd;
+	const dow = d.getUTCDay();
+	if (dow === 0) return ymd;
+	return dow >= 4 ? addDays(ymd, 7 - dow) : addDays(ymd, -dow);
+}
+
 /** Every Sunday from `startSunday` through `endSunday` inclusive. */
 export function sundaysBetween(startSunday: string, endSunday: string): string[] {
 	const out: string[] = [];

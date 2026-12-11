@@ -1,0 +1,56 @@
+{
+	"_about": "Parker's 2027 plans (sent 2026-12-11). date = first day; filed by weekKeyForEvent (Thu–Sun → that Sunday, Mon–Wed → previous Sunday). sermon = also add to the sermons module at that venue. Decision 369.",
+	"items": [
+		{ "text": "Timothy (7-10)", "date": "2027-01-07", "end": "2027-01-10", "tentative": false },
+		{ "text": "Presbytery", "date": "2027-01-23", "tentative": false },
+		{
+			"text": "Preaching: Grandcoate",
+			"date": "2027-02-28",
+			"tentative": false,
+			"sermon": "Grandcote Presbyterian"
+		},
+		{
+			"text": "NCAA Wrestling (18-20)",
+			"date": "2027-03-18",
+			"end": "2027-03-20",
+			"tentative": true
+		},
+		{
+			"text": "Preaching: Grandcoate",
+			"date": "2027-03-28",
+			"tentative": false,
+			"sermon": "Grandcote Presbyterian"
+		},
+		{ "text": "TGC (5-7)", "date": "2027-04-05", "end": "2027-04-07", "tentative": true },
+		{ "text": "Timothy (8-11)", "date": "2027-04-08", "end": "2027-04-11", "tentative": true },
+		{
+			"text": "Preaching: Grandcoate",
+			"date": "2027-04-18",
+			"tentative": false,
+			"sermon": "Grandcote Presbyterian"
+		},
+		{ "text": "Presbytery", "date": "2027-04-24", "tentative": true },
+		{
+			"text": "Preaching: Mt. Zion",
+			"date": "2027-05-02",
+			"tentative": false,
+			"sermon": "Mt. Zion Presbyterian"
+		},
+		{
+			"text": "Preaching: Marissa",
+			"date": "2027-05-16",
+			"tentative": false,
+			"sermon": "Marissa Presbyterian"
+		},
+		{ "text": "Timothy (10-13)", "date": "2027-06-10", "end": "2027-06-13", "tentative": true },
+		{
+			"text": "General Assembly (14-18)",
+			"date": "2027-06-14",
+			"end": "2027-06-18",
+			"tentative": false
+		},
+		{ "text": "Presbytery", "date": "2027-07-24", "tentative": true },
+		{ "text": "Timothy (30-3)", "date": "2027-09-30", "end": "2027-10-03", "tentative": true },
+		{ "text": "Presbytery", "date": "2027-10-23", "tentative": true }
+	]
+}
