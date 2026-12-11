@@ -26,6 +26,7 @@ import {
 	listStudies,
 	listUpcomingSermonsTool,
 	listWeekTasks,
+	searchArticles,
 	searchContactsTool,
 	searchLibrary,
 	searchStudyNotes,
@@ -40,8 +41,7 @@ const server = new McpServer({
 server.registerTool(
 	'list_now_tasks',
 	{
-		description:
-			'List Critical Now + Opportunity Now MYN tasks (same as desktop /dashboard pane).'
+		description: 'List Critical Now + Opportunity Now MYN tasks (same as desktop /dashboard pane).'
 	},
 	async () => {
 		const { supabase } = await getPppMcpClient();
@@ -53,7 +53,7 @@ server.registerTool(
 	'list_week_tasks',
 	{
 		description:
-			"Week task picture: starting_this_week (start_date in [today..today+days], all zones) + carried_over (start_date < today, Critical/Opportunity only — OTH excluded). Excludes done/archived parents. Prefer this over unioning with list_now_tasks.",
+			'Week task picture: starting_this_week (start_date in [today..today+days], all zones) + carried_over (start_date < today, Critical/Opportunity only — OTH excluded). Excludes done/archived parents. Prefer this over unioning with list_now_tasks.',
 		inputSchema: {
 			days: z
 				.number()
@@ -97,9 +97,7 @@ server.registerTool(
 		description:
 			'All assignments for a course (resolve by name or code; fuzzy prefix/substring). Includes parent grouping fields and courses.project_id for health joins.',
 		inputSchema: {
-			course: z
-				.string()
-				.describe('Course name or code (e.g. "Psalms", "OT512")')
+			course: z.string().describe('Course name or code (e.g. "Psalms", "OT512")')
 		}
 	},
 	async (args) => {
@@ -114,13 +112,7 @@ server.registerTool(
 		description:
 			'Contacts due for a meet this calendar period (Quarterly / Semester / Annual). Households collapse to one row; Log/Skip in the app fans out to all active scheduled spouses. Includes contacts_with_cadence (scheduled pool, household-collapsed) so count=0 is unambiguous. Sorted never-touched first, then oldest last meet. Period fields: frequency, frequency_label, period_key, period_end, days_left. days_overdue is set only after period_end (usually null while the window is open). No rolling cadence_days.',
 		inputSchema: {
-			limit: z
-				.number()
-				.int()
-				.min(1)
-				.max(100)
-				.optional()
-				.describe('Max rows (default 25).')
+			limit: z.number().int().min(1).max(100).optional().describe('Max rows (default 25).')
 		}
 	},
 	async (args) => {
@@ -136,13 +128,7 @@ server.registerTool(
 			'Search contacts by name, household name, email, or phone. Returns card fields including frequency (Quarterly / Semester / Annual), address summary, and last touch. No rolling cadence_days.',
 		inputSchema: {
 			q: z.string().describe('Search query (partial names OK)'),
-			limit: z
-				.number()
-				.int()
-				.min(1)
-				.max(50)
-				.optional()
-				.describe('Max rows (default 20).')
+			limit: z.number().int().min(1).max(50).optional().describe('Max rows (default 20).')
 		}
 	},
 	async (args) => {
@@ -168,6 +154,42 @@ server.registerTool(
 	async (args) => {
 		const { supabase } = await getPppMcpClient();
 		return searchLibrary(supabase, args);
+	}
+);
+
+server.registerTool(
+	'search_articles',
+	{
+		description:
+			'Search dictionary / encyclopedia ARTICLES and essays inside books (ABD, ISBE, IVP dictionaries, multi-author volumes) by title words or contributor. search_library only sees book titles — use this for topical research (e.g. terms ["gold","pearl","adorn","dress","Babylon"]). Each term is matched separately and results merged (any term); words within one term must all match. Returns volume + page range. Not yet itemized: TDNT, NIDNTTE, Dictionary of the Later NT.',
+		inputSchema: {
+			terms: z
+				.array(z.string())
+				.min(1)
+				.max(12)
+				.describe('Search terms; each is its own search, results merged (OR). Partial words OK.'),
+			kind: z
+				.enum(['reference', 'essay', 'harvard', 'all'])
+				.optional()
+				.describe(
+					'reference = dictionaries/encyclopedias (default); essay = multi-author volumes; all = everything.'
+				),
+			limit_per_term: z
+				.number()
+				.int()
+				.min(1)
+				.max(100)
+				.optional()
+				.describe('Max rows per term (default 40). `truncated` lists terms that hit the cap.'),
+			include_unowned: z
+				.boolean()
+				.optional()
+				.describe('Include research stubs (owned=false). Default false.')
+		}
+	},
+	async (args) => {
+		const { supabase } = await getPppMcpClient();
+		return searchArticles(supabase, args);
 	}
 );
 
@@ -216,9 +238,7 @@ server.registerTool(
 			changed_only: z
 				.boolean()
 				.optional()
-				.describe(
-					'When true, only projects where health_status differs from previous_health.'
-				)
+				.describe('When true, only projects where health_status differs from previous_health.')
 		}
 	},
 	async (args) => {
@@ -269,9 +289,21 @@ server.registerTool(
 		description:
 			'Studies overview: papers in progress (researching, drafting, submitted) and upcoming sermons (preached_on >= today, Chicago). include_published adds published papers. include_archived adds completed papers. kind limits to paper or sermon.',
 		inputSchema: {
-			limit: z.number().int().min(1).max(50).optional().describe('Max papers and max sermons (default 20).'),
-			include_published: z.boolean().optional().describe('Include published papers. Default false.'),
-			include_archived: z.boolean().optional().describe('Include completed (archived) papers. Default false.'),
+			limit: z
+				.number()
+				.int()
+				.min(1)
+				.max(50)
+				.optional()
+				.describe('Max papers and max sermons (default 20).'),
+			include_published: z
+				.boolean()
+				.optional()
+				.describe('Include published papers. Default false.'),
+			include_archived: z
+				.boolean()
+				.optional()
+				.describe('Include completed (archived) papers. Default false.'),
 			kind: z.enum(['paper', 'sermon']).optional().describe('Limit to papers or sermons.')
 		}
 	},
@@ -336,9 +368,7 @@ server.registerTool(
 	{
 		description: 'Sermons preached that include a passage in the given Bible book.',
 		inputSchema: {
-			bible_book: z
-				.string()
-				.describe('Bible book name, e.g. Mark, Isaiah (aliases OK)')
+			bible_book: z.string().describe('Bible book name, e.g. Mark, Isaiah (aliases OK)')
 		}
 	},
 	async (args) => {
