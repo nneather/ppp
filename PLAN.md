@@ -1,6 +1,6 @@
 # PLAN.md — Parker's Platform (ppp)
 
-**Last updated:** 2026-12-07 — Cosper *The Church in Dark Times* paperback ([351](docs/decisions/351-library-church-in-dark-times.md)).
+**Last updated:** 2026-12-10 — Harvard Classics contents on every volume ([352](docs/decisions/352-library-harvard-classics-contents.md)).
 
 **How to use this file — read this first:**
 
@@ -49,11 +49,11 @@ Operating guide: [AGENTS.md](AGENTS.md). Cursor rules: [.cursor/rules/](.cursor/
 
 ## Recent decisions (last 5 — full archive in `docs/decisions/`)
 
+- [352 — Library Harvard Classics contents](docs/decisions/352-library-harvard-classics-contents.md) (2026-12-10) — Volume numbers 1–51 set; 1,380 works with authors added to the 51 volumes as essay rows (searchable on /library); 230 new people. No page numbers yet.
 - [351 — Library Church in Dark Times](docs/decisions/351-library-church-in-dark-times.md) (2026-12-07) — Cosper *The Church in Dark Times* paperback (Brazos Press, 2024, `9781587435737`), genre Christian Living.
 - [350 — Paperback ISBNs, George Herbert, and Herodotus](docs/decisions/350-library-isbn-picks-herbert-herodotus.md) (2026-12-03) — Authorized paperback ISBNs for Fahrenheit 451, B&N Classics, and four Penguin Classics; added Herbert *The Complete Poetry*; fixed Herodotus typo.
 - [349 — Classic-fiction copyright pages](docs/decisions/349-library-classic-fiction-copyright-pages.md) (2026-12-03) — Six classics updated from copyright pages; a new Bedford/St. Martin's 2011 *Heart of Darkness* row added. Robinson Crusoe, Animal Farm, and Brave New World still open.
 - [348 — Penguin Classics shelf editions](docs/decisions/348-library-penguin-classics.md) (2026-12-03) — Ten existing rows set to the Penguin Classics imprint; unique editions also got translator, year, or ISBN. George Herbert's Complete Poetry was not on the shelf.
-- [347 — Barnes & Noble Classics shelf editions](docs/decisions/347-library-barnes-noble-classics.md) (2026-12-03) — Twenty existing classics rows set to the Barnes & Noble Classics imprint in New York; unique-ISBN volumes also got year, ISBN, and translator. *The Idiot* has two rows and was left unchanged.
 
 ---
 
