@@ -1,10 +1,7 @@
 import { fail, redirect } from '@sveltejs/kit';
 import type { Actions, PageServerLoad } from './$types';
-import {
-	countLiveBooks,
-	loadBookListFiltered,
-	loadEssaySearchHits
-} from '$lib/library/server/loaders';
+import { countLiveBooks, loadBookListFiltered } from '$lib/library/server/loaders';
+import { countEssayMatches } from '$lib/library/server/essay-search';
 import {
 	createPersonAction,
 	softDeleteBookAction,
@@ -40,19 +37,20 @@ export const load: PageServerLoad = async ({ locals, url, parent, depends }) => 
 		: locals.perf.measure('db', () =>
 				countLiveBooks(supabase, { includeUnowned: filters.includeUnowned === true })
 			);
-	const essayHitsPromise =
+	// Main search is books-only; contents matches are just counted for a "search inside books" hint.
+	const essayMatchPromise =
 		filters.q && filters.q.trim().length > 0
 			? locals.perf.measure('db', () =>
-					loadEssaySearchHits(supabase, filters.q!, {
+					countEssayMatches(supabase, filters.q!, {
 						includeUnowned: filters.includeUnowned === true
 					})
 				)
-			: Promise.resolve([]);
+			: Promise.resolve(0);
 
-	const [{ books, filteredCount }, corpusTotal, essayHits, ownerRes] = await Promise.all([
+	const [{ books, filteredCount }, corpusTotal, essayMatchCount, ownerRes] = await Promise.all([
 		listPromise,
 		corpusPromise,
-		essayHitsPromise,
+		essayMatchPromise,
 		ownerPromise
 	]);
 	const totalCount = corpusTotal ?? filteredCount;
@@ -60,7 +58,7 @@ export const load: PageServerLoad = async ({ locals, url, parent, depends }) => 
 	return {
 		books,
 		filteredCount,
-		essayHits,
+		essayMatchCount,
 		pageSize: LIBRARY_PAGE_SIZE,
 		series,
 		bibleBookNames,

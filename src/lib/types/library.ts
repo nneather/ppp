@@ -18,7 +18,7 @@ export const GENRES = [
 	'Biblical Theology',
 	'Biography',
 	'Business',
-	'Children\'s and Young Adult',
+	"Children's and Young Adult",
 	'Chinese Language Tools',
 	'Christian Living',
 	'Christology',
@@ -601,4 +601,24 @@ export type ScriptureRefNeedingReviewListItem = {
 	rangeLabel: string;
 	pageSummary: string | null;
 	confidence: number | null;
+};
+
+/** Detailed "search inside books" (`/library/search`) — one row of `search_essays()`. */
+export type EssaySearchKind = 'reference' | 'harvard' | 'essay';
+
+export type EssayContributor = { name: string; role: 'author' | 'translator' | string };
+
+export type EssaySearchResult = {
+	id: string;
+	essay_title: string;
+	page_start: string | null;
+	page_end: string | null;
+	book_id: string;
+	book_title: string | null;
+	book_subtitle: string | null;
+	volume_number: string | null;
+	series_id: string | null;
+	series_name: string | null;
+	kind: EssaySearchKind;
+	contributors: EssayContributor[];
 };
