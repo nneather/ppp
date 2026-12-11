@@ -18,6 +18,7 @@
 	import ListTodo from '@lucide/svelte/icons/list-todo';
 	import Mic from '@lucide/svelte/icons/mic';
 	import Trophy from '@lucide/svelte/icons/trophy';
+	import CalendarRange from '@lucide/svelte/icons/calendar-range';
 	import GraduationCap from '@lucide/svelte/icons/graduation-cap';
 	import Users from '@lucide/svelte/icons/users';
 	import Settings from '@lucide/svelte/icons/settings';
@@ -43,19 +44,21 @@
 		{ href: '/contacts', label: 'Contacts', icon: Users },
 		{ href: '/studies', label: 'Studies', icon: Mic },
 		{ href: '/sports', label: 'Sports', icon: Trophy },
+		{ href: '/weekends', label: 'Weekends', icon: CalendarRange },
 		{ href: '/invoicing', label: 'Invoicing', icon: Receipt },
 		{ href: '/library', label: 'Library', icon: BookOpen },
 		{ href: '/projects', label: 'Projects', icon: FolderKanban },
 		{ href: '/settings', label: 'Settings', icon: Settings }
 	] as const;
 
-	/** Mobile tab bar — Classwork + Projects + Contacts stay desktop-sidebar only. */
+	/** Mobile tab bar — Classwork + Projects + Contacts + Sports stay desktop-sidebar only. */
 	const mobileNavItems = [
 		{ href: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
 		{ href: '/tasks', label: 'Tasks', icon: ListTodo },
 		{ href: '/invoicing', label: 'Invoicing', icon: Receipt },
 		{ href: '/library', label: 'Library', icon: BookOpen },
-		{ href: '/studies', label: 'Studies', icon: Mic }
+		{ href: '/studies', label: 'Studies', icon: Mic },
+		{ href: '/weekends', label: 'Weekends', icon: CalendarRange }
 	] as const;
 
 	const pathname = $derived(page.url.pathname);
@@ -168,7 +171,13 @@
 
 <svelte:head>
 	<link rel="icon" href={favicon} />
-	<link rel="preload" href={geistLatinWoff2Url} as="font" type="font/woff2" crossorigin="anonymous" />
+	<link
+		rel="preload"
+		href={geistLatinWoff2Url}
+		as="font"
+		type="font/woff2"
+		crossorigin="anonymous"
+	/>
 </svelte:head>
 
 {#if isLogin}
@@ -268,7 +277,7 @@
 			</main>
 
 			<nav
-				class="shrink-0 flex border-t border-border bg-card/95 pl-[max(0.5rem,env(safe-area-inset-left,0px))] pr-[max(0.5rem,env(safe-area-inset-right,0px))] pb-[calc(env(safe-area-inset-bottom,0px)+0.5rem)] pt-0.5 backdrop-blur supports-[backdrop-filter]:bg-card/80 md:hidden"
+				class="flex shrink-0 border-t border-border bg-card/95 pt-0.5 pr-[max(0.5rem,env(safe-area-inset-right,0px))] pb-[calc(env(safe-area-inset-bottom,0px)+0.5rem)] pl-[max(0.5rem,env(safe-area-inset-left,0px))] backdrop-blur supports-[backdrop-filter]:bg-card/80 md:hidden"
 				aria-label="Main"
 			>
 				{#each mobileNavItems as { href, label, icon: Icon } (href)}
