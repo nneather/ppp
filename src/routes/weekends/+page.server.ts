@@ -6,6 +6,7 @@ import {
 	saveImportAction,
 	deleteItemAction,
 	saveNoteAction,
+	setOverrideAction,
 	toggleTentativeAction,
 	updateItemAction,
 	type WeekendActionKind
@@ -63,6 +64,11 @@ export const actions: Actions = {
 		const auth = await requireOwner(locals, 'saveNote');
 		if ('error' in auth) return auth.error;
 		return saveNoteAction(locals.supabase, await request.formData(), auth.userId);
+	},
+	setOverride: async ({ request, locals }) => {
+		const auth = await requireOwner(locals, 'setOverride');
+		if ('error' in auth) return auth.error;
+		return setOverrideAction(locals.supabase, await request.formData(), auth.userId);
 	},
 	previewImport: async ({ request, locals }) => {
 		const auth = await requireOwner(locals, 'previewImport');
