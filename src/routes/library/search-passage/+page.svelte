@@ -14,6 +14,7 @@
 		PASSAGE_BAND_ORDER,
 		type PassageBand
 	} from '$lib/library/passage-search-bands';
+	import { passageSearchParams } from '$lib/library/passage-form';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -21,9 +22,9 @@
 	// Initialize empty then hydrate via $effect so the form re-syncs on back/
 	// forward navigation (and to silence the state_referenced_locally warning).
 	let bibleBook = $state('');
-	let chapter = $state('');
-	let verse = $state('');
-	let verseEnd = $state('');
+	let chapter = $state<string | number | null>('');
+	let verse = $state<string | number | null>('');
+	let verseEnd = $state<string | number | null>('');
 	$effect(() => {
 		bibleBook = data.query.bible_book ?? '';
 		chapter = data.query.chapter != null ? String(data.query.chapter) : '';
@@ -40,15 +41,15 @@
 
 	function onSubmit(e: SubmitEvent) {
 		e.preventDefault();
-		const params = new URLSearchParams();
-		if (bibleBook) params.set('bible_book', bibleBook);
-		if (chapter.trim()) params.set('chapter', chapter.trim());
-		if (verse.trim()) params.set('verse', verse.trim());
-		if (verseEnd.trim()) params.set('verse_end', verseEnd.trim());
-		if (data.query.chapter_end != null) {
-			params.set('chapter_end', String(data.query.chapter_end));
-		}
-		if (data.returnTo) params.set('returnTo', data.returnTo);
+		// Number inputs bind to numbers, not strings, so never call string methods on them directly.
+		const params = passageSearchParams({
+			bibleBook,
+			chapter,
+			verse,
+			verseEnd,
+			chapterEnd: data.query.chapter_end,
+			returnTo: data.returnTo
+		});
 		const qs = params.toString();
 		goto('/library/search-passage' + (qs ? `?${qs}` : ''), {
 			replaceState: false,
