@@ -1,4 +1,4 @@
-# 356 — Harvard Classics page numbers
+# 360 — Harvard Classics page numbers
 
 **Date:** 2026-12-10
 **Module:** library
