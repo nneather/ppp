@@ -1,4 +1,4 @@
-# 360 — Library: ISBE (5 vols) + IVP dictionary article lists
+# 361 — Library: ISBE (5 vols) + IVP dictionary article lists
 
 **Date:** 2026-12-10
 **Module:** library
