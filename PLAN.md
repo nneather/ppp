@@ -1,6 +1,6 @@
 # PLAN.md — Parker's Platform (ppp)
 
-**Last updated:** 2026-12-10 — Harvard Classics translators ([354](docs/decisions/354-library-harvard-classics-translators.md)).
+**Last updated:** 2026-12-10 — Library split search: books-only main search + detailed `/library/search` ([355](docs/decisions/355-library-detailed-essay-search.md)).
 
 **How to use this file — read this first:**
 
@@ -49,11 +49,11 @@ Operating guide: [AGENTS.md](AGENTS.md). Cursor rules: [.cursor/rules/](.cursor/
 
 ## Recent decisions (last 5 — full archive in `docs/decisions/`)
 
+- [355 — Detailed essay search](docs/decisions/355-library-detailed-essay-search.md) (2026-12-10) — `/library` search is books-only with an "N articles also match" hint; new `/library/search` searches article titles + contributors with series/type filters and pagination.
 - [354 — Harvard Classics translators](docs/decisions/354-library-harvard-classics-translators.md) (2026-12-10) — `essay_authors` now allows translators; 261 credits on 205 works (23 volumes) shown as "trans." on contents rows, plus translator links on 8 single-author volumes; K&D vol. 8 gets James Kennedy; two mis-tagged rows fixed.
 - [353 — Reference dictionary entries](docs/decisions/353-library-reference-dictionary-entries.md) (2026-12-10) — ABD: 4,698 articles with volume pages and contributors on the 6 volumes (928 new people); DPL 2nd ed.: 209 article titles with pages. Searchable on /library.
 - [352 — Library Harvard Classics contents](docs/decisions/352-library-harvard-classics-contents.md) (2026-12-10) — Volume numbers 1–51 set; 1,380 works with authors added to the 51 volumes as essay rows (searchable on /library); 230 new people. No page numbers yet.
 - [351 — Library Church in Dark Times](docs/decisions/351-library-church-in-dark-times.md) (2026-12-07) — Cosper *The Church in Dark Times* paperback (Brazos Press, 2024, `9781587435737`), genre Christian Living.
-- [350 — Paperback ISBNs, George Herbert, and Herodotus](docs/decisions/350-library-isbn-picks-herbert-herodotus.md) (2026-12-03) — Authorized paperback ISBNs for Fahrenheit 451, B&N Classics, and four Penguin Classics; added Herbert *The Complete Poetry*; fixed Herodotus typo.
 
 ---
 
