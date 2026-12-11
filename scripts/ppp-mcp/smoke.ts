@@ -22,6 +22,7 @@ import {
 	listUpcomingSermonsTool,
 	listWeekTasks,
 	searchContactsTool,
+	searchArticles,
 	searchLibrary,
 	searchStudyNotes,
 	suggestSources,
@@ -52,6 +53,14 @@ async function runTool(name: ToolName): Promise<unknown> {
 			return searchContactsTool(supabase, { q: 'a', limit: 5 });
 		case 'search_library':
 			return searchLibrary(supabase, { q: 'piot', limit: 5 });
+		case 'search_articles': {
+			// Regression: the 2026-12-10 gold-and-pearls question — must surface ABD "Dress and Ornamentation".
+			const res = await searchArticles(supabase, { terms: ['dress', 'pearl', 'adorn'] });
+			const parsed = JSON.parse(res.content[0]!.text) as { articles?: { title: string }[] };
+			const ok = parsed.articles?.some((a) => a.title === 'Dress and Ornamentation');
+			if (!ok) throw new Error('search_articles: expected ABD "Dress and Ornamentation"');
+			return res;
+		}
 		case 'get_book_citation': {
 			const search = await searchLibrary(supabase, { q: 'romans', limit: 1 });
 			const parsed = JSON.parse(search.content[0]!.text) as {
@@ -109,9 +118,9 @@ async function runTool(name: ToolName): Promise<unknown> {
 }
 
 async function main() {
-	const requested = process.argv.slice(2).filter((a): a is ToolName =>
-		(TOOL_NAMES as readonly string[]).includes(a)
-	);
+	const requested = process.argv
+		.slice(2)
+		.filter((a): a is ToolName => (TOOL_NAMES as readonly string[]).includes(a));
 	const tools = requested.length > 0 ? requested : ([...TOOL_NAMES] as ToolName[]);
 
 	console.error(`[ppp-mcp smoke] running ${tools.length} tool(s)…`);

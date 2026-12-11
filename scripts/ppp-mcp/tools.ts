@@ -10,15 +10,13 @@ import {
 	loadCourses,
 	loadDueSoonAssignments
 } from '../../src/lib/classwork/server/loaders.ts';
-import {
-	loadContactsDue,
-	searchContacts
-} from '../../src/lib/contacts/server/loaders.ts';
+import { loadContactsDue, searchContacts } from '../../src/lib/contacts/server/loaders.ts';
 import {
 	loadBookCitationInputs,
 	loadBookListFiltered
 } from '../../src/lib/library/server/loaders.ts';
 import { formatBibliography, formatFootnote } from '../../src/lib/library/turabian/format.ts';
+import { searchEssays } from '../../src/lib/library/server/essay-search.ts';
 import {
 	collectDescendantIds,
 	loadLatestHealth,
@@ -30,7 +28,11 @@ import {
 	loadOpenTaskIdsByAssignmentId,
 	loadWeekTasks
 } from '../../src/lib/projects/server/task-loaders.ts';
-import { loadByBookStats, loadSermons, loadUpcomingSermons } from '../../src/lib/sermons/server/loaders.ts';
+import {
+	loadByBookStats,
+	loadSermons,
+	loadUpcomingSermons
+} from '../../src/lib/sermons/server/loaders.ts';
 import { loadSystematicsForPassage } from '../../src/lib/library/server/systematics-loaders.ts';
 import { bibleBookSuggestions, resolveBibleBookName } from '../../src/lib/mcp/bible-book.ts';
 import { courseSuggestions, resolveCourse } from '../../src/lib/mcp/course.ts';
@@ -113,10 +115,7 @@ export async function listWeekTasks(supabase: Sb, args: { days?: number } = {}) 
 	});
 }
 
-export async function listDueSoon(
-	supabase: Sb,
-	args: { horizon_days?: number } = {}
-) {
+export async function listDueSoon(supabase: Sb, args: { horizon_days?: number } = {}) {
 	const todayYmd = ymdInChicago();
 	const horizonDays = args.horizon_days ?? 14;
 	const { assignments, horizonEnd, error } = await loadDueSoonAssignments(supabase, {
@@ -149,10 +148,7 @@ export async function listDueSoon(
 	});
 }
 
-export async function getAssignmentsForCourse(
-	supabase: Sb,
-	args: { course: string }
-) {
+export async function getAssignmentsForCourse(supabase: Sb, args: { course: string }) {
 	const query = args.course?.trim() ?? '';
 	if (!query) {
 		return jsonText({ error: 'course is required (name or code)' });
@@ -222,10 +218,7 @@ export async function getAssignmentsForCourse(
 	});
 }
 
-export async function listContactsDue(
-	supabase: Sb,
-	args: { limit?: number } = {}
-) {
+export async function listContactsDue(supabase: Sb, args: { limit?: number } = {}) {
 	const todayYmd = ymdInChicago();
 	const limit = Math.min(Math.max(args.limit ?? 25, 1), 100);
 	const profileCadenceDefault = await loadOwnerCadenceDefault(supabase);
@@ -257,10 +250,7 @@ export async function listContactsDue(
 	});
 }
 
-export async function searchContactsTool(
-	supabase: Sb,
-	args: { q: string; limit?: number }
-) {
+export async function searchContactsTool(supabase: Sb, args: { q: string; limit?: number }) {
 	const q = args.q?.trim() ?? '';
 	if (!q) {
 		return jsonText({ error: 'q is required', contacts: [], count: 0 });
@@ -325,10 +315,89 @@ export async function searchLibrary(
 	});
 }
 
-export async function getBookCitation(
+/**
+ * Search dictionary / encyclopedia articles and essays inside books (ABD, ISBE, IVP dictionaries,
+ * multi-author volumes). Each term is its own `search_essays` call (the RPC ANDs words within a
+ * term), merged and deduped — so `terms: ['gold', 'pearl', 'adorn']` means any of them.
+ */
+export async function searchArticles(
 	supabase: Sb,
-	args: { book_id: string; page?: string }
+	args: {
+		terms: string[];
+		kind?: 'reference' | 'essay' | 'harvard' | 'all';
+		limit_per_term?: number;
+		include_unowned?: boolean;
+	}
 ) {
+	const terms = [...new Set(args.terms.map((t) => t.trim()).filter(Boolean))].slice(0, 12);
+	if (terms.length === 0) {
+		return jsonText({ error: 'terms is required', count: 0, articles: [] });
+	}
+	const kind = args.kind ?? 'reference';
+	const pageSize = Math.min(Math.max(args.limit_per_term ?? 40, 1), 100);
+	type Row = Awaited<ReturnType<typeof searchEssays>>['results'][number];
+	const byId = new Map<string, { result: Row; matched: string[] }>();
+	const totals: Record<string, number> = {};
+	const runs = await Promise.all(
+		terms.map((term) =>
+			searchEssays(
+				supabase,
+				{
+					q: term,
+					person: '',
+					bookId: null,
+					seriesId: null,
+					kind: kind === 'all' ? null : kind,
+					includeUnowned: args.include_unowned === true,
+					page: 1
+				},
+				pageSize
+			).then((r) => ({ term, ...r }))
+		)
+	);
+	for (const { term, results, total } of runs) {
+		totals[term] = total;
+		for (const r of results) {
+			const hit = byId.get(r.id);
+			if (hit) hit.matched.push(term);
+			else byId.set(r.id, { result: r, matched: [term] });
+		}
+	}
+	const articles = [...byId.values()]
+		.sort(
+			(a, b) =>
+				b.matched.length - a.matched.length ||
+				(a.result.book_title ?? '').localeCompare(b.result.book_title ?? '') ||
+				(a.result.volume_number ?? '').localeCompare(b.result.volume_number ?? '', undefined, {
+					numeric: true
+				})
+		)
+		.map(({ result: r, matched }) => ({
+			essay_id: r.id,
+			title: r.essay_title,
+			book_id: r.book_id,
+			book_title: r.book_title,
+			volume: r.volume_number,
+			series: r.series_name,
+			pages: r.page_start ? (r.page_end ? `${r.page_start}–${r.page_end}` : r.page_start) : null,
+			kind: r.kind,
+			contributors: r.contributors.map((c: { name: string }) => c.name),
+			matched_terms: matched
+		}));
+	const truncated = Object.entries(totals)
+		.filter(([, n]) => n > pageSize)
+		.map(([term, n]) => ({ term, total: n, returned: pageSize }));
+	return jsonText({
+		terms,
+		kind,
+		count: articles.length,
+		matches_per_term: totals,
+		...(truncated.length ? { truncated } : {}),
+		articles
+	});
+}
+
+export async function getBookCitation(supabase: Sb, args: { book_id: string; page?: string }) {
 	const bookId = args.book_id.trim();
 	if (!bookId) {
 		return jsonText({ error: 'book_id is required' });
@@ -348,10 +417,7 @@ export async function getBookCitation(
 	});
 }
 
-export async function listUpcomingSermonsTool(
-	supabase: Sb,
-	args: { limit?: number } = {}
-) {
+export async function listUpcomingSermonsTool(supabase: Sb, args: { limit?: number } = {}) {
 	const todayYmd = ymdInChicago();
 	const limit = Math.min(Math.max(args.limit ?? 5, 1), 20);
 	const { sermons, error } = await loadUpcomingSermons(supabase, { todayYmd, limit });
@@ -406,10 +472,7 @@ export async function listProjectHealth(
 	return jsonText({ todayYmd, count: rows.length, projects: rows });
 }
 
-export async function listCommentariesForBibleBook(
-	supabase: Sb,
-	args: { bible_book: string }
-) {
+export async function listCommentariesForBibleBook(supabase: Sb, args: { bible_book: string }) {
 	const resolved = resolveBibleBookName(args.bible_book);
 	if (!resolved) {
 		return jsonText({
@@ -473,13 +536,17 @@ export async function listSystematicsForPassage(
 			suggestions: bibleBookSuggestions(args.bible_book, 8, { includeApocrypha: true })
 		});
 	}
-	const blocks = await loadSystematicsForPassage(supabase, {
-		bibleBook: resolved,
-		chapter: args.chapter ?? null,
-		verse: args.verse ?? null,
-		chapterEnd: args.chapter_end ?? null,
-		verseEnd: args.verse_end ?? null
-	}, { full: true });
+	const blocks = await loadSystematicsForPassage(
+		supabase,
+		{
+			bibleBook: resolved,
+			chapter: args.chapter ?? null,
+			verse: args.verse ?? null,
+			chapterEnd: args.chapter_end ?? null,
+			verseEnd: args.verse_end ?? null
+		},
+		{ full: true }
+	);
 	return jsonText({
 		bible_book: resolved,
 		chapter: args.chapter ?? null,
@@ -506,10 +573,7 @@ export async function listSystematicsForPassage(
 	});
 }
 
-export async function listSermonsForBibleBook(
-	supabase: Sb,
-	args: { bible_book: string }
-) {
+export async function listSermonsForBibleBook(supabase: Sb, args: { bible_book: string }) {
 	const resolved = resolveBibleBookName(args.bible_book);
 	if (!resolved) {
 		return jsonText({
@@ -545,12 +609,7 @@ export async function listSermonsForBibleBook(
 	});
 }
 
-export {
-	getStudySources,
-	listStudies,
-	searchStudyNotes,
-	suggestSources
-} from './studies.ts';
+export { getStudySources, listStudies, searchStudyNotes, suggestSources } from './studies.ts';
 
 export const TOOL_NAMES = [
 	'list_now_tasks',
@@ -560,6 +619,7 @@ export const TOOL_NAMES = [
 	'list_contacts_due',
 	'search_contacts',
 	'search_library',
+	'search_articles',
 	'get_book_citation',
 	'list_upcoming_sermons',
 	'list_project_health',
