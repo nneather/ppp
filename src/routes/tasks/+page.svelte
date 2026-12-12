@@ -1,3 +1,7 @@
+<svelte:head>
+	<title>Tasks — ppp</title>
+</svelte:head>
+
 <script lang="ts">
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';

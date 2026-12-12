@@ -1,3 +1,7 @@
+<svelte:head>
+	<title>Not owned — Library settings — ppp</title>
+</svelte:head>
+
 <script lang="ts">
 	import { browser } from '$app/env';
 	import { enhance } from '$app/forms';

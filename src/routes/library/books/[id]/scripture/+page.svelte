@@ -1,3 +1,7 @@
+<svelte:head>
+	<title>Scripture index — {data.book.title || '(untitled)'} — Library — ppp</title>
+</svelte:head>
+
 <script lang="ts">
 	import { goto, invalidate } from '$app/navigation';
 	import { page } from '$app/state';

@@ -1,3 +1,7 @@
+<svelte:head>
+	<title>Dashboard — ppp</title>
+</svelte:head>
+
 <script lang="ts">
 	import { page } from '$app/state';
 	import Receipt from '@lucide/svelte/icons/receipt';
