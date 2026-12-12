@@ -1,3 +1,7 @@
+<svelte:head>
+	<title>Projects &amp; tasks — Settings — ppp</title>
+</svelte:head>
+
 <script lang="ts">
 	import { stayOnPage } from '#lib/forms/stay-on-page.ts';
 	import { enhance } from '$app/forms';

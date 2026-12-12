@@ -6,6 +6,7 @@
 	import { onMount } from 'svelte';
 	import { goto, preloadData } from '$app/navigation';
 	import { navigating } from '$app/state';
+	import { skeletonNavTarget } from '#lib/nav-skeleton.ts';
 	import NavModuleSkeleton from '#lib/components/nav-module-skeleton.svelte';
 	import { cn } from '#lib/utils.ts';
 	import { createClient } from '#lib/supabase/client.ts';
@@ -65,7 +66,8 @@
 	const isTasksPath = $derived(pathname === '/tasks' || pathname.startsWith('/tasks/'));
 	let isDesktop = $state(false);
 	const isLogin = $derived(pathname === '/login');
-	const navTarget = $derived(navigating.to);
+	/** Same-path navigations (Kit 3 shallow gotos, query-string filters) keep the page mounted — see skeletonNavTarget. */
+	const navTarget = $derived(skeletonNavTarget(navigating, pathname));
 
 	function skeletonModule(
 		path: string
