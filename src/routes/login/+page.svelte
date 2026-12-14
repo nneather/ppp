@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
+	import crest from '#lib/assets/crest.svg';
 	import { createClient } from '#lib/supabase/client.ts';
 	import { Button } from '#lib/components/ui/button/index.ts';
 	import { Input } from '#lib/components/ui/input/index.ts';
@@ -33,6 +34,7 @@
 <div class="flex min-h-dvh items-center justify-center bg-background px-4 py-12 text-foreground">
 	<div class="w-full max-w-sm">
 		<div class="mb-6 text-center">
+			<img src={crest} alt="" class="mx-auto mb-3 h-20 w-auto" />
 			<h1 class="text-2xl font-semibold tracking-tight">ppp</h1>
 			<p class="mt-1 text-sm text-muted-foreground">Sign in to your workspace</p>
 		</div>
