@@ -2,7 +2,7 @@
 
 **Date:** 2026-12-14
 **Module:** studies (sermon detail `/studies/sermons/[id]`), platform UI rules
-**Status:** PROPOSAL. Nothing is built. No app code changed in this PR.
+**Status:** APPROVED 2026-12-14 — Parker picked Option B, hide Studies tabs on detail pages, Edit visible, Delete in ⋯. Built in 374 and follow-ups. Corrected count: B shows 14 tappable controls on first load (not ~8; ~8 was main controls only), vs 28 today.
 **Asked by:** Parker — "This screen on ppp still feels way too cluttered. Come up with a comprehensive way to make it clean and accessible going forward."
 
 ## The answer
