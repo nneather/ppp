@@ -48,10 +48,10 @@
 				text-align: center;
 				transition: opacity 0.2s ease-out;
 			}
-			/* Crest splash: same size/position as the iOS launch images (36vw, max 180px, centered) */
+			/* Crest splash: same size/position as the iOS launch images (65vw, height capped at 55vh; 0.8493 = crest width/height) */
 			#ppp-boot-shell .ppp-boot-crest {
 				display: block;
-				width: min(36vw, 180px);
+				width: min(65vw, calc(55vh * 0.8493));
 				height: auto;
 				margin: 0 auto;
 			}
@@ -97,7 +97,7 @@
 	<body data-sveltekit-preload-data="tap" data-sveltekit-preload-code="eager">
 		<div style="display: contents">
 			<div id="ppp-boot-shell" data-ppp-boot role="status" aria-live="polite" aria-busy="true">
-				<img class="ppp-boot-crest" src="/favicon.svg" alt="ppp" width="180" height="212" />
+				<img class="ppp-boot-crest" src="/favicon.svg" alt="ppp" width="553" height="651" />
 			</div>
 			%sveltekit.body%
 		</div>
@@ -110,7 +110,7 @@
 					el.classList.add('ppp-boot-retry');
 					el.setAttribute('aria-busy', 'false');
 					el.innerHTML =
-						'<div><img class="ppp-boot-crest" src="/favicon.svg" alt="" width="180" height="212" style="margin-bottom:1rem" /><p>Still loading</p><p style="margin-top:0.5rem">Tap to retry</p><button type="button">Try again</button></div>';
+						'<div><img class="ppp-boot-crest" src="/favicon.svg" alt="" width="553" height="651" style="margin-bottom:1rem" /><p>Still loading</p><p style="margin-top:0.5rem">Tap to retry</p><button type="button">Try again</button></div>';
 					el.onclick = function () {
 						window.location.reload();
 					};
