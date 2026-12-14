@@ -17,6 +17,17 @@
 
 - Owner asked for a much larger crest. Launch images and the HTML shell (including the retry card) now use `width: min(65vw, calc(55vh * 0.8493))` (0.8493 = crest width/height), so the hand-off stays seamless.
 
+## Update 2 (same day): launch screen still black on a real iPhone
+
+Owner re-added the app after the first two versions and still saw ~0.67 s of black, then the crest for ~0.1 s, then the app. So iOS was **not** using the startup images (the black is iOS's own launch surface).
+
+- **What we verified:** the 11 links were in the server-rendered head of every page, exact media queries (device-width/height in CSS px, `-webkit-device-pixel-ratio`, `orientation: portrait`), exact pixel sizes, `image/png`, HTTP 200, no redirect or auth, `apple-mobile-web-app-capable` present (iOS ignores startup images without it). Server time is not the issue (login page TTFB ~0.2 s, `iad1` function next to Supabase `us-east-2`).
+- **Cause (best evidence, not provable from the box):** iOS never builds a splash from the manifest (`background_color` is ignored), so the only way to avoid black is a startup image that matches the phone exactly. No match, or an image iOS rejects, gives black. Two real gaps: (1) the list lacked iPhone Air (420x912), 320x693 Display Zoom, SE 1 (320x568) and the iPhone Duo; (2) the images were 8-bit palette PNGs, and iOS 17 has a known ImageIO bug with indexed-colour PNG decoding (Apple FB13322459), so a palette image may decode wrong or be dropped. Phone model and Display Zoom setting were not known when this was written.
+- **Changes:** all launch images are now plain 24-bit RGB PNGs (370-420 KB for current iPhones; each phone fetches one, only when the app is added). Added 420x912, 960x2079 (320x693 Display Zoom at 3x), 640x1136 and the two iPhone Duo sizes, 16 images in total. `apple-mobile-web-app-capable` and the other Apple meta tags now come **before** the startup-image links. The 375x812 Display Zoom case (Plus / Pro Max / Air) is covered by the existing 1125x2436 image.
+- **Faster crest in the page:** the crest is now an inline SVG (precision-0 svgo copy, 30 KB / 13 KB gzipped) in `app.html`, so it paints with the first HTML instead of waiting for a `/favicon.svg` request. The retry card now keeps the crest in place and puts its message at the bottom.
+- **Known remaining delay:** the first paint still waits for the two render-blocking stylesheets (about 20 KB gzipped) that SvelteKit puts in the head. Inlining them (`inlineStyleThreshold`) or loading them non-blocking is a possible follow-up; not done here.
+- **Re-add needed:** yes, once more (iOS reads the startup image only when the app is added to the Home Screen).
+
 ## Schema changes
 
 - None.
