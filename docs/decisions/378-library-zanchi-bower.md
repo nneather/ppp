@@ -6,7 +6,7 @@
 
 ## Built
 
-- Migration `20261214213700_library_zanchi_bower_larger_catechism.sql` (applied via Supabase MCP `apply_migration`). Two standalone books, both Reformation Heritage Books (`publisher_id` 97a8412b…), Grand Rapids, MI, Historical Theology, monograph, english, unread.
+- Migration `20261214213827_library_zanchi_bower_larger_catechism.sql` (applied via Supabase MCP `apply_migration`). Two standalone books, both Reformation Heritage Books (`publisher_id` 97a8412b…), Grand Rapids, MI, Historical Theology, monograph, english, unread.
   - *Confession of the Christian Religion* — Girolamo Zanchi (new person; aliases Jerome Zanchi, Hieronymus Zanchius) author; Patrick J. O'Banion (new person) translator. 2025, `original_year` 1585, `9798886861402`.
   - *The Larger Catechism* — John R. Bower (existing person) author. 2010, `9781601780850`.
 
@@ -19,7 +19,7 @@
 
 ## Schema changes
 
-- `20261214213700_library_zanchi_bower_larger_catechism.sql` — DML only
+- `20261214213827_library_zanchi_bower_larger_catechism.sql` — DML only
 
 ## New components / patterns added
 
