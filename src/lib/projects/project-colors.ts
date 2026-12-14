@@ -64,6 +64,25 @@ export const PROJECT_COLOR_RAIL_CLASS: Record<ProjectColorKey, string> = {
 	stone: 'border-l-4 border-l-stone-500 dark:border-l-stone-400'
 };
 
+/**
+ * Guide-line color for the list of a domain's direct children (project tree).
+ * Pair with a width class such as border-l-2; deeper levels use a neutral line.
+ */
+export const PROJECT_CHILD_GUIDE_CLASS: Record<ProjectColorKey, string> = {
+	ocean: 'border-l-blue-600 dark:border-l-blue-500',
+	sky: 'border-l-sky-500 dark:border-l-sky-400',
+	teal: 'border-l-teal-600 dark:border-l-teal-500',
+	emerald: 'border-l-emerald-600 dark:border-l-emerald-500',
+	lime: 'border-l-lime-500 dark:border-l-lime-400',
+	amber: 'border-l-amber-500 dark:border-l-amber-400',
+	orange: 'border-l-orange-500 dark:border-l-orange-400',
+	rose: 'border-l-rose-500 dark:border-l-rose-400',
+	violet: 'border-l-violet-600 dark:border-l-violet-500',
+	indigo: 'border-l-indigo-600 dark:border-l-indigo-500',
+	slate: 'border-l-slate-500 dark:border-l-slate-400',
+	stone: 'border-l-stone-500 dark:border-l-stone-400'
+};
+
 /** Subtle depth-0 row tint. */
 export const PROJECT_COLOR_ROW_TINT_CLASS: Record<ProjectColorKey, string> = {
 	ocean: 'bg-blue-500/10 dark:bg-blue-500/15',

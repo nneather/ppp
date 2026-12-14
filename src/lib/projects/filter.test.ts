@@ -8,14 +8,13 @@ import {
 	hasActiveProjectFilters,
 	matchesFilter,
 	computeVisibleNodeIds,
-	countMissingWeekCheckIns
+	countMissingWeekCheckIns,
+	countVisibleChildren
 } from '#lib/projects/filter.ts';
 import { DEFAULT_VISIBLE_LIFECYCLES } from '#lib/types/projects.ts';
 import type { LatestHealth, ProjectNode } from '#lib/types/projects.ts';
 
-function node(
-	overrides: Partial<ProjectNode> & Pick<ProjectNode, 'id' | 'name'>
-): ProjectNode {
+function node(overrides: Partial<ProjectNode> & Pick<ProjectNode, 'id' | 'name'>): ProjectNode {
 	return {
 		parent_id: null,
 		description: null,
@@ -242,5 +241,42 @@ describe('countMissingWeekCheckIns', () => {
 		domain.children = [child];
 		const latest: Record<string, LatestHealth> = {};
 		expect(countMissingWeekCheckIns([domain], latest, '2026-07-26', '2026-07-27')).toBe(1);
+	});
+});
+
+describe('countVisibleChildren', () => {
+	function educationTree() {
+		const domain = node({ id: 'edu', name: 'Education' });
+		const statuses = [
+			'active',
+			'active',
+			'active',
+			'done',
+			'done',
+			'done',
+			'done',
+			'done'
+		] as const;
+		domain.children = statuses.map((lifecycle_status, i) =>
+			node({ id: 'c' + i, name: 'Course ' + i, parent_id: 'edu', depth: 1, lifecycle_status })
+		);
+		return domain;
+	}
+
+	it('counts only children shown under the default filter (not Done)', () => {
+		const domain = educationTree();
+		const visible = computeVisibleNodeIds([domain], {}, parseProjectFilters(new URLSearchParams()));
+		expect(domain.children.length).toBe(8);
+		expect(countVisibleChildren(domain, visible)).toBe(3);
+	});
+
+	it('includes Done children when the lifecycle filter shows them', () => {
+		const domain = educationTree();
+		const visible = computeVisibleNodeIds(
+			[domain],
+			{},
+			parseProjectFilters(new URLSearchParams('lifecycle=active,done'))
+		);
+		expect(countVisibleChildren(domain, visible)).toBe(8);
 	});
 });

@@ -14,9 +14,7 @@ import { isProjectDeferred } from '#lib/projects/deferred.ts';
 
 export const ATTENTION_HEALTH = new Set<HealthStatus>(['watch', 'serious', 'critical']);
 
-const HEALTH_RANK = new Map<HealthStatus, number>(
-	HEALTH_STATUS_ORDER.map((s, i) => [s, i])
-);
+const HEALTH_RANK = new Map<HealthStatus, number>(HEALTH_STATUS_ORDER.map((s, i) => [s, i]));
 
 export function trendDirection(latest: LatestHealth | undefined): TrendDirection {
 	if (!latest) return 'none';
@@ -31,7 +29,10 @@ export function trendDirection(latest: LatestHealth | undefined): TrendDirection
 
 function parseLifecycleParam(raw: string | null): Set<LifecycleStatus> | null {
 	if (!raw?.trim()) return null;
-	const parts = raw.split(',').map((s) => s.trim()).filter(Boolean);
+	const parts = raw
+		.split(',')
+		.map((s) => s.trim())
+		.filter(Boolean);
 	const out = new Set<LifecycleStatus>();
 	for (const p of parts) {
 		if ((LIFECYCLE_STATUSES as readonly string[]).includes(p)) {
@@ -50,7 +51,8 @@ function parseHealthParam(raw: string | null): HealthStatus | 'attention' | null
 }
 
 export function parseProjectFilters(searchParams: Pick<URLSearchParams, 'get'>): ProjectFilters {
-	const lifecycle = parseLifecycleParam(searchParams.get('lifecycle')) ?? DEFAULT_VISIBLE_LIFECYCLES;
+	const lifecycle =
+		parseLifecycleParam(searchParams.get('lifecycle')) ?? DEFAULT_VISIBLE_LIFECYCLES;
 	const health = parseHealthParam(searchParams.get('health'));
 	const domain = searchParams.get('domain')?.trim() || null;
 	return { lifecycle, health, domain };
@@ -153,8 +155,7 @@ export function computeVisibleNodeIds(
 	latestHealth: Map<string, LatestHealth> | Record<string, LatestHealth>,
 	filters: ProjectFilters
 ): Set<string> {
-	const latest =
-		latestHealth instanceof Map ? latestHealth : new Map(Object.entries(latestHealth));
+	const latest = latestHealth instanceof Map ? latestHealth : new Map(Object.entries(latestHealth));
 	const domainRootId = findDomainRootId(tree, filters.domain);
 	const byId = buildParentMap(tree);
 	const visible = new Set<string>();
@@ -179,11 +180,21 @@ export function computeVisibleNodeIds(
 	return visible;
 }
 
+/**
+ * Direct children of a node that are actually shown (pass the current filters).
+ * The "(n)" next to a project name uses this so it matches the rows listed under it;
+ * hidden children (e.g. Done/Archived under the default filter) aren't counted.
+ */
+export function countVisibleChildren(node: ProjectNode, visibleIds: Set<string>): number {
+	let count = 0;
+	for (const c of node.children) if (visibleIds.has(c.id)) count++;
+	return count;
+}
+
 export function countAttentionNodes(
 	latestHealth: Map<string, LatestHealth> | Record<string, LatestHealth>
 ): number {
-	const entries =
-		latestHealth instanceof Map ? latestHealth.values() : Object.values(latestHealth);
+	const entries = latestHealth instanceof Map ? latestHealth.values() : Object.values(latestHealth);
 	let count = 0;
 	for (const h of entries) {
 		if (ATTENTION_HEALTH.has(h.health_status)) count++;

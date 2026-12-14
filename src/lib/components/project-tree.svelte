@@ -15,7 +15,11 @@
 	import HealthStatusIcon from '#lib/components/health-status-icon.svelte';
 	import HealthTrendBadge from '#lib/components/health-trend-badge.svelte';
 	import ProjectColorPicker from '#lib/components/project-color-picker.svelte';
-	import { computeVisibleNodeIds, trendDirection } from '#lib/projects/filter.ts';
+	import {
+		computeVisibleNodeIds,
+		countVisibleChildren,
+		trendDirection
+	} from '#lib/projects/filter.ts';
 	import {
 		DEFAULT_PROGRESS_MAX,
 		formatProgressLabel,
@@ -27,7 +31,7 @@
 	} from '#lib/projects/health-appearance.ts';
 	import {
 		PROJECT_COLOR_DOT_CLASS,
-		PROJECT_COLOR_RAIL_CLASS,
+		PROJECT_CHILD_GUIDE_CLASS,
 		PROJECT_COLOR_ROW_TINT_CLASS,
 		parseProjectColorKey,
 		type ProjectColorKey
@@ -47,12 +51,7 @@
 
 	type CarryForward = Pick<
 		ProjectUpdateRow,
-		| 'health_status'
-		| 'reason'
-		| 'next_steps'
-		| 'progress_value'
-		| 'progress_max'
-		| 'progress_note'
+		'health_status' | 'reason' | 'next_steps' | 'progress_value' | 'progress_max' | 'progress_note'
 	>;
 
 	let {
@@ -160,8 +159,7 @@
 	function draftForNode(node: ProjectNode): WeeklyDraftRow {
 		const cur = weekUpdates[node.id];
 		const prev = carryForward[node.id];
-		const health_status: HealthStatus =
-			cur?.health_status ?? prev?.health_status ?? 'satisfactory';
+		const health_status: HealthStatus = cur?.health_status ?? prev?.health_status ?? 'satisfactory';
 		return {
 			project_id: node.id,
 			update_id: cur?.id,
@@ -182,7 +180,9 @@
 		return next;
 	}
 
-	function mergeInitialDrafts(prev: Record<string, WeeklyDraftRow>): Record<string, WeeklyDraftRow> {
+	function mergeInitialDrafts(
+		prev: Record<string, WeeklyDraftRow>
+	): Record<string, WeeklyDraftRow> {
 		const eligible = collectEligible(tree);
 		const eligibleIds = new Set(eligible.map((n) => n.id));
 		const next: Record<string, WeeklyDraftRow> = {};
@@ -270,8 +270,7 @@
 	const collapsibleIds = $derived(collectVisibleCollapsibleIds(tree, visibleIds));
 
 	const allBranchesExpanded = $derived(
-		collapsibleIds.size > 0 &&
-			[...collapsibleIds].every((id) => !collapsedIds.has(id))
+		collapsibleIds.size > 0 && [...collapsibleIds].every((id) => !collapsedIds.has(id))
 	);
 
 	function toggleExpandAllBranches() {
@@ -333,333 +332,356 @@
 			progress_note: row.progress_note ?? ''
 		});
 	}
-
 </script>
 
-{#snippet treeRows(nodes: ProjectNode[], domainColor: ProjectColorKey | null = null)}
-	{#each nodes as node (node.id)}
-		{#if visibleIds.has(node.id)}
-		{@const eligible = isCheckinEligible(node.lifecycle_status)}
-		{@const draft = drafts[node.id]}
-		{@const hasChildren = node.children.length > 0}
-		{@const collapsed = collapsedIds.has(node.id)}
-		{@const latest = latestHealth[node.id]}
-		{@const trend = trendDirection(latest)}
-		{@const nodeColor = node.depth === 0 ? parseProjectColorKey(node.color) : domainColor}
-		{@const childDomainColor = node.depth === 0 ? nodeColor : domainColor}
-		<div
-			class={cn(
-				'border-b border-border/60',
-				node.depth === 0 && (nodeColor ? PROJECT_COLOR_ROW_TINT_CLASS[nodeColor] : 'bg-muted/30'),
-				node.depth > 0 && 'pl-4 md:pl-6',
-				node.depth > 0 && domainColor && PROJECT_COLOR_RAIL_CLASS[domainColor]
-			)}
-		>
-			<div
-				class={cn(
-					'flex flex-col gap-2 py-3 pr-2',
-					node.depth === 0 ? 'px-3 md:px-4' : 'px-2 md:px-3'
-				)}
-			>
-				<div class="flex min-w-0 items-start gap-2">
-					{#if hasChildren}
-						<button
-							type="button"
-							class="mt-0.5 shrink-0 rounded p-0.5 text-muted-foreground hover:bg-muted hover:text-foreground"
-							aria-label={collapsed ? 'Expand' : 'Collapse'}
-							aria-expanded={!collapsed}
-							onclick={() => toggleCollapsed(node.id)}
-						>
-							<ChevronRight
-								class={cn('size-4 transition-transform', !collapsed && 'rotate-90')}
-							/>
-						</button>
-					{:else}
-						<span class="size-5 shrink-0" aria-hidden="true"></span>
-					{/if}
-
-					<div class="min-w-0 flex-1">
-						<div class="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
-							{#if node.depth === 0}
-								<button
-									type="button"
-									class="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-md hover:bg-muted"
-									aria-label="Set color for {node.name}"
-									title="Set domain color"
-									onclick={() => openColorPicker(node)}
-								>
-									<span
-										class={cn(
-											'size-3.5 rounded-full ring-1 ring-border/80',
-											nodeColor
-												? PROJECT_COLOR_DOT_CLASS[nodeColor]
-												: 'bg-muted-foreground/30'
-										)}
-										aria-hidden="true"
-									></span>
-								</button>
-							{/if}
-							<span
-								class={cn(
-									'font-medium text-foreground',
-									node.depth === 0 ? 'text-base md:text-lg' : 'text-sm md:text-base'
-								)}
-							>
-								{node.name}{#if node.children.length > 0}<span
-										class="font-normal text-muted-foreground"
-									>
-										{' '}({node.children.length})</span
-									>{/if}
-							</span>
-							{#if node.lifecycle_status !== 'active'}
-								<span class={LIFECYCLE_BADGE_CLASS}>
-									{LIFECYCLE_STATUS_LABELS[node.lifecycle_status]}
-								</span>
-							{/if}
-						</div>
-						{#if trend !== 'none'}
-							<div class="mt-0.5">
-								<HealthTrendBadge
-									health={latest?.health_status ?? null}
-									{trend}
-									compact
-									showStatusIcon={false}
-								/>
-							</div>
-						{/if}
-					</div>
-
-					<div class="flex shrink-0 gap-0.5">
-						<Button
-							type="button"
-							variant="ghost"
-							size="icon-sm"
-							aria-label="Add sub-project under {node.name}"
-							onclick={() => onAddChild(node)}
-						>
-							<Plus class="size-4" />
-						</Button>
-						{#if node.parent_id != null}
-							<Button
-								type="button"
-								variant="ghost"
-								size="icon-sm"
-								aria-label="Edit project"
-								onclick={() => onEdit(node)}
-							>
-								<Pencil class="size-4" />
-							</Button>
-							<Button
-								type="button"
-								variant="ghost"
-								size="icon-sm"
-								class="text-destructive hover:text-destructive"
-								aria-label="Delete project"
-								onclick={() => onDelete(node)}
-							>
-								<Trash2 class="size-4" />
-							</Button>
-						{/if}
-					</div>
-				</div>
-
-				{#if eligible && draft}
+{#snippet treeRows(
+	nodes: ProjectNode[],
+	domainColor: ProjectColorKey | null = null,
+	parent: ProjectNode | null = null
+)}
+	<ul
+		id={parent ? 'project-children-' + parent.id : undefined}
+		aria-label={parent ? 'Sub-projects of ' + parent.name : 'Projects'}
+		class={cn(
+			'm-0 list-none p-0',
+			parent != null && 'ml-5 border-l-2 md:ml-8',
+			parent != null &&
+				(parent.depth === 0 && domainColor
+					? PROJECT_CHILD_GUIDE_CLASS[domainColor]
+					: 'border-l-muted-foreground/40')
+		)}
+	>
+		{#each nodes as node (node.id)}
+			{#if visibleIds.has(node.id)}
+				{@const eligible = isCheckinEligible(node.lifecycle_status)}
+				{@const draft = drafts[node.id]}
+				{@const visibleChildCount = countVisibleChildren(node, visibleIds)}
+				{@const hasChildren = visibleChildCount > 0}
+				{@const collapsed = collapsedIds.has(node.id)}
+				{@const latest = latestHealth[node.id]}
+				{@const trend = trendDirection(latest)}
+				{@const nodeColor = node.depth === 0 ? parseProjectColorKey(node.color) : domainColor}
+				{@const childDomainColor = node.depth === 0 ? nodeColor : domainColor}
+				<li data-depth={node.depth}>
 					<div
-						class="flex flex-wrap gap-0.5 rounded-md border border-border p-0.5"
-						role="group"
-						aria-label="Health status for {node.name}"
+						class={cn(
+							'border-b border-border/60',
+							node.depth === 0 &&
+								(nodeColor ? PROJECT_COLOR_ROW_TINT_CLASS[nodeColor] : 'bg-muted/30'),
+							node.depth >= 2 && 'bg-muted/20'
+						)}
 					>
-						{#each HEALTH_STATUS_ORDER as status (status)}
-							<button
-								type="button"
-								class={cn(
-									'flex min-w-0 flex-1 flex-col items-center gap-0.5 rounded px-1 py-1.5 text-[0.65rem] font-medium leading-tight sm:text-xs',
-									draft.health_status === status
-										? HEALTH_SEGMENT_SELECTED_CLASS[status]
-										: 'bg-muted/50 text-muted-foreground hover:bg-muted'
-								)}
-								aria-pressed={draft.health_status === status}
-								onclick={() => setHealth(node.id, status)}
-							>
-								<HealthStatusIcon
-									health={status}
-									size="xs"
-									muted={draft.health_status !== status}
-								/>
-								{HEALTH_STATUS_LABELS[status]}
-							</button>
-						{/each}
-					</div>
-
-					<Button
-						type="button"
-						variant="link"
-						size="sm"
-						class="h-auto self-start px-0 text-xs"
-						onclick={() => toggleDetail(node.id)}
-					>
-						{expandedDetailIds.has(node.id) ? 'Hide notes' : 'Reason & next steps'}
-					</Button>
-
-					{#if expandedDetailIds.has(node.id)}
-						<div class="grid gap-2 sm:grid-cols-2">
-							<div class="space-y-1">
-								<label class="text-xs font-medium text-muted-foreground" for="reason-{node.id}">
-									Reason
-								</label>
-								<textarea
-									id="reason-{node.id}"
-									rows="3"
-									class="border-input bg-background w-full rounded-md border px-2 py-1.5 text-sm"
-									value={draft.reason}
-									oninput={(e) =>
-										patchDraft(node.id, {
-											reason: (e.currentTarget as HTMLTextAreaElement).value
-										})}
-								></textarea>
-							</div>
-							<div class="space-y-1">
-								<label
-									class="text-xs font-medium text-muted-foreground"
-									for="next-{node.id}"
-								>
-									Next steps
-								</label>
-								<textarea
-									id="next-{node.id}"
-									rows="3"
-									class="border-input bg-background w-full rounded-md border px-2 py-1.5 text-sm"
-									value={draft.next_steps}
-									oninput={(e) =>
-										patchDraft(node.id, {
-											next_steps: (e.currentTarget as HTMLTextAreaElement).value
-										})}
-								></textarea>
-							</div>
-						</div>
-
-						<div class="space-y-2 border-t border-border/60 pt-3 sm:max-w-md">
-							<div class="flex items-center gap-2">
-								<input
-									id="progress-enabled-{node.id}"
-									type="checkbox"
-									class="size-4 rounded border border-input"
-									checked={isProgressEnabled(draft.progress_value)}
-									onchange={(e) =>
-										setProgressEnabled(
-											node.id,
-											(e.currentTarget as HTMLInputElement).checked
-										)}
-								/>
-								<Label
-									for="progress-enabled-{node.id}"
-									class="text-xs font-medium text-muted-foreground"
-								>
-									Track progress
-								</Label>
-							</div>
-
-							{#if draft.progress_value != null && draft.progress_max != null}
-								{@const pValue = draft.progress_value}
-								{@const pMax = draft.progress_max}
-								<div class="space-y-2">
-									<p class="text-sm font-medium tabular-nums text-foreground">
-										{formatProgressLabel(pValue, pMax)}
-									</p>
-									<progress
-										class="h-2 w-full accent-primary"
-										value={pValue}
-										max={pMax}
-										aria-label="Progress {formatProgressLabel(pValue, pMax)}"
-									></progress>
-									{#if draft.progress_note}
-										<p class="text-xs text-muted-foreground">{draft.progress_note}</p>
-									{/if}
-									<div class="flex flex-wrap items-end gap-2">
-										<div class="min-w-[4.5rem] flex-1 space-y-1">
-											<Label
-												for="progress-value-{node.id}"
-												class="text-xs text-muted-foreground">Value</Label
-											>
-											<Input
-												id="progress-value-{node.id}"
-												type="number"
-												min={0}
-												max={pMax}
-												step={1}
-												class="h-8"
-												value={pValue}
-												oninput={(e) => {
-													const v = Number(
-														(e.currentTarget as HTMLInputElement).value
-													);
-													if (Number.isNaN(v)) return;
-													patchDraft(node.id, {
-														progress_value: Math.min(
-															Math.max(0, Math.trunc(v)),
-															pMax
-														)
-													});
-												}}
-											/>
-										</div>
-										<div class="min-w-[4.5rem] flex-1 space-y-1">
-											<Label for="progress-max-{node.id}" class="text-xs text-muted-foreground"
-												>Of</Label
-											>
-											<Input
-												id="progress-max-{node.id}"
-												type="number"
-												min={1}
-												step={1}
-												class="h-8"
-												value={pMax}
-												oninput={(e) => {
-													const v = Number(
-														(e.currentTarget as HTMLInputElement).value
-													);
-													if (Number.isNaN(v) || v < 1) return;
-													const max = Math.trunc(v);
-													patchDraft(node.id, {
-														progress_max: max,
-														progress_value: Math.min(pValue, max)
-													});
-												}}
-											/>
-										</div>
-									</div>
-									<div class="space-y-1">
-										<Label for="progress-note-{node.id}" class="text-xs text-muted-foreground"
-											>Note</Label
-										>
-										<Input
-											id="progress-note-{node.id}"
-											type="text"
-											placeholder="What does the total represent?"
-											class="h-8"
-											value={draft.progress_note ?? ''}
-											oninput={(e) =>
-												patchDraft(node.id, {
-													progress_note:
-														(e.currentTarget as HTMLInputElement).value || null
-												})}
+						<div
+							class={cn(
+								'flex flex-col gap-2 py-3 pr-2',
+								node.depth === 0 ? 'px-3 md:px-4' : 'px-2 md:px-3'
+							)}
+						>
+							<div class="flex min-w-0 items-start gap-2">
+								{#if hasChildren}
+									<button
+										type="button"
+										class="mt-0.5 shrink-0 rounded p-0.5 text-muted-foreground hover:bg-muted hover:text-foreground"
+										aria-label={(collapsed ? 'Expand ' : 'Collapse ') + node.name}
+										aria-expanded={!collapsed}
+										aria-controls={collapsed ? undefined : 'project-children-' + node.id}
+										onclick={() => toggleCollapsed(node.id)}
+									>
+										<ChevronRight
+											class={cn('size-4 transition-transform', !collapsed && 'rotate-90')}
 										/>
+									</button>
+								{:else}
+									<span class="size-5 shrink-0" aria-hidden="true"></span>
+								{/if}
+
+								<div class="min-w-0 flex-1">
+									<div class="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+										{#if node.depth === 0}
+											<button
+												type="button"
+												class="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-md hover:bg-muted"
+												aria-label="Set color for {node.name}"
+												title="Set domain color"
+												onclick={() => openColorPicker(node)}
+											>
+												<span
+													class={cn(
+														'size-3.5 rounded-full ring-1 ring-border/80',
+														nodeColor
+															? PROJECT_COLOR_DOT_CLASS[nodeColor]
+															: 'bg-muted-foreground/30'
+													)}
+													aria-hidden="true"
+												></span>
+											</button>
+										{/if}
+										<span
+											class={cn(
+												'font-medium text-foreground',
+												node.depth === 0
+													? 'text-base md:text-lg'
+													: node.depth === 1
+														? 'text-sm md:text-base'
+														: 'text-sm'
+											)}
+										>
+											{node.name}{#if visibleChildCount > 0}<span
+													class="font-normal text-muted-foreground"
+													title="{visibleChildCount} shown with current filters"
+												>
+													{' '}({visibleChildCount})
+												</span>{/if}
+										</span>
+										{#if node.lifecycle_status !== 'active'}
+											<span class={LIFECYCLE_BADGE_CLASS}>
+												{LIFECYCLE_STATUS_LABELS[node.lifecycle_status]}
+											</span>
+										{/if}
 									</div>
+									{#if trend !== 'none'}
+										<div class="mt-0.5">
+											<HealthTrendBadge
+												health={latest?.health_status ?? null}
+												{trend}
+												compact
+												showStatusIcon={false}
+											/>
+										</div>
+									{/if}
 								</div>
+
+								<div class="flex shrink-0 gap-0.5">
+									<Button
+										type="button"
+										variant="ghost"
+										size="icon-sm"
+										aria-label="Add sub-project under {node.name}"
+										onclick={() => onAddChild(node)}
+									>
+										<Plus class="size-4" />
+									</Button>
+									{#if node.parent_id != null}
+										<Button
+											type="button"
+											variant="ghost"
+											size="icon-sm"
+											aria-label="Edit project"
+											onclick={() => onEdit(node)}
+										>
+											<Pencil class="size-4" />
+										</Button>
+										<Button
+											type="button"
+											variant="ghost"
+											size="icon-sm"
+											class="text-destructive hover:text-destructive"
+											aria-label="Delete project"
+											onclick={() => onDelete(node)}
+										>
+											<Trash2 class="size-4" />
+										</Button>
+									{/if}
+								</div>
+							</div>
+
+							{#if eligible && draft}
+								<div
+									class="flex flex-wrap gap-0.5 rounded-md border border-border p-0.5"
+									role="group"
+									aria-label="Health status for {node.name}"
+								>
+									{#each HEALTH_STATUS_ORDER as status (status)}
+										<button
+											type="button"
+											class={cn(
+												'flex min-w-0 flex-1 flex-col items-center gap-0.5 rounded px-1 py-1.5 text-[0.65rem] leading-tight font-medium sm:text-xs',
+												draft.health_status === status
+													? HEALTH_SEGMENT_SELECTED_CLASS[status]
+													: 'bg-muted/50 text-muted-foreground hover:bg-muted'
+											)}
+											aria-pressed={draft.health_status === status}
+											onclick={() => setHealth(node.id, status)}
+										>
+											<HealthStatusIcon
+												health={status}
+												size="xs"
+												muted={draft.health_status !== status}
+											/>
+											{HEALTH_STATUS_LABELS[status]}
+										</button>
+									{/each}
+								</div>
+
+								<Button
+									type="button"
+									variant="link"
+									size="sm"
+									class="h-auto self-start px-0 text-xs"
+									onclick={() => toggleDetail(node.id)}
+								>
+									{expandedDetailIds.has(node.id) ? 'Hide notes' : 'Reason & next steps'}
+								</Button>
+
+								{#if expandedDetailIds.has(node.id)}
+									<div class="grid gap-2 sm:grid-cols-2">
+										<div class="space-y-1">
+											<label
+												class="text-xs font-medium text-muted-foreground"
+												for="reason-{node.id}"
+											>
+												Reason
+											</label>
+											<textarea
+												id="reason-{node.id}"
+												rows="3"
+												class="w-full rounded-md border border-input bg-background px-2 py-1.5 text-sm"
+												value={draft.reason}
+												oninput={(e) =>
+													patchDraft(node.id, {
+														reason: (e.currentTarget as HTMLTextAreaElement).value
+													})}></textarea>
+										</div>
+										<div class="space-y-1">
+											<label class="text-xs font-medium text-muted-foreground" for="next-{node.id}">
+												Next steps
+											</label>
+											<textarea
+												id="next-{node.id}"
+												rows="3"
+												class="w-full rounded-md border border-input bg-background px-2 py-1.5 text-sm"
+												value={draft.next_steps}
+												oninput={(e) =>
+													patchDraft(node.id, {
+														next_steps: (e.currentTarget as HTMLTextAreaElement).value
+													})}></textarea>
+										</div>
+									</div>
+
+									<div class="space-y-2 border-t border-border/60 pt-3 sm:max-w-md">
+										<div class="flex items-center gap-2">
+											<input
+												id="progress-enabled-{node.id}"
+												type="checkbox"
+												class="size-4 rounded border border-input"
+												checked={isProgressEnabled(draft.progress_value)}
+												onchange={(e) =>
+													setProgressEnabled(
+														node.id,
+														(e.currentTarget as HTMLInputElement).checked
+													)}
+											/>
+											<Label
+												for="progress-enabled-{node.id}"
+												class="text-xs font-medium text-muted-foreground"
+											>
+												Track progress
+											</Label>
+										</div>
+
+										{#if draft.progress_value != null && draft.progress_max != null}
+											{@const pValue = draft.progress_value}
+											{@const pMax = draft.progress_max}
+											<div class="space-y-2">
+												<p class="text-sm font-medium text-foreground tabular-nums">
+													{formatProgressLabel(pValue, pMax)}
+												</p>
+												<progress
+													class="h-2 w-full accent-primary"
+													value={pValue}
+													max={pMax}
+													aria-label="Progress {formatProgressLabel(pValue, pMax)}"
+												></progress>
+												{#if draft.progress_note}
+													<p class="text-xs text-muted-foreground">{draft.progress_note}</p>
+												{/if}
+												<div class="flex flex-wrap items-end gap-2">
+													<div class="min-w-[4.5rem] flex-1 space-y-1">
+														<Label
+															for="progress-value-{node.id}"
+															class="text-xs text-muted-foreground"
+														>
+															Value
+														</Label>
+														<Input
+															id="progress-value-{node.id}"
+															type="number"
+															min={0}
+															max={pMax}
+															step={1}
+															class="h-8"
+															value={pValue}
+															oninput={(e) => {
+																const v = Number((e.currentTarget as HTMLInputElement).value);
+																if (Number.isNaN(v)) return;
+																patchDraft(node.id, {
+																	progress_value: Math.min(Math.max(0, Math.trunc(v)), pMax)
+																});
+															}}
+														/>
+													</div>
+													<div class="min-w-[4.5rem] flex-1 space-y-1">
+														<Label
+															for="progress-max-{node.id}"
+															class="text-xs text-muted-foreground"
+														>
+															Of
+														</Label>
+														<Input
+															id="progress-max-{node.id}"
+															type="number"
+															min={1}
+															step={1}
+															class="h-8"
+															value={pMax}
+															oninput={(e) => {
+																const v = Number((e.currentTarget as HTMLInputElement).value);
+																if (Number.isNaN(v) || v < 1) return;
+																const max = Math.trunc(v);
+																patchDraft(node.id, {
+																	progress_max: max,
+																	progress_value: Math.min(pValue, max)
+																});
+															}}
+														/>
+													</div>
+												</div>
+												<div class="space-y-1">
+													<Label
+														for="progress-note-{node.id}"
+														class="text-xs text-muted-foreground"
+													>
+														Note
+													</Label>
+													<Input
+														id="progress-note-{node.id}"
+														type="text"
+														placeholder="What does the total represent?"
+														class="h-8"
+														value={draft.progress_note ?? ''}
+														oninput={(e) =>
+															patchDraft(node.id, {
+																progress_note: (e.currentTarget as HTMLInputElement).value || null
+															})}
+													/>
+												</div>
+											</div>
+										{/if}
+									</div>
+								{/if}
+							{:else if !eligible}
+								<p class="text-xs text-muted-foreground italic">Not in weekly check-in sweep</p>
 							{/if}
 						</div>
-					{/if}
-				{:else if !eligible}
-					<p class="text-xs text-muted-foreground italic">Not in weekly check-in sweep</p>
-				{/if}
-			</div>
-		</div>
+					</div>
 
-		{#if hasChildren && !collapsed}
-			{@render treeRows(node.children, childDomainColor)}
-		{/if}
-		{/if}
-	{/each}
+					{#if hasChildren && !collapsed}
+						{@render treeRows(node.children, childDomainColor, node)}
+					{/if}
+				</li>
+			{/if}
+		{/each}
+	</ul>
 {/snippet}
 
 <div class="rounded-lg border border-border bg-card">
