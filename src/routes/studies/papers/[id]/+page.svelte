@@ -9,6 +9,7 @@
 	import StudyNotesPanel from '#lib/components/study-notes-panel.svelte';
 	import StudySourcesPanel from '#lib/components/study-sources-panel.svelte';
 	import ConfirmDialog from '#lib/components/confirm-dialog.svelte';
+	import OverflowMenu from '#lib/components/overflow-menu.svelte';
 	import HotkeyLabel from '#lib/components/hotkey-label.svelte';
 	import { Button } from '#lib/components/ui/button/index.ts';
 	import { paperDisplayLead } from '#lib/studies/paper-display.ts';
@@ -16,7 +17,6 @@
 	import { PAPER_STATUS_LABELS, type PaperStatus } from '#lib/types/classwork.ts';
 	import { cn } from '#lib/utils.ts';
 	import Pencil from '@lucide/svelte/icons/pencil';
-	import Trash2 from '@lucide/svelte/icons/trash-2';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
@@ -167,30 +167,27 @@
 		{/snippet}
 		{#snippet actions()}
 			{#if data.isOwner}
-				<div class="flex flex-wrap items-center gap-2">
-					{#if paperStatus === 'archived'}
-						<Button type="button" variant="outline" onclick={() => submitStatus('researching')}>
-							Restore
-						</Button>
-					{:else}
-						<Button type="button" variant="outline" onclick={() => submitStatus('archived')}>
-							Complete
-						</Button>
-					{/if}
-					<Button type="button" variant="outline" class="gap-2" hotkey="e" onclick={() => (sheetOpen = true)}>
-						<Pencil class="size-4" />
-						<HotkeyLabel label="Edit" mnemonic="e" />
-					</Button>
+				<div class="flex items-center gap-2">
 					<Button
 						type="button"
 						variant="outline"
-						size="icon"
-						class="text-destructive"
-						aria-label="Delete paper"
-						onclick={() => (deletePaperOpen = true)}
+						class="min-h-11 flex-1 gap-2 md:min-h-9 md:flex-none"
+						hotkey="e"
+						onclick={() => (sheetOpen = true)}
 					>
-						<Trash2 class="size-4" />
+						<Pencil class="size-4" />
+						<HotkeyLabel label="Edit" mnemonic="e" />
 					</Button>
+					<OverflowMenu
+						label="More paper actions"
+						items={[
+							paperStatus === 'archived'
+								? { label: 'Restore to researching', onSelect: () => submitStatus('researching') }
+								: { label: 'Mark complete', onSelect: () => submitStatus('archived') },
+							{ kind: 'separator' },
+							{ label: 'Delete paper…', destructive: true, onSelect: () => (deletePaperOpen = true) }
+						]}
+					/>
 				</div>
 			{/if}
 		{/snippet}
@@ -205,7 +202,7 @@
 
 	{#if data.paper.notes}
 		<div class="mt-4 rounded-lg border border-border bg-muted/30 px-3 py-2.5">
-			<p class="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Paper notes</p>
+			<h2 class="text-base font-semibold">Paper notes</h2>
 			<p class="mt-1 text-sm whitespace-pre-wrap">{data.paper.notes}</p>
 		</div>
 	{/if}

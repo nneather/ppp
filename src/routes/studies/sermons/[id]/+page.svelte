@@ -7,12 +7,12 @@
 	import StudyNotesPanel from '#lib/components/study-notes-panel.svelte';
 	import StudySourcesPanel from '#lib/components/study-sources-panel.svelte';
 	import ConfirmDialog from '#lib/components/confirm-dialog.svelte';
+	import OverflowMenu from '#lib/components/overflow-menu.svelte';
 	import HotkeyLabel from '#lib/components/hotkey-label.svelte';
 	import { Button } from '#lib/components/ui/button/index.ts';
 	import { formatYmdMediumChicago } from '#lib/invoicing/chicago-date.ts';
 	import { parsePassageDisplay } from '#lib/sermons/passage-parse.ts';
 	import Pencil from '@lucide/svelte/icons/pencil';
-	import Trash2 from '@lucide/svelte/icons/trash-2';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
@@ -89,21 +89,21 @@
 		{/snippet}
 		{#snippet actions()}
 			{#if data.isOwner}
-				<div class="flex flex-wrap items-center gap-2">
-					<Button type="button" variant="outline" class="gap-2" hotkey="e" onclick={() => (sheetOpen = true)}>
-						<Pencil class="size-4" />
-						<HotkeyLabel label="Edit" mnemonic="e" />
-					</Button>
+				<div class="flex items-center gap-2">
 					<Button
 						type="button"
 						variant="outline"
-						size="icon"
-						class="text-destructive"
-						aria-label="Delete sermon"
-						onclick={() => (deleteOpen = true)}
+						class="min-h-11 flex-1 gap-2 md:min-h-9 md:flex-none"
+						hotkey="e"
+						onclick={() => (sheetOpen = true)}
 					>
-						<Trash2 class="size-4" />
+						<Pencil class="size-4" />
+						<HotkeyLabel label="Edit" mnemonic="e" />
 					</Button>
+					<OverflowMenu
+						label="More sermon actions"
+						items={[{ label: 'Delete sermon…', destructive: true, onSelect: () => (deleteOpen = true) }]}
+					/>
 				</div>
 			{/if}
 		{/snippet}
@@ -118,7 +118,7 @@
 
 	{#if data.sermon.notes}
 		<div class="mt-4 rounded-lg border border-border bg-muted/30 px-3 py-2.5">
-			<p class="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Sermon notes</p>
+			<h2 class="text-base font-semibold">Sermon notes</h2>
 			<p class="mt-1 text-sm whitespace-pre-wrap">{data.sermon.notes}</p>
 		</div>
 	{/if}
