@@ -13,6 +13,7 @@ The Cursor rules in `.cursor/rules/*.mdc` are loaded automatically by Cursor; if
 - [.cursor/rules/edge-functions.mdc](.cursor/rules/edge-functions.mdc) — Edge Function conventions
 - [.cursor/rules/components.mdc](.cursor/rules/components.mdc) — component inventory
 - [.cursor/rules/hotkeys.mdc](.cursor/rules/hotkeys.mdc) — Mod+letter chord conventions
+- [docs/ui-guidelines.md](docs/ui-guidelines.md) — **UI rules for every screen**: one primary action per section, rare tools in a ⋯ menu, help in a ? tip, `<SectionHeader>` / `<OverflowMenu>` / `<HelpTip>` / `<PageHotkey>`, 44 px targets, heading order; partly enforced by `src/lib/ui-guidelines.test.ts`
 - [.cursor/rules/library-module.mdc](.cursor/rules/library-module.mdc) — library specifics
 - [.cursor/rules/module-kickoff.mdc](.cursor/rules/module-kickoff.mdc) — **new module** Session 0 gates + footgun registry ([docs/MODULE_KICKOFF_PLAYBOOK.md](docs/MODULE_KICKOFF_PLAYBOOK.md))
 
