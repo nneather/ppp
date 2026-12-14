@@ -235,7 +235,7 @@
 						{#if data.isOwner}
 							<td class="px-4 py-2 text-right">
 								<div class="flex justify-end gap-1">
-									<Button type="button" variant="ghost" size="icon" onclick={() => openEdit(r)}>
+									<Button type="button" variant="ghost" size="icon" aria-label="Edit ancient text" onclick={() => openEdit(r)}>
 										<Pencil class="size-4" />
 									</Button>
 									<Button
