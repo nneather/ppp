@@ -8,11 +8,25 @@
 		<link rel="icon" href="/favicon.ico" sizes="48x48" />
 		<link rel="manifest" href="/manifest.webmanifest" />
 		<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+		<link rel="apple-touch-startup-image" href="/splash/launch-1170x2532.png" media="(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" />
+		<link rel="apple-touch-startup-image" href="/splash/launch-1179x2556.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" />
+		<link rel="apple-touch-startup-image" href="/splash/launch-1284x2778.png" media="(device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" />
+		<link rel="apple-touch-startup-image" href="/splash/launch-1290x2796.png" media="(device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" />
+		<link rel="apple-touch-startup-image" href="/splash/launch-1125x2436.png" media="(device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" />
+		<link rel="apple-touch-startup-image" href="/splash/launch-828x1792.png" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" />
+		<link rel="apple-touch-startup-image" href="/splash/launch-750x1334.png" media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" />
+		<link rel="apple-touch-startup-image" href="/splash/launch-1242x2688.png" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" />
+		<link rel="apple-touch-startup-image" href="/splash/launch-1242x2208.png" media="(device-width: 414px) and (device-height: 736px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" />
+		<link rel="apple-touch-startup-image" href="/splash/launch-1206x2622.png" media="(device-width: 402px) and (device-height: 874px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" />
+		<link rel="apple-touch-startup-image" href="/splash/launch-1320x2868.png" media="(device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" />
 		<meta name="apple-mobile-web-app-capable" content="yes" />
 		<meta name="apple-mobile-web-app-title" content="ppp" />
 		<meta name="apple-mobile-web-app-status-bar-style" content="default" />
 		<meta name="theme-color" content="#ffffff" />
 		<style>
+			html {
+				background: #ffffff;
+			}
 			#ppp-boot-shell {
 				position: fixed;
 				inset: 0;
@@ -32,6 +46,30 @@
 				color: #18181b;
 				-webkit-font-smoothing: antialiased;
 				text-align: center;
+				transition: opacity 0.2s ease-out;
+			}
+			/* Crest splash: same size/position as the iOS launch images (36vw, max 180px, centered) */
+			#ppp-boot-shell .ppp-boot-crest {
+				display: block;
+				width: min(36vw, 180px);
+				height: auto;
+				margin: 0 auto;
+			}
+			/* Fade out once the app has mounted (root layout adds this class, then removes the node). */
+			#ppp-boot-shell.ppp-boot-done {
+				opacity: 0;
+				pointer-events: none;
+			}
+			/* Never block the UI if JS dies before the watchdog below can run. */
+			#ppp-boot-shell:not(.ppp-boot-retry):not(.ppp-boot-done) {
+				animation: ppp-boot-fallback 0.3s ease-out 20s forwards;
+			}
+			@keyframes ppp-boot-fallback {
+				to {
+					opacity: 0;
+					visibility: hidden;
+					pointer-events: none;
+				}
 			}
 			#ppp-boot-shell p {
 				margin: 0;
@@ -59,7 +97,7 @@
 	<body data-sveltekit-preload-data="tap" data-sveltekit-preload-code="eager">
 		<div style="display: contents">
 			<div id="ppp-boot-shell" data-ppp-boot role="status" aria-live="polite" aria-busy="true">
-				<p>Loading ppp…</p>
+				<img class="ppp-boot-crest" src="/favicon.svg" alt="ppp" width="180" height="212" />
 			</div>
 			%sveltekit.body%
 		</div>
@@ -72,7 +110,7 @@
 					el.classList.add('ppp-boot-retry');
 					el.setAttribute('aria-busy', 'false');
 					el.innerHTML =
-						'<div><p>Still loading</p><p style="margin-top:0.5rem">Tap to retry</p><button type="button">Try again</button></div>';
+						'<div><img class="ppp-boot-crest" src="/favicon.svg" alt="" width="180" height="212" style="margin-bottom:1rem" /><p>Still loading</p><p style="margin-top:0.5rem">Tap to retry</p><button type="button">Try again</button></div>';
 					el.onclick = function () {
 						window.location.reload();
 					};

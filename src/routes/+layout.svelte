@@ -132,7 +132,12 @@
 
 	onMount(() => {
 		if (!browser) return;
-		document.querySelector('[data-ppp-boot]')?.remove();
+		const bootShell = document.querySelector('[data-ppp-boot]');
+		if (bootShell) {
+			// Fade the crest splash out, then drop it (timer fallback if transitionend never fires).
+			bootShell.classList.add('ppp-boot-done');
+			window.setTimeout(() => bootShell.remove(), 250);
+		}
 		try {
 			const storedNav = localStorage.getItem(NAV_STORAGE_KEY);
 			if (storedNav === 'true') navCollapsed = true;
