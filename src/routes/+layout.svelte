@@ -1,6 +1,6 @@
 <script lang="ts">
 	import '../app.css';
-	import favicon from '#lib/assets/favicon.svg';
+	import crest from '#lib/assets/crest.svg';
 	import { page } from '$app/state';
 	import { browser } from '$app/env';
 	import { onMount } from 'svelte';
@@ -172,7 +172,6 @@
 </script>
 
 <svelte:head>
-	<link rel="icon" href={favicon} />
 	<link
 		rel="preload"
 		href={geistLatinWoff2Url}
@@ -195,13 +194,14 @@
 		>
 			<div class="flex h-14 items-center justify-between gap-2 border-b px-3">
 				{#if navCollapsed}
-					<span
-						class="flex size-9 items-center justify-center text-xs font-semibold tracking-tight text-muted-foreground"
-					>
-						p
+					<span class="flex size-9 items-center justify-center">
+						<img src={crest} alt="ppp" class="h-8 w-auto" />
 					</span>
 				{:else}
-					<span class="truncate pl-1 text-sm font-semibold tracking-tight">ppp</span>
+					<span class="flex min-w-0 items-center gap-2 pl-1">
+						<img src={crest} alt="" class="h-8 w-auto shrink-0" />
+						<span class="truncate text-sm font-semibold tracking-tight">ppp</span>
+					</span>
 				{/if}
 				<Button
 					type="button"
