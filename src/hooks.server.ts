@@ -1,5 +1,6 @@
 import { resolveSessionUser, type SessionUser } from '#lib/server/auth-session.ts';
 import { createPerfCollector, mergeServerTimingHeaders } from '#lib/server/perf.ts';
+import { makeStylesheetsNonBlocking } from '#lib/server/non-blocking-css.ts';
 import { createClient } from '#lib/supabase/server.ts';
 import { PUBLIC_SUPABASE_URL } from '$app/env/public';
 import type { Handle } from '@sveltejs/kit/hooks';
@@ -47,6 +48,7 @@ export const handle: Handle = async ({ event, resolve }) => {
 
 	const start = performance.now();
 	const response = await resolve(event, {
+		transformPageChunk: ({ html }) => makeStylesheetsNonBlocking(html),
 		filterSerializedResponseHeaders(name) {
 			return (
 				name === 'content-range' ||

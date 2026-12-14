@@ -28,8 +28,22 @@
 		<link rel="apple-touch-startup-image" href="/splash/launch-960x2079.png" media="(device-width: 320px) and (device-height: 693px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" />
 		<link rel="apple-touch-startup-image" href="/splash/launch-1878x2670.png" media="(device-width: 626px) and (device-height: 890px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" />
 		<link rel="apple-touch-startup-image" href="/splash/launch-1398x2034.png" media="(device-width: 466px) and (device-height: 678px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" />
+		<!-- Fallbacks without device-height: Safari reports the window size as the screen size when fingerprinting protection is on (or the app was added from a private tab), which breaks the exact queries above. -->
+		<link rel="apple-touch-startup-image" href="/splash/launch-1320x2868.png" media="(device-width: 440px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" />
+		<link rel="apple-touch-startup-image" href="/splash/launch-1260x2736.png" media="(device-width: 420px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" />
+		<link rel="apple-touch-startup-image" href="/splash/launch-1206x2622.png" media="(device-width: 402px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" />
+		<link rel="apple-touch-startup-image" href="/splash/launch-1290x2796.png" media="(device-width: 430px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" />
+		<link rel="apple-touch-startup-image" href="/splash/launch-1179x2556.png" media="(device-width: 393px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" />
+		<link rel="apple-touch-startup-image" href="/splash/launch-1284x2778.png" media="(device-width: 428px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" />
+		<link rel="apple-touch-startup-image" href="/splash/launch-1170x2532.png" media="(device-width: 390px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" />
+		<link rel="apple-touch-startup-image" href="/splash/launch-1125x2436.png" media="(device-width: 375px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" />
+		<link rel="apple-touch-startup-image" href="/splash/launch-828x1792.png" media="(device-width: 414px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" />
+		<link rel="apple-touch-startup-image" href="/splash/launch-750x1334.png" media="(device-width: 375px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" />
+		<link rel="apple-touch-startup-image" href="/splash/launch-960x2079.png" media="(device-width: 320px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" />
+		<link rel="apple-touch-startup-image" href="/splash/launch-640x1136.png" media="(device-width: 320px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" />
 		<style>
-			html {
+			html,
+			body {
 				background: #ffffff;
 			}
 			#ppp-boot-shell {
