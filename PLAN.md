@@ -50,7 +50,7 @@ Operating guide: [AGENTS.md](AGENTS.md). Cursor rules: [.cursor/rules/](.cursor/
 
 ## Recent decisions (last 5 — full archive in `docs/decisions/`)
 
-- [377 — PWA crest splash](docs/decisions/377-pwa-crest-splash.md) (2026-12-14) — iOS black launch screen fixed with 11 apple-touch-startup-image PNGs (white + crest); in-page boot shell shows the crest and fades out on mount; 20 s CSS fallback.
+- [377 — PWA crest splash](docs/decisions/377-pwa-crest-splash.md) (2026-12-14) — iOS black launch screen fixed with 11 apple-touch-startup-image PNGs (white + crest at 65% width, max 55% height); in-page boot shell shows the crest and fades out on mount; 20 s CSS fallback.
 - [376 — Brand: new crest logo + icons](docs/decisions/376-brand-crest-logo.md) (2026-12-14) — crest SVG from the PDF vector (57 KB); favicon.svg/.ico, icon-192/512, new maskable 512, apple-touch 180; sidebar + login show the crest; placeholder icon script removed.
 - [375 — Library: Gottman + Johnson AB 1–2 Timothy](docs/decisions/375-library-gottman-johnson-timothy.md) (2026-12-14) — *Seven Principles for Making Marriage Work* (Harmony 2015 rev., Gottman + Silver new people, Self-Help); Johnson *First and Second Letters to Timothy* (AB 35A, Doubleday 2001, coverage 1–2 Timothy).
 - [374 — UI kit + sermon page declutter](docs/decisions/374-ui-kit-and-sermon-declutter.md) (2026-12-14) — SectionHeader / OverflowMenu / HelpTip / PageHotkey; sermon page 28 → 14 controls; Studies tabs hidden on detail pages; [docs/ui-guidelines.md](docs/ui-guidelines.md) + ui-guidelines test; ranked audit of next screens. Proposal: [373](docs/decisions/373-sermon-page-declutter.md).
