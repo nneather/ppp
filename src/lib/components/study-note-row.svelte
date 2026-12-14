@@ -102,13 +102,13 @@
 	{#if isOwner && !editing}
 		<div class="mt-2 flex flex-wrap items-center gap-1.5">
 			{#if source}
-				<button type="button" class="rounded-md border border-border px-2 py-1 text-xs font-medium hover:bg-muted/80" onclick={cite}>
+				<button type="button" class="inline-flex min-h-11 items-center rounded-md border border-border px-3 text-xs font-medium hover:bg-muted/80 md:min-h-9" onclick={cite}>
 					Cite
 				</button>
 			{/if}
 			<button
 				type="button"
-				class="rounded-md px-2 py-1 text-xs text-muted-foreground hover:bg-muted/80 hover:text-foreground"
+				class="inline-flex min-h-11 items-center rounded-md px-3 text-xs text-muted-foreground hover:bg-muted/80 hover:text-foreground md:min-h-9"
 				onclick={() => {
 					body = note.body;
 					page = note.page ?? '';
@@ -119,7 +119,7 @@
 			</button>
 			<button
 				type="button"
-				class="rounded-md px-2 py-1 text-xs text-destructive hover:bg-muted/80"
+				class="inline-flex min-h-11 items-center rounded-md px-3 text-xs text-destructive hover:bg-muted/80 md:min-h-9"
 				onclick={() => (deleteOpen = true)}
 			>
 				Delete
@@ -130,7 +130,7 @@
 					<select
 						name="source_id"
 						aria-label="Attach note to a source"
-						class="h-7 max-w-48 rounded-md border border-input bg-background px-2 text-xs text-muted-foreground"
+						class="h-11 max-w-48 rounded-md md:h-9 border border-input bg-background px-2 text-xs text-muted-foreground"
 						onchange={() => attachFormEl?.requestSubmit()}
 					>
 						<option value="">Attach to…</option>

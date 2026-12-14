@@ -21,7 +21,10 @@
 		blocks,
 		passage = null,
 		parentField = null,
-		parentId = null
+		parentId = null,
+		showDismissed = $bindable(false),
+		dismissedTotal = $bindable(0),
+		externalDismissToggle = false
 	}: {
 		blocks: SystematicSetBlock[];
 		passage?: {
@@ -34,10 +37,15 @@
 		/** When set with parentId, Attach marks that one hit in use on this study. */
 		parentField?: 'paper_id' | 'sermon_id' | null;
 		parentId?: string | null;
+		/** Bind from a parent menu (externalDismissToggle) or leave local. */
+		showDismissed?: boolean;
+		/** Out: dismissed hit count. */
+		dismissedTotal?: number;
+		/** The parent's ⋯ menu owns Show dismissed; hide the inline toggle. */
+		externalDismissToggle?: boolean;
 	} = $props();
 
 	let sort = $state<'systematic' | 'verse'>('systematic');
-	let showDismissed = $state(false);
 	let dismissed = $state<Set<string>>(new Set());
 	let using = $state<Set<string>>(new Set());
 	let loadedBlocks = $state<SystematicSetBlock[] | null>(null);
@@ -136,6 +144,9 @@
 	}
 
 	const dismissedCount = $derived(dismissedSystematicCount(viewBlocks, dismissed));
+	$effect(() => {
+		dismissedTotal = dismissedCount;
+	});
 	const cards = $derived(systematicDisplayCards(viewBlocks, sort, dismissed, showDismissed));
 
 	const sorts = [
@@ -157,7 +168,7 @@
 				<button
 					type="button"
 					class={cn(
-						'min-h-9 rounded-md px-3 text-xs font-medium transition-colors',
+						'min-h-11 rounded-md px-3 text-xs font-medium transition-colors md:min-h-9',
 						sort === option.id
 							? 'bg-background text-foreground shadow-sm'
 							: 'text-muted-foreground hover:text-foreground'
@@ -169,14 +180,14 @@
 				</button>
 			{/each}
 		</div>
-		{#if dismissedCount > 0}
+		{#if dismissedCount > 0 && !externalDismissToggle}
 			<button
 				type="button"
 				class="min-h-9 rounded-md px-2 text-xs font-medium text-muted-foreground underline-offset-2 hover:text-foreground hover:underline"
 				aria-pressed={showDismissed}
 				onclick={() => (showDismissed = !showDismissed)}
 			>
-				{showDismissed ? 'Hide dismissed' : `Show dismissed (${dismissedCount})`}
+				Show dismissed ({dismissedCount})
 			</button>
 		{/if}
 	</div>

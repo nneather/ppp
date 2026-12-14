@@ -26,6 +26,10 @@
 		attachedBookIds = [],
 		attachedEssayIds = [],
 		compact = false,
+		showDismissed = $bindable(false),
+		concealed = $bindable(0),
+		externalDismissToggle = false,
+		openWhenSingle = false,
 		onAttached
 	}: {
 		shelves: SermonCommentaryShelf[];
@@ -38,6 +42,14 @@
 		attachedEssayIds?: string[];
 		/** Papers: a parent already supplies the heading, so skip title and lead. */
 		compact?: boolean;
+		/** Bind from a parent menu (externalDismissToggle) or leave local. */
+		showDismissed?: boolean;
+		/** Out: how many rows are dismissed and hidden. */
+		concealed?: number;
+		/** The parent's ⋯ menu owns Show dismissed; hide the inline toggle. */
+		externalDismissToggle?: boolean;
+		/** Open the shelf when there is only one Bible book. */
+		openWhenSingle?: boolean;
 		onAttached: () => void | Promise<void>;
 	} = $props();
 
@@ -48,7 +60,6 @@
 	let addError = $state<string | null>(null);
 	let loading = $state(false);
 	let hydrateGen = 0;
-	let showDismissed = $state(false);
 	let hiddenKeys = $state<Set<string>>(new Set());
 
 	const attachedBooks = $derived(new Set(attachedBookIds));
@@ -144,7 +155,7 @@
 
 	/** Uncontrolled `<details>` keeps the user's toggle. This only opens a shelf on first mount. */
 	function openIfPreferred(node: HTMLDetailsElement, bibleBook: string) {
-		if (preferOpen.has(bibleBook)) node.open = true;
+		if (preferOpen.has(bibleBook) || (openWhenSingle && displayShelves.length === 1)) node.open = true;
 	}
 
 	function shelfCountLabel(active: number, parked: number): string {
@@ -178,20 +189,24 @@
 			0
 		)
 	);
+
+	$effect(() => {
+		concealed = concealedCount;
+	});
 </script>
 
 {#if !compact}
 	<h2 class="text-sm font-semibold">Commentaries</h2>
 	<p class="mt-0.5 text-xs text-muted-foreground">{lead}</p>
 {/if}
-{#if concealedCount > 0}
+{#if concealedCount > 0 && !externalDismissToggle}
 	<button
 		type="button"
-		class="mt-2 min-h-9 rounded-md px-1 text-xs font-medium text-muted-foreground underline-offset-2 hover:text-foreground hover:underline"
+		class="mt-2 min-h-11 md:min-h-9 rounded-md px-1 text-xs font-medium text-muted-foreground underline-offset-2 hover:text-foreground hover:underline"
 		aria-pressed={showDismissed}
 		onclick={() => (showDismissed = !showDismissed)}
 	>
-		{showDismissed ? 'Hide dismissed' : `Show dismissed (${concealedCount})`}
+		Show dismissed ({concealedCount})
 	</button>
 {/if}
 
