@@ -5,6 +5,7 @@
 	import StudyAddSourceSheet from '#lib/components/study-add-source-sheet.svelte';
 	import StudyNoteRow from '#lib/components/study-note-row.svelte';
 	import StudyVoiceRecord from '#lib/components/study-voice-record.svelte';
+	import SectionHeader from '#lib/components/section-header.svelte';
 	import { Button } from '#lib/components/ui/button/index.ts';
 	import {
 		captureSourceFromView,
@@ -214,6 +215,10 @@
 		}
 	}
 
+	const NOTE_HELP =
+		'Enter saves. Record fills the line for you to edit. A name and page at the front pick the source (Towner 215). @2:12 anchors the passage. Tap Reading on a source to keep it selected.';
+	const helpId = $derived(`note-help-${parentId}`);
+
 	function flash(message: string) {
 		copyToast = message;
 		setTimeout(() => {
@@ -222,40 +227,29 @@
 	}
 </script>
 
-<section class="mt-6">
-	<div class="flex flex-wrap items-baseline justify-between gap-3">
-		<h2 class="text-sm font-semibold">Notes</h2>
-		<div class="flex flex-wrap items-center gap-2">
-			{#if copyToast}
-				<p class="text-xs text-muted-foreground" role="status">{copyToast}</p>
-			{/if}
-			{#if notes.length > 0}
-				<button
-					type="button"
-					class="text-xs font-medium text-muted-foreground underline-offset-2 hover:text-foreground hover:underline"
-					onclick={() => (groupByVerse = !groupByVerse)}
-				>
-					{groupByVerse ? 'Newest' : 'By verse'}
-				</button>
-				<button
-					type="button"
-					class="text-xs font-medium text-muted-foreground underline-offset-2 hover:text-foreground hover:underline"
-					onclick={copyNotes}
-				>
-					Copy notes
-				</button>
-			{/if}
-			{#if isOwner}
-				<button
-					type="button"
-					class="text-xs font-medium text-muted-foreground underline-offset-2 hover:text-foreground hover:underline"
-					onclick={() => (addOpen = true)}
-				>
-					Add source
-				</button>
-			{/if}
-		</div>
-	</div>
+<section class="mt-6" aria-labelledby={`notes-heading-${parentId}`}>
+	<SectionHeader
+		title="Notes"
+		id={`notes-heading-${parentId}`}
+		count={notes.length > 0 ? notes.length : null}
+		help={{ text: NOTE_HELP, topic: 'Notes', id: helpId }}
+		menu={{
+			label: 'More note actions',
+			items: [
+				{
+					kind: 'checkbox',
+					label: 'Group by verse',
+					checked: groupByVerse,
+					onCheckedChange: (value: boolean) => (groupByVerse = value),
+					hidden: notes.length === 0
+				},
+				{ label: 'Copy notes', onSelect: () => void copyNotes(), hidden: notes.length === 0 },
+				{ label: 'Add a source (DOI, ISBN or title)…', onSelect: () => (addOpen = true), hidden: !isOwner }
+			]
+		}}
+	/>
+	<!-- Always in the DOM so screen readers hear each change. -->
+	<p class="text-xs text-muted-foreground" role="status">{copyToast ?? ''}</p>
 
 	<StudyAddSourceSheet bind:open={addOpen} {parentKind} {parentId} onSaved={onChanged} />
 
@@ -274,7 +268,7 @@
 			{#if sticky}
 				<p class="mb-2 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
 					<span>Reading {sticky.lastName}{prefilledPage ? ` · p. ${prefilledPage}` : ''}</span>
-					<button type="button" class="underline underline-offset-2 hover:text-foreground" onclick={() => (readingSourceId = null)}>
+					<button type="button" class="inline-flex min-h-11 items-center px-1 underline underline-offset-2 hover:text-foreground md:min-h-9" onclick={() => (readingSourceId = null)}>
 						Clear
 					</button>
 				</p>
@@ -283,6 +277,7 @@
 			<label class="sr-only" for="study-note-line">Note</label>
 			<textarea
 				id="study-note-line"
+				aria-describedby={helpId}
 				bind:value={line}
 				rows="2"
 				disabled={voiceBusy}
@@ -292,17 +287,13 @@
 				class="flex min-h-16 w-full rounded-md border border-input bg-background px-3 py-2 text-base shadow-xs placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60"
 				onkeydown={onKeydown}
 			></textarea>
-			<p class="mt-1 text-xs text-muted-foreground">
-				Enter saves. Record fills the line for you to edit. A name and page at the front pick the source.
-				<span class="font-medium">@2:12</span> anchors the passage.
-			</p>
 
 			{#if ambiguity && ambiguity.source.kind === 'ambiguous'}
 				<div class="mt-2 flex flex-wrap gap-1.5">
 					{#each ambiguity.source.sourceIds as id (id)}
 						<button
 							type="button"
-							class="rounded-full border border-border px-2.5 py-1 text-xs hover:bg-muted/80"
+							class="inline-flex min-h-11 items-center rounded-full border border-border px-3 text-xs hover:bg-muted/80 md:min-h-9"
 							onclick={() => submitLine(id)}
 						>
 							{attachChoices.find((choice) => choice.sourceId === id)?.label ?? 'Source'}
@@ -334,12 +325,10 @@
 	{/if}
 
 	{#if notes.length === 0}
-		<p class="mt-4 text-sm text-muted-foreground">
-			Notes land here. Tap Reading on a source, then type or record a line.
-		</p>
+		<!-- Empty: the note box placeholder says what to do (docs/ui-guidelines.md). -->
 	{:else if groupByVerse}
 		{#each verseGroups as group (group.key)}
-			<h3 class="mt-4 text-xs font-medium text-muted-foreground">{group.label}</h3>
+			<h3 class="mt-4 text-sm font-semibold">{group.label}</h3>
 			<ul class="mt-2 space-y-2">
 				{#each group.notes as note (note.id)}
 					<StudyNoteRow

@@ -13,9 +13,13 @@
 	import PaperGroupHeader from '#lib/components/paper-group-header.svelte';
 	import SermonCommentaries from '#lib/components/sermon-commentaries.svelte';
 	import SystematicsOnPassage from '#lib/components/systematics-on-passage.svelte';
+	import SectionHeader from '#lib/components/section-header.svelte';
+	import PageHotkey from '#lib/components/page-hotkey.svelte';
+	import type { OverflowItem } from '#lib/components/overflow-menu.svelte';
+	import { persistedOpen } from '#lib/ui/persisted-open.svelte.ts';
+	import { cn } from '#lib/utils.ts';
 	import ConfirmDialog from '#lib/components/confirm-dialog.svelte';
 	import type { SystematicSetBlock } from '#lib/library/outline.ts';
-	import HotkeyLabel from '#lib/components/hotkey-label.svelte';
 	import { Button } from '#lib/components/ui/button/index.ts';
 	import { Input } from '#lib/components/ui/input/index.ts';
 	import {
@@ -43,9 +47,6 @@
 	import type { StudyNoteView } from '#lib/studies/study-note.ts';
 	import type { BookListRow, EssaySearchHit } from '#lib/types/library.ts';
 	import type { SermonCommentaryShelf } from '#lib/types/sermons.ts';
-	import ClipboardList from '@lucide/svelte/icons/clipboard-list';
-	import Download from '@lucide/svelte/icons/download';
-	import FolderInput from '@lucide/svelte/icons/folder-input';
 	import Trash2 from '@lucide/svelte/icons/trash-2';
 
 	type FormShape = { kind?: string; message?: string; success?: boolean; setId?: string };
@@ -531,6 +532,77 @@
 			if (result.type === 'success') await refresh();
 		};
 	};
+	// Option B (373/374): research sections start closed; open state is remembered on this device.
+	const commentariesOpen = persistedOpen('ppp.studies.section.commentaries', false);
+	const systematicsOpen = persistedOpen('ppp.studies.section.systematics', false);
+	let commentaryShowDismissed = $state(false);
+	let commentaryConcealed = $state(0);
+	let systematicsShowDismissed = $state(false);
+	let systematicsDismissed = $state(0);
+
+	const COMMENTARY_HELP = 'Same shelf as By book. Open a Bible book and Attach a volume to add it as a source. Dismissed volumes stay hidden until you choose Show dismissed in the ⋯ menu.';
+	const COMMENTARY_HELP_TOPICAL = 'Add a Bible book, then attach the commentaries that apply.';
+	const SYSTEMATICS_HELP = 'Index hits for this passage, with the verse each one covers. Attach marks the hits you are using. By verse regroups them in reading order.';
+	const BIBLIOGRAPHY_HELP = 'Copy bibliography and Download .docx (in the ⋯ menu) use consulted and cited sources. When every source is still a candidate, those are included until you turn off Include candidates. Section by group turns each research group into a heading. Unsigned reference articles stay out.';
+
+	function commentarySummary(shelves: SermonCommentaryShelf[]): string | null {
+		if (shelves.length === 0) return topical ? 'Add a Bible book' : null;
+		// Active only: dismissed volumes are hidden until Show dismissed.
+		const total = shelves.reduce(
+			(n, shelf) => n + shelf.commentaries.filter((hit) => !hit.shelfDismissed).length,
+			0
+		);
+		return `${shelves.map((shelf) => shelf.bibleBook).join(', ')} · ${total}`;
+	}
+
+	function systematicsSummary(blocks: SystematicSetBlock[]): string {
+		const names = [...new Set(blocks.map((block) => block.authorLabel ?? block.seriesName))];
+		const hits = blocks.reduce((n, block) => n + block.pointerCount, 0);
+		return `${names.join(', ')} · ${hits} ${hits === 1 ? 'hit' : 'hits'}`;
+	}
+
+	function downloadDocx() {
+		window.location.href = docxHref;
+	}
+
+	const sourcesMenu = $derived<OverflowItem[]>([
+		{ label: 'Import sources…', onSelect: () => (importOpen = true), hidden: !isOwner },
+		{
+			label: 'New research group',
+			onSelect: () => {
+				sourcesOpen = true;
+				newGroupOpen = true;
+			},
+			hidden: !isOwner
+		},
+		{ kind: 'separator', hidden: !isOwner },
+		{
+			label: 'Copy bibliography',
+			hotkey: 'b',
+			onSelect: () => void copyCompiledBibliography(),
+			disabled: bibliographyEmpty
+		},
+		{ label: 'Download .docx', onSelect: downloadDocx, disabled: bibliographyEmpty },
+		{
+			kind: 'checkbox',
+			label: 'Include candidates',
+			checked: includeCandidates,
+			onCheckedChange: (value: boolean) => (includeCandidatesOverride = value)
+		},
+		{
+			kind: 'checkbox',
+			label: 'Section by group',
+			checked: sectionByGroup,
+			onCheckedChange: (value: boolean) => (sectionByGroup = value)
+		},
+		{ kind: 'separator', hidden: groups.length === 0 },
+		{
+			label: allSectionsOpen ? 'Collapse all groups' : 'Expand all groups',
+			onSelect: () => setAllSections(!allSectionsOpen),
+			hidden: groups.length === 0
+		}
+	]);
+
 </script>
 
 {#if actionError}
@@ -586,28 +658,58 @@
 			<p class="mt-4 text-sm text-destructive">Could not load commentaries.</p>
 		{/await}
 	{:else if parentKind === 'sermon' && commentaryShelves}
-		<section class="mt-8">
+		<section class="mt-4" aria-labelledby={`commentaries-heading-${parentId}`}>
 			{#await commentaryShelves}
-				<h2 class="text-sm font-semibold">Commentaries</h2>
-				<p class="mt-2 text-sm text-muted-foreground">Loading the shelf…</p>
+				<SectionHeader title="Commentaries" id={`commentaries-heading-${parentId}`} summary="Loading…" />
 			{:then result}
 				{#if result.error}
-					<h2 class="text-sm font-semibold">Commentaries</h2>
+					<SectionHeader title="Commentaries" id={`commentaries-heading-${parentId}`} />
 					<p class="mt-2 text-sm text-destructive" role="alert">{result.error}</p>
 				{:else}
-					<SermonCommentaries
-						shelves={result.shelves}
-						mode={topical ? 'add' : 'passage'}
-						{parentField}
-						{parentId}
-						{isOwner}
-						{attachedBookIds}
-						{attachedEssayIds}
-						onAttached={refresh}
+					<SectionHeader
+						title="Commentaries"
+						id={`commentaries-heading-${parentId}`}
+						collapsible
+						bind:open={() => commentariesOpen.open, (value) => (commentariesOpen.open = value)}
+						controls={`commentaries-body-${parentId}`}
+						summary={commentarySummary(result.shelves)}
+						help={{ text: topical ? COMMENTARY_HELP_TOPICAL : COMMENTARY_HELP }}
+						menu={{
+							label: 'More commentary actions',
+							items: [
+								{
+									kind: 'checkbox',
+									label: `Show dismissed (${commentaryConcealed})`,
+									checked: commentaryShowDismissed,
+									onCheckedChange: (value: boolean) => (commentaryShowDismissed = value),
+									hidden: commentaryConcealed === 0 && !commentaryShowDismissed
+								}
+							]
+						}}
 					/>
+					{#if commentariesOpen.open}
+						<div id={`commentaries-body-${parentId}`} class="mt-2">
+							<SermonCommentaries
+								compact
+								openWhenSingle
+								externalDismissToggle
+								bind:showDismissed={commentaryShowDismissed}
+								bind:concealed={commentaryConcealed}
+								shelves={result.shelves}
+								mode={topical ? 'add' : 'passage'}
+								{parentField}
+								{parentId}
+								{isOwner}
+								{attachedBookIds}
+								{attachedEssayIds}
+								onAttached={refresh}
+							/>
+						</div>
+					{/if}
 				{/if}
 			{:catch}
-				<p class="text-sm text-destructive">Could not load commentaries.</p>
+				<SectionHeader title="Commentaries" id={`commentaries-heading-${parentId}`} />
+				<p class="text-sm text-destructive" role="alert">Could not load commentaries.</p>
 			{/await}
 		</section>
 	{/if}
@@ -615,29 +717,52 @@
 
 {#snippet systematicsSection()}
 	{#if systematicsQuery}
-		<section class="mt-8">
-			{#await systematics}
-				<h2 class="text-sm font-semibold">Systematic theologies</h2>
-				<p class="mt-2 text-sm text-muted-foreground">Loading index hits…</p>
-			{:then blocks}
-				{#if blocks.length > 0}
-					<h2 class="text-sm font-semibold">Systematic theologies</h2>
-					<p class="mt-0.5 text-xs text-muted-foreground">
-						Index hits for this passage, with the verse each one covers. Attach marks the hits you are using.
-					</p>
-					<div class="mt-3">
-						<SystematicsOnPassage
-							{blocks}
-							passage={systematicsQuery}
-							{parentField}
-							{parentId}
-						/>
-					</div>
-				{/if}
-			{:catch}
-				<p class="text-sm text-destructive">Could not load systematic theologies.</p>
-			{/await}
-		</section>
+		{#await systematics}
+			<section class="mt-4">
+				<SectionHeader title="Systematic theologies" summary="Loading…" />
+			</section>
+		{:then blocks}
+			{#if blocks.length > 0}
+				<section class="mt-4" aria-labelledby={`systematics-heading-${parentId}`}>
+					<SectionHeader
+						title="Systematic theologies"
+						id={`systematics-heading-${parentId}`}
+						collapsible
+						bind:open={() => systematicsOpen.open, (value) => (systematicsOpen.open = value)}
+						controls={`systematics-body-${parentId}`}
+						summary={systematicsSummary(blocks)}
+						help={{ text: SYSTEMATICS_HELP }}
+						menu={{
+							label: 'More systematic theology actions',
+							items: [
+								{
+									kind: 'checkbox',
+									label: `Show dismissed (${systematicsDismissed})`,
+									checked: systematicsShowDismissed,
+									onCheckedChange: (value: boolean) => (systematicsShowDismissed = value),
+									hidden: systematicsDismissed === 0 && !systematicsShowDismissed
+								}
+							]
+						}}
+					/>
+					{#if systematicsOpen.open}
+						<div id={`systematics-body-${parentId}`} class="mt-2">
+							<SystematicsOnPassage
+								{blocks}
+								passage={systematicsQuery}
+								{parentField}
+								{parentId}
+								externalDismissToggle
+								bind:showDismissed={systematicsShowDismissed}
+								bind:dismissedTotal={systematicsDismissed}
+							/>
+						</div>
+					{/if}
+				</section>
+			{/if}
+		{:catch}
+			<p class="mt-8 text-sm text-destructive" role="alert">Could not load systematic theologies.</p>
+		{/await}
 	{/if}
 {/snippet}
 
@@ -649,84 +774,35 @@
 	{@render commentariesSection()}
 {/if}
 
-<section class="mt-8">
-	<div class="flex flex-wrap items-center justify-between gap-2">
-		<h2 class="text-sm font-semibold">
-			Sources
-			<span class="ml-1 font-normal text-muted-foreground">({totalSourceCount})</span>
-		</h2>
-		<div class="flex flex-wrap items-center gap-2">
-			{#if groups.length > 0}
-				<Button
-					type="button"
-					variant="ghost"
-					size="sm"
-					onclick={() => setAllSections(!allSectionsOpen)}
-				>
-					{allSectionsOpen ? 'Collapse all' : 'Expand all'}
-				</Button>
+<section class="mt-8" aria-labelledby={`sources-heading-${parentId}`}>
+	<SectionHeader
+		title="Sources"
+		id={`sources-heading-${parentId}`}
+		count={totalSourceCount}
+		help={{ text: BIBLIOGRAPHY_HELP, topic: 'Sources and bibliography' }}
+		menu={{ label: 'More source actions', items: sourcesMenu }}
+	>
+		{#snippet actions()}
+			{#if isOwner && parentKind === 'paper'}
+				<PaperFindSources paperId={parentId} {attachedBookIds} {attachedEssayIds} onAdded={refresh} />
 			{/if}
-			{#if isOwner}
-				<Button type="button" variant="outline" class="gap-2" onclick={() => (importOpen = true)}>
-					<FolderInput class="size-4" />
-					Import sources
-				</Button>
-				{#if parentKind === 'paper'}
-					<PaperFindSources paperId={parentId} {attachedBookIds} {attachedEssayIds} onAdded={refresh} />
-				{/if}
-			{/if}
-			<label class="flex items-center gap-1.5 text-xs text-muted-foreground">
-				<input
-					type="checkbox"
-					class="size-3.5"
-					checked={includeCandidates}
-					onchange={(event) => {
-						includeCandidatesOverride = event.currentTarget.checked;
-					}}
-				/>
-				Include candidates
-			</label>
-			<label class="flex items-center gap-1.5 text-xs text-muted-foreground">
-				<input type="checkbox" class="size-3.5" bind:checked={sectionByGroup} />
-				Section by group
-			</label>
-			<Button
-				type="button"
-				variant="outline"
-				class="gap-2"
-				hotkey="b"
-				disabled={bibliographyEmpty}
-				onclick={copyCompiledBibliography}
-			>
-				<ClipboardList class="size-4" />
-				<HotkeyLabel label="Copy bibliography" mnemonic="b" />
-			</Button>
-			<Button
-				variant="outline"
-				class="gap-2"
-				href={docxHref}
-				disabled={bibliographyEmpty}
-				data-sveltekit-reload
-			>
-				<Download class="size-4" />
-				Download .docx
-			</Button>
-		</div>
-	</div>
-	<p class="mt-1 text-xs text-muted-foreground">
-		Bibliography defaults to consulted and cited. When every source is still a candidate, those are
-		included until you uncheck Include candidates. Section by group turns each research group into a
-		heading. Unsigned reference articles stay out.
-	</p>
+		{/snippet}
+	</SectionHeader>
+	<!-- Copy bibliography lives in the ⋯ menu; keep its chord working while the menu is closed. -->
+	<PageHotkey hotkey="b" disabled={bibliographyEmpty} onTrigger={() => void copyCompiledBibliography()} />
 
 	{#if notes.length > 0}
 		<button
 			type="button"
-			class="mt-3 text-sm text-muted-foreground underline-offset-2 hover:text-foreground hover:underline"
+			class="mt-2 inline-flex min-h-11 items-center gap-1.5 rounded-md text-sm text-muted-foreground hover:text-foreground md:min-h-9"
 			aria-expanded={sourcesOpen}
 			onclick={() => (sourcesOpen = !sourcesOpen)}
 		>
-			{sourcesOpen ? 'Hide sources' : 'Show sources'}
+			<ChevronRightIcon
+				class={cn('size-4 transition-transform motion-reduce:transition-none', sourcesOpen && 'rotate-90')}
+				aria-hidden="true"
+			/>
+			Source list
 			<span class="text-foreground">
 				· Working {workingCount} · Cited {citedCount} · Not yet {notYetCount}
 			</span>
@@ -748,15 +824,7 @@
 			/>
 		</div>
 		<div class="mt-3">
-			{#if !newGroupOpen}
-				<button
-					type="button"
-					class="text-xs font-medium text-muted-foreground underline-offset-2 hover:text-foreground hover:underline"
-					onclick={() => (newGroupOpen = true)}
-				>
-					New research group
-				</button>
-			{:else}
+			{#if newGroupOpen}
 				<form
 					method="POST"
 					action="?/createPaperGroup"
@@ -813,23 +881,9 @@
 	{/snippet}
 
 	{#if totalSourceCount === 0 && groups.length === 0}
-		<div class="mt-4 rounded-lg border border-dashed border-border px-4 py-8 text-center">
-			<p class="text-sm font-medium">No sources attached</p>
-			<p class="mt-1 text-sm text-muted-foreground">
-				Search the library above — owned books, research stubs, and essays all count.
-			</p>
-			{#if isOwner}
-				<Button
-					type="button"
-					variant="outline"
-					class="mt-3 gap-2"
-					onclick={() => (importOpen = true)}
-				>
-					<FolderInput class="size-4" />
-					Import a group of resources
-				</Button>
-			{/if}
-		</div>
+		<p class="mt-3 text-sm text-muted-foreground">
+			{isOwner ? 'No sources yet. Search the library above, or use ⋯ → Import sources.' : 'No sources yet.'}
+		</p>
 	{:else if groups.length === 0}
 		<ul class="mt-4 space-y-2">
 			{#each sources as source (source.sourceId)}
@@ -844,7 +898,7 @@
 					<div class="mt-5">
 						<button
 							type="button"
-							class="flex w-full items-center gap-1.5 py-1 text-left text-xs font-semibold tracking-wide text-muted-foreground uppercase"
+							class="flex min-h-11 w-full items-center gap-1.5 text-left text-xs font-semibold tracking-wide text-muted-foreground uppercase md:min-h-9"
 							aria-expanded={open}
 							aria-controls="sources-section-ungrouped"
 							onclick={() => setSectionOpen('ungrouped', !open)}
@@ -870,7 +924,7 @@
 					<div class="flex items-start gap-1">
 						<button
 							type="button"
-							class="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:bg-muted"
+							class="flex size-11 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:bg-muted md:size-8"
 							aria-expanded={gOpen}
 							aria-controls={`sources-section-${gKey}`}
 							aria-label={`${gOpen ? 'Collapse' : 'Expand'} ${bucket.group.name} (${bucket.sources.length})`}
@@ -947,10 +1001,11 @@
 	{/if}
 </section>
 
+<!-- One permanent live region (ui-guidelines): visual toasts below are decoration. -->
+<p class="sr-only" role="status">{undo?.message ?? copyToast ?? ''}</p>
 {#if undo}
 	<div
 		class="bottom-tabbar fixed left-1/2 z-50 flex -translate-x-1/2 items-center gap-3 rounded-full bg-foreground px-4 py-2 text-sm font-medium text-background shadow-lg"
-		role="status"
 	>
 		<span>{undo.message}</span>
 		<button type="button" class="underline underline-offset-2" onclick={runUndo}>Undo</button>
@@ -958,7 +1013,6 @@
 {:else if copyToast}
 	<div
 		class="bottom-tabbar fixed left-1/2 z-50 -translate-x-1/2 rounded-full bg-foreground px-4 py-2 text-sm font-medium text-background shadow-lg"
-		role="status"
 	>
 		{copyToast}
 	</div>
