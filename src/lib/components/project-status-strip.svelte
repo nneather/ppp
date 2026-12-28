@@ -6,7 +6,7 @@
 	import ChevronRight from '@lucide/svelte/icons/chevron-right';
 	import { cn } from '#lib/utils.ts';
 	import HealthTrendBadge from '#lib/components/health-trend-badge.svelte';
-	import { trendDirection } from '#lib/projects/filter.ts';
+	import { dashboardVisibleTree, trendDirection } from '#lib/projects/filter.ts';
 	import {
 		PROJECT_COLOR_DOT_CLASS,
 		PROJECT_COLOR_RAIL_CLASS,
@@ -23,6 +23,10 @@
 		tree: ProjectNode[];
 		latestHealth: Record<string, LatestHealth>;
 	} = $props();
+
+	// Same rows /projects shows by default: hide done/archived/not_started sub-projects
+	// unless they contain an active/paused/idea descendant.
+	const visibleTree = $derived(dashboardVisibleTree(tree, latestHealth));
 
 	let collapsedIds = $state(new Set<string>());
 	let initialCollapseDone = $state(false);
@@ -49,12 +53,12 @@
 	}
 
 	function collapseAllBranches() {
-		collapsedIds = collectCollapsibleIds(tree);
+		collapsedIds = collectCollapsibleIds(visibleTree);
 	}
 
 	// First paint on dashboard when tree is ready.
 	$effect(() => {
-		if (!browser || initialCollapseDone || tree.length === 0) return;
+		if (!browser || initialCollapseDone || visibleTree.length === 0) return;
 		if (page.url.pathname !== '/dashboard') return;
 		untrack(() => {
 			collapseAllBranches();
@@ -66,7 +70,7 @@
 	afterNavigate((nav) => {
 		if (nav.shallow) return;
 		if (!browser || nav.to?.url.pathname !== '/dashboard') return;
-		if (tree.length === 0) return;
+		if (visibleTree.length === 0) return;
 		collapseAllBranches();
 		initialCollapseDone = true;
 	});
@@ -152,7 +156,9 @@
 <div class="rounded-lg border border-border bg-muted/20">
 	{#if tree.length === 0}
 		<p class="px-4 py-3 text-sm text-muted-foreground">No projects yet.</p>
+	{:else if visibleTree.length === 0}
+		<p class="px-4 py-3 text-sm text-muted-foreground">No active projects.</p>
 	{:else}
-		{@render domainRows(tree, true)}
+		{@render domainRows(visibleTree, true)}
 	{/if}
 </div>

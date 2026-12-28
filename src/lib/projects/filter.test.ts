@@ -9,7 +9,10 @@ import {
 	matchesFilter,
 	computeVisibleNodeIds,
 	countMissingWeekCheckIns,
-	countVisibleChildren
+	countVisibleChildren,
+	dashboardVisibleTree,
+	defaultProjectFilters,
+	pruneTreeToVisible
 } from '#lib/projects/filter.ts';
 import { DEFAULT_VISIBLE_LIFECYCLES } from '#lib/types/projects.ts';
 import type { LatestHealth, ProjectNode } from '#lib/types/projects.ts';
@@ -278,5 +281,158 @@ describe('countVisibleChildren', () => {
 			parseProjectFilters(new URLSearchParams('lifecycle=active,done'))
 		);
 		expect(countVisibleChildren(domain, visible)).toBe(8);
+	});
+});
+
+describe('dashboardVisibleTree', () => {
+	function names(nodes: ProjectNode[]): string[] {
+		return nodes.map((n) => n.name);
+	}
+
+	function workTree(): ProjectNode {
+		return node({
+			id: 'work',
+			name: 'Work',
+			children: [
+				node({ id: 'a', name: 'Active', parent_id: 'work', lifecycle_status: 'active' }),
+				node({ id: 'p', name: 'Paused', parent_id: 'work', lifecycle_status: 'paused' }),
+				node({ id: 'i', name: 'Idea', parent_id: 'work', lifecycle_status: 'idea' }),
+				node({ id: 'd', name: 'Done', parent_id: 'work', lifecycle_status: 'done' }),
+				node({ id: 'x', name: 'Archived', parent_id: 'work', lifecycle_status: 'archived' }),
+				node({ id: 'n', name: 'NotStarted', parent_id: 'work', lifecycle_status: 'not_started' })
+			]
+		});
+	}
+
+	it('keeps active/paused/idea children and hides done/archived/not_started', () => {
+		const [work] = dashboardVisibleTree([workTree()], {});
+		expect(names(work.children)).toEqual(['Active', 'Paused', 'Idea']);
+	});
+
+	it('hides a done grandchild under an active child, leaving no children', () => {
+		const tree = [
+			node({
+				id: 'work',
+				name: 'Work',
+				children: [
+					node({
+						id: 'c',
+						name: 'Child',
+						parent_id: 'work',
+						children: [
+							node({ id: 'g', name: 'OldGrand', parent_id: 'c', lifecycle_status: 'done' })
+						]
+					})
+				]
+			})
+		];
+		const [work] = dashboardVisibleTree(tree, {});
+		expect(names(work.children)).toEqual(['Child']);
+		// No visible children → the strip renders no expand chevron for "Child".
+		expect(work.children[0].children).toEqual([]);
+	});
+
+	it('keeps a hidden-lifecycle parent when it has an active grandchild (no orphans)', () => {
+		const tree = [
+			node({
+				id: 'work',
+				name: 'Work',
+				children: [
+					node({
+						id: 'old',
+						name: 'OldParent',
+						parent_id: 'work',
+						lifecycle_status: 'archived',
+						children: [
+							node({
+								id: 'mid',
+								name: 'DoneMid',
+								parent_id: 'old',
+								lifecycle_status: 'done',
+								children: [node({ id: 'g', name: 'ActiveGrand', parent_id: 'mid' })]
+							}),
+							node({ id: 'sib', name: 'DoneSib', parent_id: 'old', lifecycle_status: 'done' })
+						]
+					})
+				]
+			})
+		];
+		const [work] = dashboardVisibleTree(tree, {});
+		expect(names(work.children)).toEqual(['OldParent']);
+		expect(names(work.children[0].children)).toEqual(['DoneMid']);
+		expect(names(work.children[0].children[0].children)).toEqual(['ActiveGrand']);
+	});
+
+	it('keeps an active domain root even when all its children are hidden', () => {
+		const tree = [
+			node({
+				id: 'edu',
+				name: 'Education',
+				children: [node({ id: 'd', name: 'Done', parent_id: 'edu', lifecycle_status: 'done' })]
+			})
+		];
+		const out = dashboardVisibleTree(tree, {});
+		expect(names(out)).toEqual(['Education']);
+		expect(out[0].children).toEqual([]);
+	});
+
+	it('drops an archived domain root with no visible descendants', () => {
+		const tree = [
+			node({ id: 'work', name: 'Work' }),
+			node({
+				id: 'min',
+				name: 'Ministry',
+				lifecycle_status: 'archived',
+				children: [node({ id: 'd', name: 'Done', parent_id: 'min', lifecycle_status: 'done' })]
+			})
+		];
+		expect(names(dashboardVisibleTree(tree, {}))).toEqual(['Work']);
+	});
+
+	it('matches what /projects shows with no URL params', () => {
+		const tree = [workTree()];
+		const fromUrl = computeVisibleNodeIds(tree, {}, parseProjectFilters(new URLSearchParams()));
+		const fromDefault = computeVisibleNodeIds(tree, {}, defaultProjectFilters());
+		expect([...fromDefault].sort()).toEqual([...fromUrl].sort());
+		expect(countVisibleChildren(tree[0], fromUrl)).toBe(
+			dashboardVisibleTree(tree, {})[0].children.length
+		);
+	});
+
+	it('ignores health (the dashboard strip has no health filter)', () => {
+		const latest: Record<string, LatestHealth> = {
+			a: { health_status: 'excellent', week_of: '2026-06-07', previous: null },
+			d: { health_status: 'critical', week_of: '2026-06-07', previous: null }
+		};
+		const [work] = dashboardVisibleTree([workTree()], latest);
+		expect(names(work.children)).toEqual(['Active', 'Paused', 'Idea']);
+	});
+
+	it('does not mutate the input tree', () => {
+		const tree = [workTree()];
+		dashboardVisibleTree(tree, {});
+		expect(tree[0].children.length).toBe(6);
+	});
+});
+
+describe('pruneTreeToVisible', () => {
+	it('drops nodes not in the visible set at every depth', () => {
+		const tree = [
+			node({
+				id: 'r',
+				name: 'R',
+				children: [
+					node({
+						id: 'c',
+						name: 'C',
+						parent_id: 'r',
+						children: [node({ id: 'g', name: 'G', parent_id: 'c' })]
+					})
+				]
+			})
+		];
+		const out = pruneTreeToVisible(tree, new Set(['r', 'c']));
+		expect(out[0].children[0].children).toEqual([]);
+		expect(pruneTreeToVisible(tree, new Set())).toEqual([]);
 	});
 });

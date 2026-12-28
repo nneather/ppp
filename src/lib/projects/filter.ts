@@ -191,6 +191,40 @@ export function countVisibleChildren(node: ProjectNode, visibleIds: Set<string>)
 	return count;
 }
 
+/** Filters equivalent to /projects with no URL params (default lifecycle set, no health/domain). */
+export function defaultProjectFilters(): ProjectFilters {
+	return { lifecycle: new Set(DEFAULT_VISIBLE_LIFECYCLES), health: null, domain: null };
+}
+
+/**
+ * Copy of `tree` keeping only nodes in `visibleIds` (at every depth). Because
+ * `computeVisibleNodeIds` is ancestor-preserving, visible nodes are never orphaned.
+ * Input nodes are not mutated.
+ */
+export function pruneTreeToVisible(tree: ProjectNode[], visibleIds: Set<string>): ProjectNode[] {
+	const out: ProjectNode[] = [];
+	for (const n of tree) {
+		if (!visibleIds.has(n.id)) continue;
+		out.push({ ...n, children: pruneTreeToVisible(n.children, visibleIds) });
+	}
+	return out;
+}
+
+/**
+ * Tree as the dashboard "Project status" strip shows it: the same rows /projects
+ * shows under its default filter (active/paused/idea, ancestor-preserving), so
+ * done/archived/not_started sub-projects are hidden unless they hold a visible descendant.
+ */
+export function dashboardVisibleTree(
+	tree: ProjectNode[],
+	latestHealth: Map<string, LatestHealth> | Record<string, LatestHealth>
+): ProjectNode[] {
+	return pruneTreeToVisible(
+		tree,
+		computeVisibleNodeIds(tree, latestHealth, defaultProjectFilters())
+	);
+}
+
 export function countAttentionNodes(
 	latestHealth: Map<string, LatestHealth> | Record<string, LatestHealth>
 ): number {
