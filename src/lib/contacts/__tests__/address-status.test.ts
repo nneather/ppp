@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { addressStatus, formatAddressOneLine } from '../address-status';
+import { addressStatus, formatAddressLines, formatAddressOneLine } from '../address-status';
 
 const full = {
 	address_line_1: '123 Main St',
@@ -43,5 +43,49 @@ describe('formatAddressOneLine', () => {
 				address_updated_on: null
 			})
 		).toBe('');
+	});
+});
+
+describe('formatAddressLines', () => {
+	it('formats a full US address as mailing-label lines without the country', () => {
+		expect(formatAddressLines({ ...full, country: 'US' })).toEqual([
+			'123 Main St',
+			'Apt 4',
+			'Columbia, SC 29201'
+		]);
+		expect(formatAddressLines({ ...full, country: 'United States' })).toHaveLength(3);
+		expect(formatAddressLines(full)).toHaveLength(3);
+	});
+
+	it('adds a non-US country line', () => {
+		expect(formatAddressLines({ ...full, address_line_2: null, country: 'Canada' })).toEqual([
+			'123 Main St',
+			'Columbia, SC 29201',
+			'Canada'
+		]);
+	});
+
+	it('skips blank parts and joins partial city/state/zip cleanly', () => {
+		expect(
+			formatAddressLines({ ...full, address_line_2: '  ', city: null, postal_code: '' })
+		).toEqual(['123 Main St', 'SC']);
+		expect(formatAddressLines({ ...full, state: null, postal_code: null })).toEqual([
+			'123 Main St',
+			'Apt 4',
+			'Columbia'
+		]);
+	});
+
+	it('returns no lines when nothing is set', () => {
+		expect(
+			formatAddressLines({
+				address_line_1: null,
+				address_line_2: null,
+				city: null,
+				state: null,
+				postal_code: null,
+				country: null
+			})
+		).toEqual([]);
 	});
 });

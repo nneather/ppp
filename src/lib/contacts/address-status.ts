@@ -39,3 +39,36 @@ export function formatAddressOneLine(h: AddressFields): string {
 		.filter(Boolean)
 		.join(', ');
 }
+
+/** Countries treated as domestic: the country line is left off a formatted address. */
+const DOMESTIC_COUNTRIES = new Set([
+	'us',
+	'usa',
+	'u.s.',
+	'u.s.a.',
+	'united states',
+	'united states of america'
+]);
+
+export type AddressLineFields = Omit<AddressFields, 'address_updated_on'> & {
+	country?: string | null;
+};
+
+/**
+ * Mailing-label lines for display or copy:
+ * line 1, line 2, "City, ST 12345", then country unless it is the US.
+ * Blank parts are skipped; returns `[]` when nothing is set.
+ */
+export function formatAddressLines(h: AddressLineFields): string[] {
+	const city = h.city?.trim() ?? '';
+	const stateZip = [h.state, h.postal_code]
+		.map((s) => s?.trim())
+		.filter(Boolean)
+		.join(' ');
+	const cityLine = city && stateZip ? `${city}, ${stateZip}` : city || stateZip;
+	const country = h.country?.trim() ?? '';
+	const countryLine = country && !DOMESTIC_COUNTRIES.has(country.toLowerCase()) ? country : '';
+	return [h.address_line_1?.trim(), h.address_line_2?.trim(), cityLine, countryLine].filter(
+		(s): s is string => Boolean(s)
+	);
+}
