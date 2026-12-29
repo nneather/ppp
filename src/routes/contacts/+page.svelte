@@ -2,7 +2,13 @@
 	import { browser } from '$app/env';
 	import { enhance } from '$app/forms';
 	import { goto, invalidate } from '$app/navigation';
-	import { page } from '$app/state';
+	import { navigating, page } from '$app/state';
+	import { untrack } from 'svelte';
+	import {
+		UrlSearchSync,
+		hrefWithSearchQuery,
+		searchQueryFromUrl
+	} from '#lib/search/url-search-sync.ts';
 	import type { SubmitFunction } from '$app/forms';
 	import PageHeader from '#lib/components/page-header.svelte';
 	import ContactFormSheet from '#lib/components/contact-form-sheet.svelte';
@@ -82,17 +88,50 @@
 	/** Seasonal (ad hoc) lists, e.g. Christmas cards — one click from the top of Contacts. */
 	const quickLists = $derived(data.lists.filter((l) => l.kind === 'ad_hoc'));
 
-	let searchQ = $state(page.url.searchParams.get('q') ?? '');
-	let lastUrlQ = $state(page.url.searchParams.get('q') ?? '');
+	/**
+	 * What the address bar shows. Search-only updates are shallow (`q` is filtered
+	 * client-side, so there is nothing to reload) and live in `page.shallow`;
+	 * full navigations (tab / sort / filter, back-forward) update `page.url`.
+	 */
+	const currentUrl = $derived(page.shallow?.url ?? page.url);
+
+	const initialQ = searchQueryFromUrl(page.shallow?.url ?? page.url);
+	let searchQ = $state(initialQ);
 	let dueOpen = $state(false);
-	let qDebounce: number | null = null;
+
+	// Input is the source of truth while typing; the URL only overwrites it on a
+	// genuine external change, never when an older write of ours lands late.
+	const searchSync = new UrlSearchSync({
+		initialUrlQ: initialQ,
+		debounceMs: Q_DEBOUNCE_MS,
+		commit: commitSearchQ
+	});
 
 	$effect(() => {
-		const urlQ = page.url.searchParams.get('q') ?? '';
-		if (urlQ === lastUrlQ) return;
-		lastUrlQ = urlQ;
-		searchQ = urlQ;
+		const urlQ = searchQueryFromUrl(currentUrl);
+		const next = untrack(() => searchSync.observe(urlQ, searchQ));
+		if (next !== null) searchQ = next;
 	});
+
+	$effect(() => () => searchSync.destroy());
+
+	/** Search-only URL write (debounced / clear). */
+	function commitSearchQ(q: string) {
+		if (!browser) return;
+		const inFlight = navigating.to?.url;
+		if (inFlight) {
+			// A full navigation is loading. Leaving the page: drop the write.
+			if (inFlight.pathname !== currentUrl.pathname) return;
+			// Tab / sort / filter change on this page: re-target it with the new
+			// q rather than letting a shallow update abort it.
+			void goto(hrefWithSearchQuery(inFlight, q), {
+				replace: navigating.type === 'popstate',
+				reset: false
+			});
+			return;
+		}
+		void goto(hrefWithSearchQuery(currentUrl, q), { shallow: true, replace: true });
+	}
 
 	let contactSheetOpen = $state(false);
 	let contactSheetMode = $state<'create' | 'edit'>('create');
@@ -288,7 +327,7 @@
 			defaultSort: data.defaultSort
 		});
 		const qs = params.toString();
-		lastUrlQ = filters.q ?? '';
+		searchSync.markPushed(filters.q ?? '');
 		void goto(`/contacts${qs ? `?${qs}` : ''}`, { reset: false });
 	}
 
@@ -323,17 +362,12 @@
 	function onSearchInput(e: Event & { currentTarget: HTMLInputElement }) {
 		searchQ = e.currentTarget.value;
 		if (!browser) return;
-		if (qDebounce != null) clearTimeout(qDebounce);
-		qDebounce = window.setTimeout(() => {
-			gotoFilters({ q: searchQ.trim() || null });
-		}, Q_DEBOUNCE_MS);
+		searchSync.input(searchQ);
 	}
 
 	function clearSearch() {
 		searchQ = '';
-		if (qDebounce != null) clearTimeout(qDebounce);
-		qDebounce = null;
-		gotoFilters({ q: null });
+		searchSync.clear();
 	}
 
 	const sortCtx = $derived(
@@ -587,6 +621,11 @@
 			{placeholder}
 			value={searchQ}
 			oninput={onSearchInput}
+			autocomplete="off"
+			autocorrect="off"
+			autocapitalize="off"
+			spellcheck={false}
+			enterkeyhint="search"
 			class="h-9 pr-9 pl-9"
 			aria-label={placeholder}
 		/>
