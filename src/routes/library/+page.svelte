@@ -3,6 +3,12 @@
 	import { enhance } from '$app/forms';
 	import { invalidate, goto } from '$app/navigation';
 	import { page } from '$app/state';
+	import { untrack } from 'svelte';
+	import {
+		UrlSearchSync,
+		normalizeSearchQuery,
+		searchQueryFromUrl
+	} from '#lib/search/url-search-sync.ts';
 	import type { SubmitFunction } from '$app/forms';
 	import { Button } from '#lib/components/ui/button/index.ts';
 	import { Input } from '#lib/components/ui/input/index.ts';
@@ -132,8 +138,12 @@
 	}
 
 	/** Client JSON refresh for filters/search; full `goto` only for `?all=true`. */
-	async function applyListFilters(next: BookListFilters) {
+	async function applyListFilters(requested: BookListFilters) {
 		if (!browser) return;
+		// The search box is the source of truth for `q`: facet chips, status edits,
+		// and bulk edits must not write an older `filters.q` over what is typed.
+		const next = withLiveQ(requested);
+		qSync.markPushed(next.q ?? '');
 		clientFilters = next;
 
 		if (next.all === true) {
@@ -289,16 +299,15 @@
 			if (typeof next === 'string') {
 				statusOptimistic = { ...statusOptimistic, [bookId]: next as ReadingStatus };
 			}
-			const snapshot: BookListFilters = {
-				...filters,
-				q: qInput.trim() || undefined
-			};
+			const snapshot: BookListFilters = { ...filters };
 			return async ({ update }) => {
 				await update({ navigate: false, reset: false, refreshAll: false });
 				if ((snapshot.reading_status?.length ?? 0) > 0) {
 					void applyListFilters(snapshot);
 				} else if (browser) {
-					void goto(listTargetUrl(snapshot), { shallow: true, replace: true });
+					const target = withLiveQ(snapshot);
+					qSync.markPushed(target.q ?? '');
+					void goto(listTargetUrl(target), { shallow: true, replace: true });
 				}
 			};
 		};
@@ -319,19 +328,37 @@
 		showAllGenres ? [...primaryGenres, ...overflowGenres] : primaryGenres
 	);
 
-	let qInput = $state('');
-	$effect(() => {
-		qInput = filters.q ?? '';
+	// Search box ⇄ `?q=`. The old `$effect(() => qInput = filters.q)` re-ran on
+	// every filter/data change (debounce, refresh, invalidation) and overwrote
+	// what was being typed — trailing spaces vanished, letters came and went.
+	// Now the URL (shallow or full) only overwrites the box on a genuine external
+	// change such as back/forward.
+	const currentUrl = $derived(page.shallow?.url ?? page.url);
+	const initialQ = searchQueryFromUrl(page.shallow?.url ?? page.url);
+	let qInput = $state(initialQ);
+
+	const qSync = new UrlSearchSync({
+		initialUrlQ: initialQ,
+		debounceMs: Q_DEBOUNCE_MS,
+		commit: () => void applyListFilters({ ...filters })
 	});
 
-	let qDebounce: number | null = null;
+	$effect(() => {
+		const urlQ = searchQueryFromUrl(currentUrl);
+		const next = untrack(() => qSync.observe(urlQ, qInput));
+		if (next !== null) qInput = next;
+	});
+
+	$effect(() => () => qSync.destroy());
+
+	function withLiveQ(next: BookListFilters): BookListFilters {
+		return { ...next, q: normalizeSearchQuery(qInput) || undefined };
+	}
+
 	function onQInput(e: Event & { currentTarget: HTMLInputElement }) {
 		qInput = e.currentTarget.value;
 		if (!browser) return;
-		if (qDebounce != null) clearTimeout(qDebounce);
-		qDebounce = window.setTimeout(() => {
-			void applyListFilters({ ...filters, q: qInput.trim() || undefined });
-		}, Q_DEBOUNCE_MS);
+		qSync.input(qInput);
 	}
 
 	function toggleArrayFilter<K extends keyof BookListFilters>(
@@ -592,10 +619,7 @@
 			return;
 		}
 		bulkPending = true;
-		const snapshot: BookListFilters = {
-			...filters,
-			q: qInput.trim() || undefined
-		};
+		const snapshot: BookListFilters = { ...filters };
 		return async ({ result, update }) => {
 			bulkPending = false;
 			await update({ navigate: false, reset: false, refreshAll: false });
@@ -922,6 +946,11 @@
 				placeholder="Search books, authors, or articles…"
 				value={qInput}
 				oninput={onQInput}
+				autocomplete="off"
+				autocorrect="off"
+				autocapitalize="off"
+				spellcheck={false}
+				enterkeyhint="search"
 				class={cn('pl-9', listFetchPending && 'pr-9')}
 				aria-label="Search books and articles"
 				aria-busy={listFetchPending}
