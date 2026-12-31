@@ -1,4 +1,4 @@
-# 397 — Library: articles of the *Dictionary of Paul and His Letters*, 1st ed. (1993)
+# 398 — Library: articles of the *Dictionary of Paul and His Letters*, 1st ed. (1993)
 
 **Date:** 2026-12-31
 **Module:** library, studies

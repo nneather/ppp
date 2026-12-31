@@ -1,4 +1,4 @@
--- library_dec31_dpl1_articles: articles of Dictionary of Paul and His Letters, 1st ed. (1993) (decision 397)
+-- library_dec31_dpl1_articles: articles of Dictionary of Paul and His Letters, 1st ed. (1993) (decision 398)
 -- Parker asked 2026-12-31 to add DPL 1st ed. articles with authors, compare against DPL 2nd ed. (2023) for citation guidance, and identify Gold and Pearls fits.
 -- Source: Parker's photos of the List of Contributors (pp. xxvii-xxix) and Articles Index (pp. 1037-1038).
 -- 214 articles: title and start page from the Articles Index; authors from the Contributors list (216 author links; 2 co-authored articles: God, Righteousness, Righteousness of God).
