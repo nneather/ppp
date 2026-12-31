@@ -46,7 +46,7 @@ One PR covers five things: (1) the iPhone shell cutoff after the notes sheet, (2
 
 ## Schema changes
 
-- `supabase/migrations/20261231180000_study_sources_triage_rating.sql` (additive, idempotent): `alter table public.study_sources add column if not exists triage_rating text` plus `study_sources_triage_rating_check` (`triage_rating is null or triage_rating in ('key', 'maybe', 'skip')`), with a column comment. It changes no data. The existing `trg_audit_paper_sources` (`write_audit_log`) row trigger records rating changes. RLS is unchanged: the `study_sources` write policy is already owner-only.
+- `supabase/migrations/20261231180255_study_sources_triage_rating.sql` (additive, idempotent): `alter table public.study_sources add column if not exists triage_rating text` plus `study_sources_triage_rating_check` (`triage_rating is null or triage_rating in ('key', 'maybe', 'skip')`), with a column comment. It changes no data. The existing `trg_audit_paper_sources` (`write_audit_log`) row trigger records rating changes. RLS is unchanged: the `study_sources` write policy is already owner-only.
 
 ## New components / patterns added
 
@@ -80,4 +80,4 @@ One PR covers five things: (1) the iPhone shell cutoff after the notes sheet, (2
 - [x] components.mdc updated (`ExpandableText`, `StudyNoteRow` clamp, `PaperSourceRow` Cite & more + triage chips, `StudySourcesPanel` sort/filter)
 - [x] AGENTS.md mobile app shell note and studies helpers (`source-triage.ts`, `source-sort.ts`, `setPaperSourceTriageAction`) updated
 - [x] new env vars documented (none)
-- [x] migrations: `20261231180000_study_sources_triage_rating.sql`; `src/lib/types/database.ts` updated by hand to match
+- [x] migrations: `20261231180255_study_sources_triage_rating.sql`; `src/lib/types/database.ts` updated by hand to match
