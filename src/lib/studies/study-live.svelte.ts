@@ -69,7 +69,10 @@ export function createStudyLive(opts: {
 	async function refreshNotes() {
 		const seq = ++notesSeq;
 		const base = opts.notes();
-		const params = new URLSearchParams({ parent_kind: opts.parentKind(), parent_id: opts.parentId() });
+		const params = new URLSearchParams({
+			parent_kind: opts.parentKind(),
+			parent_id: opts.parentId()
+		});
 		try {
 			const res = await fetch(`/studies/study-notes.json?${params}`, { cache: 'no-store' });
 			if (!res.ok) throw new Error(String(res.status));
@@ -106,7 +109,8 @@ export function createStudyLive(opts: {
 		markSourceUsed(sourceId, reason) {
 			const current = sources.find((source) => source.sourceId === sourceId);
 			if (!current) return;
-			const usage = reason === 'cite' ? usageAfterCite(current.usage) : usageAfterNote(current.usage);
+			const usage =
+				reason === 'cite' ? usageAfterCite(current.usage) : usageAfterNote(current.usage);
 			if (usage !== current.usage) patches = withSourcePatch(patches, sourceId, { usage });
 		},
 		refreshNotes,

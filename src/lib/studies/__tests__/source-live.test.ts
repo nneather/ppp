@@ -161,9 +161,9 @@ describe('source layout', () => {
 		const loaded = [book('Adams'), book('Cole'), book('Evans')];
 		const first = reconcileSourceLayout(null, loaded, 'triage', false);
 		// Evans became Key locally (no move), then a new source arrives and Cole is removed.
-		const patched = applySourcePatches([...loaded, book('Dunn')], { Evans: { triageRating: 'key' } }).filter(
-			(source) => source.sourceId !== 'Cole'
-		);
+		const patched = applySourcePatches([...loaded, book('Dunn')], {
+			Evans: { triageRating: 'key' }
+		}).filter((source) => source.sourceId !== 'Cole');
 		const next = reconcileSourceLayout(first, patched, 'triage', false);
 		// Fresh order would be Evans, Adams, Dunn; Dunn goes after Adams, Evans stays last.
 		expect(next.order).toEqual(['Adams', 'Dunn', 'Evans']);

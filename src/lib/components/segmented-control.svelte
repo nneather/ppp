@@ -21,7 +21,11 @@
 	} = $props();
 </script>
 
-<div class="inline-flex w-fit rounded-lg border border-border bg-muted/40 p-0.5" role="group" aria-label={label}>
+<div
+	class="inline-flex w-fit rounded-lg border border-border bg-muted/40 p-0.5"
+	role="group"
+	aria-label={label}
+>
 	{#each options as option (option.id)}
 		<button
 			type="button"

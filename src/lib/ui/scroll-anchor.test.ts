@@ -18,7 +18,15 @@ describe('chooseAnchorIndex', () => {
 	});
 
 	it('skips rects entirely above or below the view', () => {
-		expect(chooseAnchorIndex([{ top: 0, bottom: 100 }, { top: 900, bottom: 1000 }], view)).toBe(-1);
+		expect(
+			chooseAnchorIndex(
+				[
+					{ top: 0, bottom: 100 },
+					{ top: 900, bottom: 1000 }
+				],
+				view
+			)
+		).toBe(-1);
 	});
 });
 

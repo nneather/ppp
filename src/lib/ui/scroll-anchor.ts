@@ -78,8 +78,12 @@ function pickAnchor(container: HTMLElement, explicit: Element | null | undefined
 	}
 	const candidates = [...container.querySelectorAll(`[${SCROLL_ANCHOR_ATTR}]`)];
 	// Prefer the innermost visible candidate: a card inside a visible section.
-	const visible = candidates.filter((el) => chooseAnchorIndex([el.getBoundingClientRect()], view) === 0);
-	const leaves = visible.filter((el) => !visible.some((other) => other !== el && el.contains(other)));
+	const visible = candidates.filter(
+		(el) => chooseAnchorIndex([el.getBoundingClientRect()], view) === 0
+	);
+	const leaves = visible.filter(
+		(el) => !visible.some((other) => other !== el && el.contains(other))
+	);
 	const index = chooseAnchorIndex(
 		leaves.map((el) => el.getBoundingClientRect()),
 		view
@@ -107,7 +111,8 @@ export function restoreScrollAnchor(snapshot: Snapshot | null): void {
 		if (delta !== 0) container.scrollTop += delta;
 		return;
 	}
-	if (Math.abs(container.scrollTop - snapshot.scrollTop) >= 1) container.scrollTop = snapshot.scrollTop;
+	if (Math.abs(container.scrollTop - snapshot.scrollTop) >= 1)
+		container.scrollTop = snapshot.scrollTop;
 }
 
 function nextFrame(): Promise<void> {
