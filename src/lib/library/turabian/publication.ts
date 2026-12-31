@@ -245,7 +245,8 @@ export function formatVolumePageNote(book: BookCitationInput, page?: string): st
 	const hasSeries = Boolean((book.series_name ?? book.series_abbreviation ?? '').trim());
 	// Series enumeration only (Loeb 560, Interpretation 27): page alone, not "560:12".
 	// Multi-vol work: total_volumes > 1, or volume_number without a series (Hodge).
-	const useVolPage = Boolean(vol) && (total > 1 || !hasSeries);
+	// A typed `2:235` already names the volume.
+	const useVolPage = Boolean(vol) && (total > 1 || !hasSeries) && !pageClean.includes(':');
 	if (useVolPage && pageClean) return `${vol}:${pageClean}`;
 	if (pageClean) return pageClean;
 	return '';

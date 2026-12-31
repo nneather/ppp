@@ -24,6 +24,7 @@ import {
 } from '#lib/sermons/server/commentary-shelf-actions.ts';
 import { loadPaperDetail } from '#lib/studies/server/paper-loaders.ts';
 import { runStudyNoteAction } from '#lib/studies/server/note-route.ts';
+import { runStudyExcerptAction } from '#lib/studies/server/excerpt-actions.ts';
 import { loadStudyWorkspace } from '#lib/studies/server/study-workspace.ts';
 import {
 	createResourceSetAction,
@@ -213,5 +214,10 @@ export const actions: Actions = {
 	updateStudyNote: (event) => runStudyNoteAction('updateStudyNote', event),
 	softDeleteStudyNote: (event) => runStudyNoteAction('softDeleteStudyNote', event),
 	attachStudyNoteSource: (event) => runStudyNoteAction('attachStudyNoteSource', event),
-	markSourceCited: (event) => runStudyNoteAction('markSourceCited', event)
+	markSourceCited: (event) => runStudyNoteAction('markSourceCited', event),
+	createStudySourceExcerpt: (event) => runStudyExcerptAction('createStudySourceExcerpt', event),
+	updateStudySourceExcerpt: (event) => runStudyExcerptAction('updateStudySourceExcerpt', event),
+	softDeleteStudySourceExcerpt: (event) =>
+		runStudyExcerptAction('softDeleteStudySourceExcerpt', event),
+	moveStudySourceExcerpt: (event) => runStudyExcerptAction('moveStudySourceExcerpt', event)
 };

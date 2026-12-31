@@ -23,6 +23,7 @@ import {
 } from '#lib/studies/server/paper-actions.ts';
 import { loadStudyWorkspace } from '#lib/studies/server/study-workspace.ts';
 import { runStudyNoteAction } from '#lib/studies/server/note-route.ts';
+import { runStudyExcerptAction } from '#lib/studies/server/excerpt-actions.ts';
 import {
 	setCommentaryRatingAction,
 	setCommentaryShelfAction
@@ -192,5 +193,10 @@ export const actions: Actions = {
 	updateStudyNote: (event) => runStudyNoteAction('updateStudyNote', event),
 	softDeleteStudyNote: (event) => runStudyNoteAction('softDeleteStudyNote', event),
 	attachStudyNoteSource: (event) => runStudyNoteAction('attachStudyNoteSource', event),
-	markSourceCited: (event) => runStudyNoteAction('markSourceCited', event)
+	markSourceCited: (event) => runStudyNoteAction('markSourceCited', event),
+	createStudySourceExcerpt: (event) => runStudyExcerptAction('createStudySourceExcerpt', event),
+	updateStudySourceExcerpt: (event) => runStudyExcerptAction('updateStudySourceExcerpt', event),
+	softDeleteStudySourceExcerpt: (event) =>
+		runStudyExcerptAction('softDeleteStudySourceExcerpt', event),
+	moveStudySourceExcerpt: (event) => runStudyExcerptAction('moveStudySourceExcerpt', event)
 };

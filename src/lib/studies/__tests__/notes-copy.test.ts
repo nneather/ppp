@@ -39,4 +39,33 @@ describe('formatStudyNotesCopy', () => {
 			].join('\n')
 		);
 	});
+
+	it('quote entries copy the quote, then the comment when there is one', () => {
+		const quoted: NoteCopyInput[] = [
+			{
+				sourceKey: 'abd',
+				sourceLabel: 'Edwards, Dress and Ornamentation',
+				page: '236',
+				passageDisplay: null,
+				body: '',
+				quote: 'tunics with purple bands was widespread',
+				createdAt: '2026-12-31T16:00:00Z'
+			},
+			{
+				sourceKey: 'abd',
+				sourceLabel: 'Edwards, Dress and Ornamentation',
+				page: '235',
+				passageDisplay: null,
+				body: 'check where each letter was written to',
+				quote: 'Roman citizens were especially status conscious',
+				createdAt: '2026-12-31T16:00:00Z'
+			}
+		];
+		expect(formatStudyNotesCopy(quoted)).toBe(
+			[
+				'Edwards, Dress and Ornamentation, 235: “Roman citizens were especially status conscious” — check where each letter was written to',
+				'Edwards, Dress and Ornamentation, 236: “tunics with purple bands was widespread”'
+			].join('\n')
+		);
+	});
 });

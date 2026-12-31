@@ -6,7 +6,7 @@
 	import { copyCitationToClipboard } from '#lib/library/turabian/index.ts';
 	import { studySourceFootnote } from '#lib/studies/source-citation.ts';
 	import type { PaperSourceView } from '#lib/studies/paper-sources.ts';
-	import type { StudyNoteView } from '#lib/studies/study-note.ts';
+	import { noteHasQuote, type StudyNoteView } from '#lib/studies/study-note.ts';
 
 	let {
 		note,
@@ -36,6 +36,10 @@
 	let citeFormEl = $state<HTMLFormElement | null>(null);
 	let deleteFormEl = $state<HTMLFormElement | null>(null);
 	let attachFormEl = $state<HTMLFormElement | null>(null);
+
+	/** Quote entry ([410]): the quote stays as stored; `body` is the comment and may be blank. */
+	const hasQuote = $derived(noteHasQuote(note));
+	const hasComment = $derived(note.body.trim().length > 0);
 
 	const saved: SubmitFunction = () => {
 		pending = true;
@@ -84,19 +88,47 @@
 			<input type="hidden" name="chapter" value={note.chapter ?? ''} />
 			<input type="hidden" name="verse_start" value={note.verseStart ?? ''} />
 			<input type="hidden" name="verse_end" value={note.verseEnd ?? ''} />
+			{#if hasQuote}
+				<blockquote class="border-l-2 border-border pl-2.5 text-sm whitespace-pre-wrap text-foreground">
+					{note.quote}
+				</blockquote>
+				<label for={`note-comment-${note.id}`} class="block text-xs font-medium text-muted-foreground">
+					My comment
+				</label>
+			{/if}
 			<textarea
+				id={`note-comment-${note.id}`}
 				name="body"
 				bind:value={body}
 				rows="3"
+				aria-label={hasQuote ? undefined : 'Note'}
 				class="flex min-h-16 w-full rounded-md border border-input bg-background px-3 py-2 text-base shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
 			></textarea>
 			<div class="flex gap-2">
 				<Button type="button" variant="outline" size="sm" hotkey="Escape" label="Cancel" onclick={() => (editing = false)} />
-				<Button type="submit" size="sm" variant="outline" label={pending ? 'Saving…' : 'Save'} disabled={pending || !body.trim()} />
+				<Button
+					type="submit"
+					size="sm"
+					variant="outline"
+					label={pending ? 'Saving…' : 'Save'}
+					disabled={pending || (!hasQuote && !body.trim())}
+				/>
 			</div>
 		</form>
 	{:else}
-		<p class="mt-0.5 text-sm whitespace-pre-wrap">{note.body}</p>
+		{#if hasQuote}
+			<blockquote class="mt-1 border-l-2 border-border pl-2.5 text-sm whitespace-pre-wrap text-foreground">
+				{note.quote}
+			</blockquote>
+			{#if hasComment}
+				<p class="mt-1.5 text-sm whitespace-pre-wrap">
+					<span class="text-xs font-medium text-muted-foreground">My comment:</span>
+					{note.body}
+				</p>
+			{/if}
+		{:else}
+			<p class="mt-0.5 text-sm whitespace-pre-wrap">{note.body}</p>
+		{/if}
 	{/if}
 
 	{#if isOwner && !editing}

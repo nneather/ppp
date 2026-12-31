@@ -1,7 +1,7 @@
 import { fail } from '@sveltejs/kit';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { BIBLE_BOOK_NAMES } from '#lib/library/bible-book-names.ts';
-import type { StudyNoteAnchorFields } from '#lib/studies/study-note.ts';
+import { noteHasQuote, type StudyNoteAnchorFields } from '#lib/studies/study-note.ts';
 import type { StudyParent } from '#lib/studies/study-parent.ts';
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -83,7 +83,8 @@ function sourceOnParent(source: SourceRow, parent: StudyParent): boolean {
 	return parent.kind === 'paper' ? source.paper_id === parent.id : source.sermon_id === parent.id;
 }
 
-async function promoteCandidate(supabase: SupabaseClient, sourceId: string): Promise<string | null> {
+/** A note on a candidate source moves it to consulted. Shared with quote entries. */
+export async function promoteCandidate(supabase: SupabaseClient, sourceId: string): Promise<string | null> {
 	const { error } = await supabase
 		.from('study_sources')
 		.update({ usage: 'consulted' } as never)
@@ -168,26 +169,48 @@ export async function updateStudyNoteAction(supabase: SupabaseClient, fd: FormDa
 		return fail(400, { kind: 'updateStudyNote' as const, message: 'Invalid note.' });
 	}
 	const body = trimOrNull(fd.get('body'));
-	if (!body) return fail(400, { kind: 'updateStudyNote' as const, noteId, message: 'Write a note first.' });
 
 	const anchor = readAnchor(fd);
 	if ('message' in anchor) {
 		return fail(400, { kind: 'updateStudyNote' as const, noteId, message: anchor.message });
 	}
 
-	const { error } = await supabase
+	// A quote entry ([410]) may have a blank comment. The quote column is never
+	// written here, so editing a note from this form cannot drop its quote.
+	if (!body) {
+		const { data: existing, error: loadErr } = await supabase
+			.from('study_notes')
+			.select('id, quote')
+			.eq('id', noteId)
+			.is('deleted_at', null)
+			.maybeSingle();
+		if (loadErr) {
+			console.error('[studies] updateStudyNote load', loadErr);
+			return fail(500, { kind: 'updateStudyNote' as const, noteId, message: loadErr.message });
+		}
+		if (!existing) return fail(404, { kind: 'updateStudyNote' as const, noteId, message: 'Note not found.' });
+		if (!noteHasQuote(existing as { quote: string | null })) {
+			return fail(400, { kind: 'updateStudyNote' as const, noteId, message: 'Write a note first.' });
+		}
+	}
+
+	const { data, error } = await supabase
 		.from('study_notes')
 		.update({
-			body,
+			body: body ?? '',
 			page: trimOrNull(fd.get('page')),
 			...anchor.anchor
 		} as never)
 		.eq('id', noteId)
-		.is('deleted_at', null);
+		.is('deleted_at', null)
+		.select('id');
 
 	if (error) {
 		console.error('[studies] updateStudyNote', error);
 		return fail(500, { kind: 'updateStudyNote' as const, noteId, message: error.message });
+	}
+	if (!data || data.length === 0) {
+		return fail(404, { kind: 'updateStudyNote' as const, noteId, message: 'Note not found.' });
 	}
 	return { kind: 'updateStudyNote' as const, success: true as const, noteId };
 }

@@ -200,6 +200,7 @@
 				page: note.page,
 				passageDisplay: note.passageDisplay,
 				body: note.body,
+				quote: note.quote,
 				createdAt: note.createdAt
 			}))
 		);
