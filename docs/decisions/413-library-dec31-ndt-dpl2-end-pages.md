@@ -6,7 +6,7 @@
 
 ## Built
 
-- Migration `20261231183816_library_dec31_ndt_dpl2_end_pages.sql` (applied via Supabase MCP `apply_migration`; DML only).
+- Migration `20261231183832_library_dec31_ndt_dpl2_end_pages.sql` (applied via Supabase MCP `apply_migration`; DML only).
 - Follow-up to [412](412-library-dec31-ivp-end-pages.md), extending the same rule to two more dictionaries: a live article's `page_end` is the start page of the next live article in the same book. If the next article starts on the same page, the article is single-page.
 - Rows changed (910 of 1,027 live articles):
   - NDT 2nd ed.: 702 of 818.
@@ -26,7 +26,7 @@
 
 ## Schema changes
 
-- `20261231183816_library_dec31_ndt_dpl2_end_pages.sql` — DML only
+- `20261231183832_library_dec31_ndt_dpl2_end_pages.sql` — DML only
 
 ## New components / patterns added
 
