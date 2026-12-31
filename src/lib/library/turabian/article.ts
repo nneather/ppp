@@ -81,6 +81,13 @@ function bibPageSegment(essay: EssayCitationInput): string {
 	return start;
 }
 
+/** `vol:page`, unless the typed page already names a volume (`2:235`). */
+function volumeLocus(volume: BookCitationInput, page: string): string {
+	const vol = (volume.volume_number ?? '').trim();
+	if (!vol || page.includes(':')) return page;
+	return `${vol}:${page}`;
+}
+
 function hasEssayAuthors(essay: EssayCitationInput): boolean {
 	return (essay.authors?.length ?? 0) > 0;
 }
@@ -158,8 +165,7 @@ function formatAbbreviatedArticleFootnote(
 	const article = essay.essay_title.trim();
 	const author = formatAuthorsNote(essay.authors!);
 	const abbr = (volume.series_abbreviation ?? '').trim();
-	const vol = (volume.volume_number ?? '').trim();
-	const volPage = vol ? `${vol}:${page}` : page;
+	const volPage = volumeLocus(volume, page);
 	const plain = `${author}, ${quotedTitle(article, 'plain')} in ${abbr}, ${volPage}.`;
 	const html = `${escapeHtml(author)}, ${quotedTitle(article, 'html')} in ${escapeHtml(abbr)}, ${escapeHtml(volPage)}.`;
 	return { plain, html, sourceType };
@@ -183,8 +189,7 @@ function formatEssayInBookFootnote(
 	const volTitle = formatTitleWithSubtitle(volume, 'plain');
 	const volTitleHtml = formatTitleWithSubtitle(volume, 'html');
 	const pub = formatPublicationFacts(volume, 'note');
-	const vol = (volume.volume_number ?? '').trim();
-	const loc = vol ? `${vol}:${page}` : page;
+	const loc = volumeLocus(volume, page);
 	const edPart = edCredit ? `, ${edCredit}` : '';
 	const pubPart = pub.plain ? ` ${pub.plain}` : '';
 	const plain = `${author}, ${quotedTitle(article, 'plain')} in ${volTitle}${edPart}${pubPart}, ${loc}.`;
@@ -212,8 +217,11 @@ function formatShortEssayFootnote(
 	}
 	const article = essay.essay_title.trim();
 	const lastName = parseAuthorAssignment(essay.authors![0]!).last;
-	const plain = `${lastName}, ${quotedTitle(article, 'plain')} ${page}.`;
-	const html = `${escapeHtml(lastName)}, ${quotedTitle(article, 'html')} ${escapeHtml(page)}.`;
+	// Same locus as the first note, so a multi-volume work keeps `2:235`. A commentary
+	// part's volume number is the series number, so its page stays bare.
+	const loc = sourceType === 'commentary-in-series' ? page : volumeLocus(volume, page);
+	const plain = `${lastName}, ${quotedTitle(article, 'plain')} ${loc}.`;
+	const html = `${escapeHtml(lastName)}, ${quotedTitle(article, 'html')} ${escapeHtml(loc)}.`;
 	return { plain, html, sourceType };
 }
 

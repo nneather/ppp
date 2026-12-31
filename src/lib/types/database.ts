@@ -3661,7 +3661,9 @@ export type Database = {
           page: string | null
           paper_id: string | null
           passage_display: string | null
+          quote: string | null
           sermon_id: string | null
+          sort_order: number | null
           source_id: string | null
           updated_at: string
           verse_end: number | null
@@ -3678,7 +3680,9 @@ export type Database = {
           page?: string | null
           paper_id?: string | null
           passage_display?: string | null
+          quote?: string | null
           sermon_id?: string | null
+          sort_order?: number | null
           source_id?: string | null
           updated_at?: string
           verse_end?: number | null
@@ -3695,7 +3699,9 @@ export type Database = {
           page?: string | null
           paper_id?: string | null
           passage_display?: string | null
+          quote?: string | null
           sermon_id?: string | null
+          sort_order?: number | null
           source_id?: string | null
           updated_at?: string
           verse_end?: number | null

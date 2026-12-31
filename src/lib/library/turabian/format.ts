@@ -228,8 +228,10 @@ function formatShortFootnote(
 	const rawTitle = (book.title ?? '').trim();
 	const shortTitle = stripLeadingArticleDisplay(rawTitle, book.language) || rawTitle;
 	const authorLead = lastName || formatAuthorsNote(book.authors);
-	const plain = `${authorLead}, ${shortTitle}, ${page}.`;
-	const html = `${escapeHtml(authorLead)}, <i>${escapeHtml(shortTitle)}</i>, ${escapeHtml(page)}.`;
+	// Same locus rule as the first note: a multi-volume work keeps `2:235`.
+	const loc = formatVolumePageNote(book, page) || page;
+	const plain = `${authorLead}, ${shortTitle}, ${loc}.`;
+	const html = `${escapeHtml(authorLead)}, <i>${escapeHtml(shortTitle)}</i>, ${escapeHtml(loc)}.`;
 	return buildPair(plain, html, sourceType);
 }
 

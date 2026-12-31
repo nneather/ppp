@@ -9,6 +9,7 @@ import { PAPER_STATUSES, type PaperStatus } from '#lib/types/classwork.ts';
 import { dropAvoidedDefaultAttach, sourcesForDefaultAttach } from '#lib/studies/default-attach.ts';
 import { findLivePaperDuplicate } from '#lib/studies/server/paper-duplicate.ts';
 import { parseStudyUsage, type StudyUsage } from '#lib/studies/source-usage.ts';
+import { SOURCE_NOTES_MAX, sourceNotesValue } from '#lib/studies/source-notes.ts';
 import type { StudyParent } from '#lib/studies/study-parent.ts';
 import { loadResourceSetDetail } from '#lib/studies/server/resource-set-loaders.ts';
 
@@ -561,11 +562,23 @@ export async function updatePaperSourceNotesAction(supabase: SupabaseClient, fd:
 		return fail(400, { kind: 'updatePaperSourceNotes' as const, message: 'Invalid source.' });
 	}
 
-	const { error } = await supabase
+	// Verbatim (decision 410): the notes editor autosaves what was typed. Only a
+	// blank box clears the column. The editor sends nothing when the text is unchanged.
+	const notes = sourceNotesValue(fd.get('notes'));
+	if (notes !== null && notes.length > SOURCE_NOTES_MAX) {
+		return fail(400, {
+			kind: 'updatePaperSourceNotes' as const,
+			sourceId,
+			message: `Notes are limited to ${SOURCE_NOTES_MAX.toLocaleString('en-US')} characters.`
+		});
+	}
+
+	const { data, error } = await supabase
 		.from('study_sources')
-		.update({ notes: trimOrNull(fd.get('notes')) } as never)
+		.update({ notes } as never)
 		.eq('id', sourceId)
-		.is('deleted_at', null);
+		.is('deleted_at', null)
+		.select('id');
 
 	if (error) {
 		console.error('[papers] updatePaperSourceNotes', error);
@@ -575,8 +588,16 @@ export async function updatePaperSourceNotesAction(supabase: SupabaseClient, fd:
 			message: error.message
 		});
 	}
+	// RLS (owner-only write) or a removed source updates nothing without an error.
+	if (!data || data.length === 0) {
+		return fail(404, {
+			kind: 'updatePaperSourceNotes' as const,
+			sourceId,
+			message: 'Source not found, or you cannot edit it.'
+		});
+	}
 
-	return { kind: 'updatePaperSourceNotes' as const, success: true as const, sourceId };
+	return { kind: 'updatePaperSourceNotes' as const, success: true as const, sourceId, notes };
 }
 
 export async function removePaperSourceAction(supabase: SupabaseClient, fd: FormData) {

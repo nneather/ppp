@@ -310,6 +310,7 @@ export async function searchStudyNotes(supabase: Sb, args: { query?: string; lim
 		notes: result.notes.map((note) => ({
 			id: note.id,
 			body: note.body,
+			quote: note.quote,
 			page: note.page,
 			passage_display: note.passageDisplay,
 			created_at: note.createdAt,

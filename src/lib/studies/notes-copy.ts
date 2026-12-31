@@ -6,8 +6,17 @@ export type NoteCopyInput = {
 	page: string | null;
 	passageDisplay: string | null;
 	body: string;
+	/** Quote entries ([410]): the quote leads, the comment (body, may be '') follows. */
+	quote?: string | null;
 	createdAt: string;
 };
+
+function noteText(note: NoteCopyInput): string {
+	const quote = note.quote?.trim() ?? '';
+	const body = note.body.trim();
+	if (!quote) return note.body;
+	return body ? `“${quote}” — ${body}` : `“${quote}”`;
+}
 
 function locator(note: NoteCopyInput): string {
 	const page = note.page?.trim() ?? '';
@@ -18,7 +27,8 @@ function locator(note: NoteCopyInput): string {
 
 function noteLine(label: string, note: NoteCopyInput): string {
 	const where = locator(note);
-	return where ? `${label}, ${where}: ${note.body}` : `${label}: ${note.body}`;
+	const text = noteText(note);
+	return where ? `${label}, ${where}: ${text}` : `${label}: ${text}`;
 }
 
 function pageRank(page: string | null): number {

@@ -46,6 +46,7 @@
 	} from '#lib/studies/source-usage.ts';
 	import { copyCitationToClipboard } from '#lib/library/turabian/index.ts';
 	import type { StudyNoteView } from '#lib/studies/study-note.ts';
+	import { excerptsBySource, isQuoteEntry } from '#lib/studies/source-excerpt.ts';
 	import type { BookListRow, EssaySearchHit } from '#lib/types/library.ts';
 	import type { SermonCommentaryShelf } from '#lib/types/sermons.ts';
 	import Trash2 from '@lucide/svelte/icons/trash-2';
@@ -251,6 +252,8 @@
 	});
 
 	const sources = $derived(sourceRows.filter((source) => !removedSourceIds.includes(source.sourceId)));
+	/** Quote entries ([410]) are study notes with a quote; grouped per source in sort order. */
+	const excerptsForSource = $derived(excerptsBySource(notes));
 
 	function originSetId(source: PaperSourceView): string | null {
 		const group = groups.find((item) => item.id === source.groupId);
@@ -867,7 +870,8 @@
 			originSetId={source.kind === 'article' ? null : originSetId(source)}
 			footnotePage={source.kind === 'book' ? (footnotePages[source.citation.id] ?? '') : ''}
 			onSaved={refresh}
-			notes={notes.filter((note) => note.sourceId === source.sourceId)}
+			notes={notes.filter((note) => note.sourceId === source.sourceId && !isQuoteEntry(note))}
+			excerpts={excerptsForSource.get(source.sourceId) ?? []}
 			readingNow={readingSourceId === source.sourceId}
 			onReadingNow={() =>
 				onReadingNow?.(readingSourceId === source.sourceId ? null : source.sourceId)}

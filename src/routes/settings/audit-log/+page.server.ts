@@ -356,7 +356,9 @@ function entityLabelFor(
 		case 'resource_set_sections':
 			return get('name');
 		case 'study_notes': {
-			const body = get('body');
+			// Quote-only entries store body = '' ([410]); fall back to the quote.
+			const quote = get('quote')?.trim() || null;
+			const body = get('body')?.trim() || (quote ? `“${quote}”` : null);
 			if (!body) return null;
 			return body.length > 80 ? `${body.slice(0, 77)}…` : body;
 		}

@@ -2,6 +2,8 @@
 	type OtherNote = {
 		id: string;
 		body: string;
+		/** Quote entries ([410]) carry the quote; body may be ''. */
+		quote?: string | null;
 		page: string | null;
 		passageDisplay: string | null;
 		studyKind: 'paper' | 'sermon';
@@ -87,7 +89,12 @@
 						{#if note.page || note.passageDisplay}
 							<span> · {[note.page, note.passageDisplay].filter(Boolean).join(' · ')}</span>
 						{/if}
-						<span class="mt-0.5 block whitespace-pre-wrap text-foreground">{note.body}</span>
+						{#if note.quote?.trim()}
+							<span class="mt-0.5 block border-l-2 border-border pl-2 whitespace-pre-wrap text-foreground">{note.quote}</span>
+						{/if}
+						{#if note.body.trim()}
+							<span class="mt-0.5 block whitespace-pre-wrap text-foreground">{note.body}</span>
+						{/if}
 					</li>
 				{/each}
 			</ul>

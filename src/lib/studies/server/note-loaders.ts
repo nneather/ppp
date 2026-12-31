@@ -14,6 +14,8 @@ type NoteRow = {
 	verse_start: number | null;
 	verse_end: number | null;
 	body: string;
+	quote: string | null;
+	sort_order: number | null;
 	created_at: string;
 };
 
@@ -24,7 +26,7 @@ export async function loadStudyNotes(
 	const { data, error } = await supabase
 		.from('study_notes')
 		.select(
-			'id, source_id, page, passage_display, bible_book, chapter, verse_start, verse_end, body, created_at'
+			'id, source_id, page, passage_display, bible_book, chapter, verse_start, verse_end, body, quote, sort_order, created_at'
 		)
 		.eq(studyParentField(parent), parent.id)
 		.is('deleted_at', null)
@@ -45,6 +47,8 @@ export async function loadStudyNotes(
 		verseStart: row.verse_start,
 		verseEnd: row.verse_end,
 		body: row.body,
+		quote: row.quote,
+		sortOrder: row.sort_order,
 		createdAt: row.created_at
 	}));
 
@@ -54,6 +58,7 @@ export async function loadStudyNotes(
 export type CatalogNoteHit = {
 	id: string;
 	body: string;
+	quote: string | null;
 	page: string | null;
 	passageDisplay: string | null;
 	createdAt: string;
@@ -65,6 +70,7 @@ export type CatalogNoteHit = {
 type CatalogNoteRow = {
 	id: string;
 	body: string;
+	quote: string | null;
 	page: string | null;
 	passage_display: string | null;
 	created_at: string;
@@ -72,6 +78,9 @@ type CatalogNoteRow = {
 	sermon_id: string | null;
 	source_id: string | null;
 };
+
+const CATALOG_NOTE_COLUMNS =
+	'id, body, quote, page, passage_display, created_at, paper_id, sermon_id, source_id';
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -131,6 +140,7 @@ function hitsFromRows(rows: CatalogNoteRow[], labels: Map<string, string>, exclu
 		hits.push({
 			id: row.id,
 			body: row.body,
+			quote: row.quote,
 			page: row.page,
 			passageDisplay: row.passage_display,
 			createdAt: row.created_at,
@@ -165,7 +175,7 @@ export async function loadNotesOnCatalog(
 	if (sourceIds.length === 0) return { notes: [], error: null };
 	const { data, error } = await supabase
 		.from('study_notes')
-		.select('id, body, page, passage_display, created_at, paper_id, sermon_id, source_id')
+		.select(CATALOG_NOTE_COLUMNS)
 		.in('source_id', sourceIds)
 		.is('deleted_at', null)
 		.order('created_at', { ascending: false })
@@ -179,7 +189,7 @@ export async function loadNotesOnCatalog(
 	return { notes: hitsFromRows(rows, labels, filter.excludeStudyId ?? null), error: null };
 }
 
-/** Body search across live notes. Read-only. */
+/** Body and quote search across live notes. Read-only. */
 export async function searchStudyNotes(
 	supabase: SupabaseClient,
 	query: string,
@@ -187,18 +197,29 @@ export async function searchStudyNotes(
 ): Promise<{ notes: CatalogNoteHit[]; error: string | null }> {
 	const needle = query.trim().replace(/[%_]/g, '');
 	if (needle.length < 2) return { notes: [], error: 'Search needs at least two characters.' };
-	const { data, error } = await supabase
-		.from('study_notes')
-		.select('id, body, page, passage_display, created_at, paper_id, sermon_id, source_id')
-		.ilike('body', `%${needle}%`)
-		.is('deleted_at', null)
-		.order('created_at', { ascending: false })
-		.limit(Math.min(Math.max(limit, 1), 40));
+	const cap = Math.min(Math.max(limit, 1), 40);
+	// Two filters rather than one `.or()`, so commas and parentheses in the text need no escaping.
+	const search = (column: 'body' | 'quote') =>
+		supabase
+			.from('study_notes')
+			.select(CATALOG_NOTE_COLUMNS)
+			.ilike(column, `%${needle}%`)
+			.is('deleted_at', null)
+			.order('created_at', { ascending: false })
+			.limit(cap);
+	const [bodyRes, quoteRes] = await Promise.all([search('body'), search('quote')]);
+	const error = bodyRes.error ?? quoteRes.error;
 	if (error) {
 		console.error('[studies] searchStudyNotes', error);
 		return { notes: [], error: error.message };
 	}
-	const rows = (data ?? []) as CatalogNoteRow[];
+	const byId = new Map<string, CatalogNoteRow>();
+	for (const row of [...(bodyRes.data ?? []), ...(quoteRes.data ?? [])] as CatalogNoteRow[]) {
+		byId.set(row.id, row);
+	}
+	const rows = [...byId.values()]
+		.sort((a, b) => b.created_at.localeCompare(a.created_at))
+		.slice(0, cap);
 	const labels = await labelsForNotes(supabase, rows);
 	return { notes: hitsFromRows(rows, labels, null), error: null };
 }

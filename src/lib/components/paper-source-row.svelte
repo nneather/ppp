@@ -19,7 +19,10 @@
 	import { untrack } from 'svelte';
 	import StudyNoteRow from '#lib/components/study-note-row.svelte';
 	import StudyOtherNotes from '#lib/components/study-other-notes.svelte';
+	import StudySourceNotesSheet from '#lib/components/study-source-notes-sheet.svelte';
+	import StudySourceExcerpts from '#lib/components/study-source-excerpts.svelte';
 	import type { StudyNoteView } from '#lib/studies/study-note.ts';
+	import type { StudySourceExcerptView } from '#lib/studies/source-excerpt.ts';
 	import NotebookPen from '@lucide/svelte/icons/notebook-pen';
 	import Trash2 from '@lucide/svelte/icons/trash-2';
 
@@ -36,7 +39,8 @@
 		notes = [],
 		readingNow = false,
 		onReadingNow,
-		studyId
+		studyId,
+		excerpts = []
 	}: {
 		source: PaperSourceView;
 		/** Live research groups — when non-empty, owners get a group selector. */
@@ -54,6 +58,8 @@
 		readingNow?: boolean;
 		onReadingNow?: () => void;
 		studyId: string;
+		/** This source's quote entries (study notes with a quote) in sort order ([410]). `notes` holds the plain notes. */
+		excerpts?: StudySourceExcerptView[];
 	} = $props();
 
 	let citeFormEl = $state<HTMLFormElement | null>(null);
@@ -70,9 +76,16 @@
 			page = seed;
 		});
 	});
-	let editingNotes = $state(false);
-	let notesDraft = $state('');
-	let notesPending = $state(false);
+	let notesSheetOpen = $state(false);
+	/** Value saved by the notes sheet, shown until the page data catches up. */
+	let savedNotes = $state<{ value: string | null } | null>(null);
+	const displayNotes = $derived(savedNotes ? savedNotes.value : source.notes);
+	$effect(() => {
+		void source.notes;
+		untrack(() => {
+			if (!notesSheetOpen) savedNotes = null;
+		});
+	});
 	let groupFormEl = $state<HTMLFormElement | null>(null);
 	let groupPending = $state(false);
 	let usagePending = $state(false);
@@ -116,21 +129,12 @@
 	};
 
 	function startEditNotes() {
-		notesDraft = source.notes ?? '';
-		editingNotes = true;
+		notesSheetOpen = true;
 	}
 
-	const notesEnhance: SubmitFunction = () => {
-		notesPending = true;
-		return async ({ result, update }) => {
-			notesPending = false;
-			await update({ navigate: false, reset: false });
-			if (result.type === 'success') {
-				editingNotes = false;
-				await onSaved?.();
-			}
-		};
-	};
+	async function notesClosed(saved: boolean) {
+		if (saved) await onSaved?.();
+	}
 
 	const groupEnhance: SubmitFunction = () => {
 		groupPending = true;
@@ -305,44 +309,46 @@
 		{/if}
 	</div>
 
-	{#if editingNotes}
-		<form
-			method="POST"
-			action="?/updatePaperSourceNotes"
-			use:enhance={notesEnhance}
-			class="mt-2 space-y-2"
+	{#if displayNotes}
+		{#if isOwner}
+			<button
+				type="button"
+				class="mt-2 block w-full rounded-md bg-muted/40 px-2.5 py-1.5 text-left text-xs whitespace-pre-wrap text-muted-foreground transition-colors hover:bg-muted/70 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none motion-reduce:transition-none"
+				onclick={startEditNotes}
+			><span class="sr-only">Edit research note: </span>{displayNotes}</button>
+		{:else}
+			<p class="mt-2 rounded-md bg-muted/40 px-2.5 py-1.5 text-xs whitespace-pre-wrap text-muted-foreground">
+				{displayNotes}
+			</p>
+		{/if}
+	{:else if isOwner}
+		<button
+			type="button"
+			class="-ml-1 mt-1 min-h-11 rounded-md px-1 text-xs font-medium text-muted-foreground underline-offset-2 hover:text-foreground hover:underline md:min-h-8"
+			onclick={startEditNotes}
 		>
-			<input type="hidden" name="source_id" value={source.sourceId} />
-			<textarea
-				name="notes"
-				bind:value={notesDraft}
-				rows={3}
-				placeholder="Paper-specific research note (argument, key pages, where it fits)…"
-				class="flex min-h-[64px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm shadow-xs placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-			></textarea>
-			<div class="flex gap-2">
-				<Button
-					type="button"
-					variant="outline"
-					size="sm"
-					hotkey="Escape"
-					label="Cancel"
-					onclick={() => (editingNotes = false)}
-				/>
-				<Button
-					type="submit"
-					size="sm"
-					hotkey="s"
-					label={notesPending ? 'Saving…' : 'Save note'}
-					disabled={notesPending}
-				/>
-			</div>
-		</form>
-	{:else if source.notes}
-		<p class="mt-2 rounded-md bg-muted/40 px-2.5 py-1.5 text-xs whitespace-pre-wrap text-muted-foreground">
-			{source.notes}
-		</p>
+			Add note
+		</button>
 	{/if}
+
+	{#if isOwner}
+		<StudySourceNotesSheet
+			bind:open={notesSheetOpen}
+			sourceId={source.sourceId}
+			subject={title}
+			notes={displayNotes}
+			onSaved={(value) => (savedNotes = { value })}
+			onClosed={notesClosed}
+		/>
+	{/if}
+
+	<StudySourceExcerpts
+		{source}
+		{excerpts}
+		{isOwner}
+		onCopy={(formatted, label) => copy(formatted, label, true)}
+		{onSaved}
+	/>
 
 	<StudyOtherNotes
 		bookId={source.kind === 'book' ? source.citation.id : null}
