@@ -50,11 +50,11 @@ Operating guide: [AGENTS.md](AGENTS.md). Cursor rules: [.cursor/rules/](.cursor/
 
 ## Recent decisions (last 5 — full archive in `docs/decisions/`)
 
+- [413 — Library: extend IVP end-page rule to NDT and DPL second editions](docs/decisions/413-library-dec31-ndt-dpl2-end-pages.md) (2026-12-31) — 910 article end pages set to the next article's start page: 702 in NDT 2nd ed. and 208 previously blank ones in DPL 2nd ed.; last articles and cited DOTH B "Shechem" left unchanged.
 - [412 — Library: correct derived IVP dictionary article end pages](docs/decisions/412-library-dec31-ivp-end-pages.md) (2026-12-31) — 1,669 derived end pages set to the next article's start page across DLNT, DNTB, DPL 1st ed., DJG 1st and 2nd ed., and the four DOT volumes; cited DOTH B ranges, last articles, DPL 2nd ed. (blank ends), NDT and EDT left unchanged.
 - [411 — Studies: iPhone shell cutoff, compact notes, cleaner source cards, author sort, and gut-feel triage](docs/decisions/411-studies-mobile-scroll-compact-notes.md) (2026-12-31) — app shell is `fixed inset-0` with the document locked and keyboard scroll drift reset; sheets blur before closing and mount only while open; top Notes folds to one row (quotes grouped by source); notes clamp to 2 lines and excerpts to 3, tap to expand; source rows wrap at 375 px; page / Footnote / Short / Bib / group / From set / other-study notes move behind an inline Cite & more; sources sort by author last name then title within each group; Key / Maybe / Skip chips on `study_sources.triage_rating` (new additive migration, separate from `usage`) with Gut feel sort and Hide Skip; Skip rows dimmed.
 - [410 — Studies: bigger source notes box and quote entries on study notes](docs/decisions/410-studies-source-notes-quotes.md) (2026-12-31) — autosaving full-height notes sheet; page + quote + comment entries per source stored on `study_notes` (`quote`, `sort_order`) with Turabian footnote/short copy; 3 ABD pilot entries; number provisional.
 - [409 — Library: clear DPL 1st ed. cautions with no corresponding 2nd ed. article](docs/decisions/409-library-dec31-corresponding-article-guidance.md) (2026-12-31) — 4 renamed overlaps rejected; DJG 1st ed. renamed overlaps kept.
-- [408 — Library: DJG 1st ed. article authors corrected from end signatures](docs/decisions/408-library-dec31-djg1-signature-fixes.md) (2026-12-31) — 14 blank articles attributed, 12 off-by-one authors corrected, 25 more articles attributed; guidance now 14 historic-only, 139 caution notes, 23 no overlap.
 
 ---
 
