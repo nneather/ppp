@@ -1007,7 +1007,7 @@ function authorsLabelFromEssaySearchEmbed(
 		const first = (p.first_name ?? '').trim();
 		const middle = (p.middle_name ?? '').trim();
 		const middleInitial = middle ? `${middle.charAt(0)}.` : '';
-		const parts = [first, middleInitial, last].filter((s) => s.length > 0);
+		const parts = [first, middleInitial, last, (p.suffix ?? '').trim()].filter((s) => s.length > 0);
 		return parts.join(' ');
 	};
 	const sorted = authors.slice().sort((a, b) => a.sort_order - b.sort_order);
@@ -1895,7 +1895,7 @@ export function personDisplayShort(p: PersonRow): string {
 	const first = (p.first_name ?? '').trim();
 	const middle = (p.middle_name ?? '').trim();
 	const middleInitial = middle ? `${middle.charAt(0)}.` : '';
-	const parts = [first, middleInitial, p.last_name].filter((s) => s.length > 0);
+	const parts = [first, middleInitial, p.last_name, (p.suffix ?? '').trim()].filter((s) => s.length > 0);
 	return parts.join(' ');
 }
 

@@ -250,7 +250,8 @@ function entityLabelFor(
 		case 'people': {
 			const first = get('first_name');
 			const last = get('last_name');
-			return [first, last].filter(Boolean).join(' ') || null;
+			const suffix = get('suffix');
+			return [first, last, suffix].filter(Boolean).join(' ') || null;
 		}
 		case 'series': {
 			const name = get('name');

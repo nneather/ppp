@@ -127,7 +127,7 @@
 			);
 			if (collisions.length > 0) {
 				const names = collisions
-					.map((p) => [p.first_name, p.last_name].filter(Boolean).join(' '))
+					.map((p) => [p.first_name, p.last_name, p.suffix].filter(Boolean).join(' '))
 					.join(', ');
 				message = isCreate
 					? `Already in your library: ${names}. Continue creating a separate person?`

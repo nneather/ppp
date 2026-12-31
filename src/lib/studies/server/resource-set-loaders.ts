@@ -780,7 +780,7 @@ export async function authorLabelsForRefs(
 		const first = (p.first_name ?? '').trim();
 		const middle = (p.middle_name ?? '').trim();
 		const middleInitial = middle ? `${middle.charAt(0)}.` : '';
-		const parts = [first, middleInitial, p.last_name].filter((s) => s.length > 0);
+		const parts = [first, middleInitial, p.last_name, (p.suffix ?? '').trim()].filter((s) => s.length > 0);
 		return parts.join(' ') || null;
 	};
 
