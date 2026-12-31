@@ -11,6 +11,7 @@ import type {
 	JournalArticleCitationInput
 } from '#lib/library/turabian/index.ts';
 import type { StudyUsage } from './source-usage';
+import type { StudyTriageRating } from './source-triage';
 
 /** Live junction row whose catalog book, essay, or article was soft-deleted. */
 export type OrphanPaperSource = {
@@ -24,6 +25,8 @@ export type PaperBookSourceView = {
 	sourceId: string;
 	groupId: string | null;
 	usage: StudyUsage;
+	/** Gut-feel triage ([411]). Null or absent = unrated. Independent of `usage`. */
+	triageRating?: StudyTriageRating | null;
 	notes: string | null;
 	/** Sort/citation-ready book input (title, authors, pub facts). */
 	citation: BookCitationInput;
@@ -36,6 +39,8 @@ export type PaperEssaySourceView = {
 	sourceId: string;
 	groupId: string | null;
 	usage: StudyUsage;
+	/** Gut-feel triage ([411]). Null or absent = unrated. Independent of `usage`. */
+	triageRating?: StudyTriageRating | null;
 	notes: string | null;
 	essayId: string;
 	essay: EssayCitationInput & { essay_title: string };
@@ -51,6 +56,8 @@ export type PaperArticleSourceView = {
 	sourceId: string;
 	groupId: string | null;
 	usage: StudyUsage;
+	/** Gut-feel triage ([411]). Null or absent = unrated. Independent of `usage`. */
+	triageRating?: StudyTriageRating | null;
 	notes: string | null;
 	articleId: string;
 	article: JournalArticleCitationInput;

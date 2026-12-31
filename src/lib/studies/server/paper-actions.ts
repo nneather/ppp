@@ -9,6 +9,7 @@ import { PAPER_STATUSES, type PaperStatus } from '#lib/types/classwork.ts';
 import { dropAvoidedDefaultAttach, sourcesForDefaultAttach } from '#lib/studies/default-attach.ts';
 import { findLivePaperDuplicate } from '#lib/studies/server/paper-duplicate.ts';
 import { parseStudyUsage, type StudyUsage } from '#lib/studies/source-usage.ts';
+import { readStudyTriageInput } from '#lib/studies/source-triage.ts';
 import { SOURCE_NOTES_MAX, sourceNotesValue } from '#lib/studies/source-notes.ts';
 import type { StudyParent } from '#lib/studies/study-parent.ts';
 import { loadResourceSetDetail } from '#lib/studies/server/resource-set-loaders.ts';
@@ -1389,6 +1390,49 @@ export async function setPaperSourceUsageAction(supabase: SupabaseClient, fd: Fo
 		return fail(500, { kind: 'setPaperSourceUsage' as const, sourceId, message: error.message });
 	}
 	return { kind: 'setPaperSourceUsage' as const, success: true as const, sourceId, usage };
+}
+
+/**
+ * Gut-feel triage ([411]). Blank `triage_rating` clears to unrated. Writes only
+ * `study_sources.triage_rating`; `usage` and the bibliography are untouched.
+ * Owner-only via the study_sources RLS write policy, like usage.
+ */
+export async function setPaperSourceTriageAction(supabase: SupabaseClient, fd: FormData) {
+	const sourceId = trimOrNull(fd.get('source_id'));
+	if (!sourceId || !UUID_RE.test(sourceId)) {
+		return fail(400, { kind: 'setPaperSourceTriage' as const, message: 'Invalid source.' });
+	}
+	const parsed = readStudyTriageInput(fd.get('triage_rating'));
+	if (!parsed.ok) {
+		return fail(400, {
+			kind: 'setPaperSourceTriage' as const,
+			sourceId,
+			message: 'Invalid rating.'
+		});
+	}
+	const { data, error } = await supabase
+		.from('study_sources')
+		.update({ triage_rating: parsed.rating } as never)
+		.eq('id', sourceId)
+		.is('deleted_at', null)
+		.select('id');
+	if (error) {
+		console.error('[papers] setPaperSourceTriage', error);
+		return fail(500, { kind: 'setPaperSourceTriage' as const, sourceId, message: error.message });
+	}
+	if (!data || data.length === 0) {
+		return fail(404, {
+			kind: 'setPaperSourceTriage' as const,
+			sourceId,
+			message: 'Source not found.'
+		});
+	}
+	return {
+		kind: 'setPaperSourceTriage' as const,
+		success: true as const,
+		sourceId,
+		triageRating: parsed.rating
+	};
 }
 
 export async function restorePaperSourceAction(supabase: SupabaseClient, fd: FormData) {

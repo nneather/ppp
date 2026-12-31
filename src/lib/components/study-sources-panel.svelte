@@ -44,6 +44,11 @@
 		compiledBibliographyStartsWithCandidates,
 		includeInCompiledBibliography
 	} from '#lib/studies/source-usage.ts';
+	import {
+		filterStudySources,
+		sortStudySources,
+		type StudySourceSortMode
+	} from '#lib/studies/source-sort.ts';
 	import { copyCitationToClipboard } from '#lib/library/turabian/index.ts';
 	import type { StudyNoteView } from '#lib/studies/study-note.ts';
 	import { excerptsBySource, isQuoteEntry } from '#lib/studies/source-excerpt.ts';
@@ -432,7 +437,43 @@
 		});
 		void id;
 	});
-	const buckets = $derived(groupPaperSources(sources, groups));
+	// Display order ([411]): author last name then title by default; Gut feel
+	// puts Key → Maybe → unrated → Skip first. Hide Skip is off by default.
+	// Remembered on this device. The bibliography keeps its own Turabian order.
+	const SOURCE_VIEW_STORE_KEY = 'ppp.studies.sources.view';
+	let sortMode = $state<StudySourceSortMode>('author');
+	let hideSkip = $state(false);
+	onMount(() => {
+		try {
+			const raw = localStorage.getItem(SOURCE_VIEW_STORE_KEY);
+			if (!raw) return;
+			const saved = JSON.parse(raw) as { sort?: unknown; hideSkip?: unknown };
+			if (saved.sort === 'author' || saved.sort === 'triage') sortMode = saved.sort;
+			if (typeof saved.hideSkip === 'boolean') hideSkip = saved.hideSkip;
+		} catch {
+			/* ignore bad storage */
+		}
+	});
+	function saveSourceView() {
+		try {
+			localStorage.setItem(SOURCE_VIEW_STORE_KEY, JSON.stringify({ sort: sortMode, hideSkip }));
+		} catch {
+			/* storage unavailable */
+		}
+	}
+	function setSortMode(mode: StudySourceSortMode) {
+		sortMode = mode;
+		saveSourceView();
+	}
+	function toggleHideSkip() {
+		hideSkip = !hideSkip;
+		saveSourceView();
+	}
+	const skipCount = $derived(sources.filter((source) => source.triageRating === 'skip').length);
+	const visibleSources = $derived(
+		filterStudySources(sortStudySources(sources, sortMode), { hideSkip })
+	);
+	const buckets = $derived(groupPaperSources(visibleSources, groups));
 
 	// Collapsible sections. Few sources: all open. Many: all closed until
 	// toggled. Choices are remembered per paper/sermon in localStorage.
@@ -879,13 +920,54 @@
 		/>
 	{/snippet}
 
+	{#if sources.length > 1 || skipCount > 0}
+		<div
+			class="mt-3 flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1.5 text-xs"
+			role="toolbar"
+			aria-label="Sort and filter sources"
+		>
+			<div class="inline-flex overflow-hidden rounded-md border border-border" role="group" aria-label="Sort sources">
+				<button
+					type="button"
+					class="h-9 px-2.5 font-medium transition-colors motion-reduce:transition-none md:h-7 {sortMode === 'author'
+						? 'bg-foreground text-background'
+						: 'text-muted-foreground hover:bg-muted/70 hover:text-foreground'}"
+					aria-pressed={sortMode === 'author'}
+					onclick={() => setSortMode('author')}
+				>
+					Author A–Z
+				</button>
+				<button
+					type="button"
+					class="h-9 border-l border-border px-2.5 font-medium transition-colors motion-reduce:transition-none md:h-7 {sortMode === 'triage'
+						? 'bg-foreground text-background'
+						: 'text-muted-foreground hover:bg-muted/70 hover:text-foreground'}"
+					aria-pressed={sortMode === 'triage'}
+					onclick={() => setSortMode('triage')}
+				>
+					Gut feel
+				</button>
+			</div>
+			<button
+				type="button"
+				class="h-9 rounded-md border px-2.5 font-medium transition-colors motion-reduce:transition-none md:h-7 {hideSkip
+					? 'border-foreground text-foreground'
+					: 'border-border text-muted-foreground hover:bg-muted/70 hover:text-foreground'}"
+				aria-pressed={hideSkip}
+				onclick={toggleHideSkip}
+			>
+				Hide Skip{skipCount > 0 ? ` (${skipCount})` : ''}
+			</button>
+		</div>
+	{/if}
+
 	{#if totalSourceCount === 0 && groups.length === 0}
 		<p class="mt-3 text-sm text-muted-foreground">
 			{isOwner ? 'No sources yet. Search the library above, or use ⋯ → Import sources.' : 'No sources yet.'}
 		</p>
 	{:else if groups.length === 0}
-		<ul class="mt-4 space-y-2">
-			{#each sources as source (source.sourceId)}
+		<ul class="mt-3 space-y-2">
+			{#each visibleSources as source (source.sourceId)}
 				{@render sourceRow(source)}
 			{/each}
 		</ul>
@@ -949,7 +1031,9 @@
 						<!-- collapsed -->
 					{:else if bucket.sources.length === 0}
 						<p class="mt-2 text-xs text-muted-foreground">
-							No sources in this group — use the group selector on a source row.
+							{hideSkip && sources.some((source) => source.groupId === bucket.group?.id)
+								? 'Every source here is marked Skip. Turn off Hide Skip to see them.'
+								: 'No sources in this group — use the group selector under Cite on a source row.'}
 						</p>
 					{:else}
 						<ul id={`sources-section-${gKey}`} class="mt-2 space-y-2">

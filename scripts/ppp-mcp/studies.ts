@@ -328,6 +328,7 @@ function mapSource(source: PaperSourceView, groups: PaperGroupView[]) {
 	return {
 		id: source.sourceId,
 		usage: source.usage,
+		triage_rating: source.triageRating ?? null,
 		group: group?.name ?? null,
 		kind: source.kind,
 		title: paperSourceTitle(source),

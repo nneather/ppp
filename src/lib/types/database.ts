@@ -3817,6 +3817,7 @@ export type Database = {
           paper_id: string | null
           sermon_id: string | null
           sort_order: number
+          triage_rating: string | null
           updated_at: string
           usage: string
         }
@@ -3833,6 +3834,7 @@ export type Database = {
           paper_id?: string | null
           sermon_id?: string | null
           sort_order?: number
+          triage_rating?: string | null
           updated_at?: string
           usage?: string
         }
@@ -3849,6 +3851,7 @@ export type Database = {
           paper_id?: string | null
           sermon_id?: string | null
           sort_order?: number
+          triage_rating?: string | null
           updated_at?: string
           usage?: string
         }

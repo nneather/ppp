@@ -11,6 +11,7 @@ import {
 	reorderPaperGroupsAction,
 	restorePaperSourceAction,
 	setPaperSourceGroupAction,
+	setPaperSourceTriageAction,
 	setPaperSourceUsageAction,
 	setPaperStatusAction,
 	softDeletePaperAction,
@@ -179,6 +180,11 @@ export const actions: Actions = {
 		const { user } = await locals.safeGetSession();
 		if (!user) return fail(401, { kind: 'setPaperSourceUsage' as const, message: 'Unauthorized' });
 		return setPaperSourceUsageAction(locals.supabase, await request.formData());
+	},
+	setPaperSourceTriage: async ({ request, locals }) => {
+		const { user } = await locals.safeGetSession();
+		if (!user) return fail(401, { kind: 'setPaperSourceTriage' as const, message: 'Unauthorized' });
+		return setPaperSourceTriageAction(locals.supabase, await request.formData());
 	},
 	restorePaperSource: async ({ request, locals }) => {
 		const { user } = await locals.safeGetSession();
