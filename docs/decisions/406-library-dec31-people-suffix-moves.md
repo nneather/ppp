@@ -6,7 +6,7 @@
 
 ## Built
 
-- Migration `20261231141436_library_dec31_people_suffix_moves.sql`.
+- Migration `20261231141642_library_dec31_people_suffix_moves.sql`.
 - Moved the suffix out of `people.last_name` into `people.suffix` for Ben Witherington III, Irwyn L. Ince Jr., Robert Smith Jr. and Henry M. Robert III. Stored as elsewhere: `Jr.` with a period, `III` without one.
 - Short author displays omitted `people.suffix`, both in the app (book cards, article search, people settings, library filters, resource sets, duplicate warnings, audit log) and in the database function `library_compute_author_display`, which fills `books.author_display`. All of them now append the suffix. Cached author lines were refreshed for every book linked to a person with a suffix.
 - Full name displays already included the suffix: book and article detail, citations, person pickers and person search. Sorting people by surname now uses the surname alone; bibliography sorting uses the parsed fields.
@@ -21,7 +21,7 @@
 
 ## Schema changes
 
-- `20261231141436_library_dec31_people_suffix_moves.sql` — replaces `library_compute_author_display` (same signature and privileges) and updates data.
+- `20261231141642_library_dec31_people_suffix_moves.sql` — replaces `library_compute_author_display` (same signature and privileges) and updates data.
 
 ## New components / patterns added
 
