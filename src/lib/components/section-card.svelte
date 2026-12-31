@@ -7,7 +7,7 @@
 	import { cn } from '#lib/utils.ts';
 
 	/**
-	 * One page section ([412], docs/ui-guidelines.md): a bordered card whose
+	 * One page section ([414], docs/ui-guidelines.md): a bordered card whose
 	 * header is `<SectionHeader>` — chevron, title, count, a one-line summary
 	 * under the title, then the header-right slot (one primary action, ?, ⋯).
 	 *

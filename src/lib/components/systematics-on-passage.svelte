@@ -53,7 +53,7 @@
 		dismissedTotal?: number;
 		/** The parent's ⋯ menu owns Show dismissed; hide the inline toggle. */
 		externalDismissToggle?: boolean;
-		/** By systematic | By verse. Bind it when the parent shows the switch ([412]). */
+		/** By systematic | By verse. Bind it when the parent shows the switch ([414]). */
 		sort?: SystematicsSort;
 		/** The parent's section toolbar shows the sort switch; hide the inline one. */
 		externalSortToggle?: boolean;
@@ -67,7 +67,7 @@
 	const viewBlocks = $derived(loadedBlocks ?? blocks);
 
 	// Reset only when the hits themselves change (another passage), not when a
-	// page refresh hands over an equal array ([412]): keeps By verse and any
+	// page refresh hands over an equal array ([414]): keeps By verse and any
 	// pointers already loaded.
 	const blocksKey = $derived(
 		blocks

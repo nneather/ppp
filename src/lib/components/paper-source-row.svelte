@@ -56,7 +56,7 @@
 		excerpts = []
 	}: {
 		/**
-		 * Apply a saved change to this card in place ([412]): gut feel, usage,
+		 * Apply a saved change to this card in place ([414]): gut feel, usage,
 		 * research group, notes text. The page never reloads for these.
 		 */
 		onPatch?: (sourceId: string, patch: StudySourcePatch) => void;
@@ -152,7 +152,7 @@
 	}
 
 	/*
-	 * Every card action below saves in place ([412]). None calls update() or
+	 * Every card action below saves in place ([414]). None calls update() or
 	 * invalidates the page: that re-ran the whole paper/sermon load, flashed the
 	 * streamed Commentaries and Systematic theologies sections back to
 	 * "Loading…", clamped the <main> scroll, and re-sorted the list. Instead the
@@ -223,7 +223,7 @@
 	const moreId = $derived(`source-more-${source.sourceId}`);
 
 	/**
-	 * Gut-feel triage ([411]), in place ([412]): the chip changes at once, the
+	 * Gut-feel triage ([411]), in place ([414]): the chip changes at once, the
 	 * card keeps its position (Gut feel re-sorts on the next load or when the
 	 * sort is tapped), and a failed save reverts. A sequence counter ignores
 	 * responses from earlier taps.

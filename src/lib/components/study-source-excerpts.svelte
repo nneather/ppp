@@ -28,7 +28,7 @@
 		excerpts: StudySourceExcerptView[];
 		isOwner?: boolean;
 		onCopy: (formatted: CitationFormatted, label: string) => void;
-		/** An entry was added, edited, moved, or deleted: refresh the notes in place ([412]). */
+		/** An entry was added, edited, moved, or deleted: refresh the notes in place ([414]). */
 		onSaved?: () => void | Promise<void>;
 		/** Adding a quote makes a candidate source consulted, as the server does. */
 		onSourceUsed?: (sourceId: string, reason: 'note' | 'cite') => void;

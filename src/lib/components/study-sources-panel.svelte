@@ -86,7 +86,7 @@
 		parentKind: 'paper' | 'sermon';
 		parentId: string;
 		passageDisplay?: string | null;
-		/** Loaded sources and notes with in-place patches ([412]). */
+		/** Loaded sources and notes with in-place patches ([414]). */
 		live: StudyLive;
 		orphanSources: OrphanPaperSource[];
 		groups: PaperGroupView[];
@@ -291,7 +291,7 @@
 		return null;
 	});
 
-	/** Structural changes (sources added, groups changed): reload in place ([412]). */
+	/** Structural changes (sources added, groups changed): reload in place ([414]). */
 	async function refresh() {
 		await live.refreshPage();
 	}
@@ -437,7 +437,7 @@
 			? `Working ${workingCount} · Cited ${citedCount} · Not yet ${notYetCount}`
 			: null
 	);
-	// First visit: open when the study has no notes yet ([411]); remembered on this device ([412]).
+	// First visit: open when the study has no notes yet ([411]); remembered on this device ([414]).
 	let sourcesOpen = $state(untrack(() => live.notes.length === 0));
 
 	// Display order ([411]): author last name then title by default; Gut feel
@@ -478,7 +478,7 @@
 	const skipCount = $derived(sources.filter((source) => source.triageRating === 'skip').length);
 
 	/*
-	 * Stable layout ([412]): order, group placement, and Hide Skip visibility
+	 * Stable layout ([414]): order, group placement, and Hide Skip visibility
 	 * are kept between taps, so marking Key/Skip or changing a group never moves
 	 * a card under your finger. Re-sorted on page load, on a sort or Hide Skip
 	 * change, and when the active sort is tapped again. Added sources are slotted
@@ -595,7 +595,7 @@
 	};
 
 	// Streamed sections keep their last value through a reload, so they never
-	// collapse back to "Loading…" and push the page around ([412]).
+	// collapse back to "Loading…" and push the page around ([414]).
 	const commentaryState = streamed(
 		() => commentaryShelves,
 		() => parentId

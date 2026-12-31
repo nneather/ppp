@@ -1,5 +1,5 @@
 /**
- * Keep what is on screen in place across a data refresh ([412]).
+ * Keep what is on screen in place across a data refresh ([414]).
  *
  * The app shell scrolls `<main>`, not the window ([411]), and iOS Safari has
  * no CSS scroll anchoring. When a refresh changes the height of content above

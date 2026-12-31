@@ -12,7 +12,7 @@
 	 * Actions, help and menu show only while the section is open, unless
 	 * `toolsWhenClosed` (an every-visit action such as Find sources).
 	 *
-	 * `stackSummary` ([412]) puts the summary on its own full-width line under
+	 * `stackSummary` ([414]) puts the summary on its own full-width line under
 	 * the header row, so the header-right tools never squeeze it; the toggle
 	 * (or heading) points at it with `aria-describedby`.
 	 *

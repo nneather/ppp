@@ -38,7 +38,7 @@
 	}: {
 		parentKind: 'paper' | 'sermon';
 		parentId: string;
-		/** Loaded sources and notes with in-place updates ([412]). */
+		/** Loaded sources and notes with in-place updates ([414]). */
 		live: StudyLive;
 		isOwner: boolean;
 		primaryBibleBook?: string | null;
@@ -48,7 +48,7 @@
 
 	const sources = $derived(live.sources);
 	const notes = $derived(live.notes);
-	/** Note edits and captures refresh only the notes, in place ([412]). */
+	/** Note edits and captures refresh only the notes, in place ([414]). */
 	const onChanged = () => live.refreshNotes();
 	let captureError = $state<string | null>(null);
 
@@ -279,7 +279,7 @@
 </script>
 
 <!--
-	Same section card as the rest of the page ([412]). The capture line is the
+	Same section card as the rest of the page ([414]). The capture line is the
 	card's always-visible lead row; the list is the collapsible body, closed on
 	every visit ([411]).
 -->

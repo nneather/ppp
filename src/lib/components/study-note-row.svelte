@@ -30,7 +30,7 @@
 		/** The note was edited, deleted, or attached: refresh the notes list. */
 		onChanged?: () => void | Promise<void>;
 		onCopied?: (message: string) => void;
-		/** Cite marks the source cited; attaching a note makes a candidate consulted ([412]). */
+		/** Cite marks the source cited; attaching a note makes a candidate consulted ([414]). */
 		onSourceUsed?: (sourceId: string, reason: 'note' | 'cite') => void;
 	} = $props();
 
@@ -56,7 +56,7 @@
 		return fallback;
 	}
 
-	// In place ([412]): no update(), which would re-apply `form` and move focus.
+	// In place ([414]): no update(), which would re-apply `form` and move focus.
 	// The page refreshes just its notes; a failure shows in the toast.
 	const saved: SubmitFunction = () => {
 		pending = true;

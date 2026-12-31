@@ -1,5 +1,5 @@
 /**
- * Render a streamed load promise without flashing back to "Loading…" ([412]).
+ * Render a streamed load promise without flashing back to "Loading…" ([414]).
  *
  * `{#await data.promise}` drops to its pending branch every time the load
  * re-runs (any `invalidate`), which unmounts the resolved section, shrinks the

@@ -1,5 +1,5 @@
 /**
- * Live view of a paper's or sermon's sources and notes ([412]).
+ * Live view of a paper's or sermon's sources and notes ([414]).
  *
  * The page creates one with getters for the loaded `data.sources` /
  * `data.notes` and hands it to `<StudyNotesPanel>` and `<StudySourcesPanel>`.

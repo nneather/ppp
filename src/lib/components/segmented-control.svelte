@@ -2,7 +2,7 @@
 	import { cn } from '#lib/utils.ts';
 
 	/**
-	 * View switch inside a `<SectionCard>` toolbar ([412]): By systematic | By
+	 * View switch inside a `<SectionCard>` toolbar ([414]): By systematic | By
 	 * verse, Author A–Z | Gut feel. Fixed labels with `aria-pressed`. `onSelect`
 	 * also fires for the active option, so a section can treat a second tap as
 	 * "apply again" (Sources re-sorts).

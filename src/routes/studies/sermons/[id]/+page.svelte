@@ -28,7 +28,7 @@
 		data.sermon.passage_display?.trim() || data.sermon.topic?.trim() || 'Sermon'
 	);
 
-	/** Sources and notes with in-place card updates; no page reload for taps ([412]). */
+	/** Sources and notes with in-place card updates; no page reload for taps ([414]). */
 	const live = createStudyLive({
 		sources: () => data.sources,
 		notes: () => data.notes,
