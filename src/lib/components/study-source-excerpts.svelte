@@ -20,14 +20,18 @@
 		excerpts,
 		isOwner = false,
 		onCopy,
-		onSaved
+		onSaved,
+		onSourceUsed
 	}: {
 		source: PaperSourceView;
 		/** This source's live excerpts in sort order. */
 		excerpts: StudySourceExcerptView[];
 		isOwner?: boolean;
 		onCopy: (formatted: CitationFormatted, label: string) => void;
+		/** An entry was added, edited, moved, or deleted: refresh the notes in place ([412]). */
 		onSaved?: () => void | Promise<void>;
+		/** Adding a quote makes a candidate source consulted, as the server does. */
+		onSourceUsed?: (sourceId: string, reason: 'note' | 'cite') => void;
 	} = $props();
 
 	// svelte-ignore state_referenced_locally
@@ -70,6 +74,7 @@
 
 	async function afterSave() {
 		disclosure.open = true;
+		if (!editing) onSourceUsed?.(source.sourceId, 'note');
 		await onSaved?.();
 	}
 

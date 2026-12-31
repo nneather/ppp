@@ -15,7 +15,10 @@
 		studySourceFootnote,
 		studySourceShortForm
 	} from '#lib/studies/source-citation.ts';
-	import { nextStudyUsage, STUDY_USAGE_LABELS } from '#lib/studies/source-usage.ts';
+	import { nextStudyUsage, parseStudyUsage, STUDY_USAGE_LABELS } from '#lib/studies/source-usage.ts';
+	import type { StudySourcePatch } from '#lib/studies/source-live.ts';
+	import type { ActionResult } from '$app/forms';
+	import { SCROLL_ANCHOR_ATTR } from '#lib/ui/scroll-anchor.ts';
 	import {
 		parseStudyTriageRating,
 		STUDY_TRIAGE_LABELS,
@@ -43,13 +46,24 @@
 		onRemoveFromSet,
 		originSetId = null,
 		footnotePage = '',
-		onSaved,
+		onPatch,
+		onSourceUsed,
+		onNotesChanged,
 		notes = [],
 		readingNow = false,
 		onReadingNow,
 		studyId,
 		excerpts = []
 	}: {
+		/**
+		 * Apply a saved change to this card in place ([412]): gut feel, usage,
+		 * research group, notes text. The page never reloads for these.
+		 */
+		onPatch?: (sourceId: string, patch: StudySourcePatch) => void;
+		/** Cite / Footnote / Short marked it cited, or a note made it consulted. */
+		onSourceUsed?: (sourceId: string, reason: 'note' | 'cite') => void;
+		/** A note or quote entry on this source changed: refresh the notes list. */
+		onNotesChanged?: () => void | Promise<void>;
 		source: PaperSourceView;
 		/** Live research groups — when non-empty, owners get a group selector. */
 		groups?: PaperGroupView[];
@@ -61,7 +75,6 @@
 		onCopied?: (message: string) => void;
 		onRemove?: (source: PaperSourceView) => void;
 		onRemoveFromSet?: (source: PaperSourceView, setId: string) => void;
-		onSaved?: () => void | Promise<void>;
 		notes?: StudyNoteView[];
 		readingNow?: boolean;
 		onReadingNow?: () => void;
@@ -96,7 +109,6 @@
 	});
 	let groupFormEl = $state<HTMLFormElement | null>(null);
 	let groupPending = $state(false);
-	let usagePending = $state(false);
 
 	const pageOpts = $derived({ page: page.trim() || undefined });
 
@@ -130,9 +142,30 @@
 		}
 	}
 
+	function failureMessage(result: ActionResult, fallback: string): string {
+		if (result.type === 'failure') {
+			return (result.data as { message?: string } | undefined)?.message ?? fallback;
+		}
+		if (result.type === 'error') return result.error instanceof Error ? result.error.message : fallback;
+		if (result.type === 'redirect') return 'Signed out? Reload the page and sign in again.';
+		return fallback;
+	}
+
+	/*
+	 * Every card action below saves in place ([412]). None calls update() or
+	 * invalidates the page: that re-ran the whole paper/sermon load, flashed the
+	 * streamed Commentaries and Systematic theologies sections back to
+	 * "Loading…", clamped the <main> scroll, and re-sorted the list. Instead the
+	 * card is patched (optimistically where a revert is easy) and a failure
+	 * reverts the patch and shows a toast. Without JS the forms still post.
+	 */
 	const citedEnhance: SubmitFunction = () => {
 		return async ({ result }) => {
-			if (result.type === 'success') await onSaved?.();
+			if (result.type === 'success') {
+				onSourceUsed?.(source.sourceId, 'cite');
+				return;
+			}
+			onCopied?.(failureMessage(result, 'Could not mark the source cited'));
 		};
 	};
 
@@ -153,16 +186,30 @@
 		notesSheetOpen = true;
 	}
 
-	async function notesClosed(saved: boolean) {
-		if (saved) await onSaved?.();
+	function notesClosed(saved: boolean) {
+		// The sheet already saved; show the text on the card without a reload.
+		if (saved && savedNotes) onPatch?.(source.sourceId, { notes: savedNotes.value });
 	}
 
-	const groupEnhance: SubmitFunction = () => {
+	/**
+	 * Group change: the select shows the new group at once and the card stays
+	 * where it is, so the list does not jump; it files under the new group the
+	 * next time the list loads or is re-sorted.
+	 */
+	const groupEnhance: SubmitFunction = ({ formData }) => {
+		const previous = source.groupId;
+		const next = String(formData.get('group_id') ?? '') || null;
+		onPatch?.(source.sourceId, { groupId: next });
 		groupPending = true;
-		return async ({ result, update }) => {
+		return async ({ result }) => {
 			groupPending = false;
-			await update({ navigate: false, reset: false });
-			if (result.type === 'success') await onSaved?.();
+			if (result.type === 'success') {
+				const name = next ? (groups.find((g) => g.id === next)?.name ?? 'group') : 'Ungrouped';
+				onCopied?.(`Moved to ${name}`);
+				return;
+			}
+			onPatch?.(source.sourceId, { groupId: previous });
+			onCopied?.(failureMessage(result, 'Could not change the group'));
 		};
 	};
 
@@ -175,46 +222,36 @@
 	let moreOpen = $state(false);
 	const moreId = $derived(`source-more-${source.sourceId}`);
 
-	/** Gut-feel triage ([411]): optimistic until the page data catches up. */
-	let triageOverride = $state<{ value: StudyTriageRating | null } | null>(null);
+	/**
+	 * Gut-feel triage ([411]), in place ([412]): the chip changes at once, the
+	 * card keeps its position (Gut feel re-sorts on the next load or when the
+	 * sort is tapped), and a failed save reverts. A sequence counter ignores
+	 * responses from earlier taps.
+	 */
+	const triage = $derived<StudyTriageRating | null>(source.triageRating ?? null);
 	let triageSeq = 0;
-	const triage = $derived(
-		triageOverride ? triageOverride.value : (source.triageRating ?? null)
-	);
-	$effect(() => {
-		const server = source.triageRating ?? null;
-		untrack(() => {
-			if (triageOverride && triageOverride.value === server) triageOverride = null;
-		});
-	});
 
 	const triageEnhance: SubmitFunction = ({ formData }) => {
+		const previous = triage;
 		const next = parseStudyTriageRating(String(formData.get('triage_rating') ?? ''));
-		triageOverride = { value: next };
+		onPatch?.(source.sourceId, { triageRating: next });
 		const seq = ++triageSeq;
 		return async ({ result }) => {
-			if (seq !== triageSeq) return;
-			if (result.type === 'success') {
-				await onSaved?.();
-				return;
-			}
-			triageOverride = null;
-			const message =
-				result.type === 'failure'
-					? ((result.data as { message?: string } | undefined)?.message ?? 'Could not save rating')
-					: result.type === 'error'
-						? (result.error instanceof Error ? result.error.message : 'Could not save rating')
-						: 'Could not save rating';
-			onCopied?.(message);
+			if (seq !== triageSeq || result.type === 'success') return;
+			onPatch?.(source.sourceId, { triageRating: previous });
+			onCopied?.(failureMessage(result, 'Could not save rating'));
 		};
 	};
 
-	const usageEnhance: SubmitFunction = () => {
-		usagePending = true;
-		return async ({ result, update }) => {
-			usagePending = false;
-			await update({ navigate: false, reset: false });
-			if (result.type === 'success') await onSaved?.();
+	let usageSeq = 0;
+	const usageEnhance: SubmitFunction = ({ formData }) => {
+		const previous = source.usage;
+		onPatch?.(source.sourceId, { usage: parseStudyUsage(String(formData.get('usage') ?? '')) });
+		const seq = ++usageSeq;
+		return async ({ result }) => {
+			if (seq !== usageSeq || result.type === 'success') return;
+			onPatch?.(source.sourceId, { usage: previous });
+			onCopied?.(failureMessage(result, 'Could not change usage'));
 		};
 	};
 </script>
@@ -225,6 +262,7 @@
 		? 'border-dashed bg-muted/20 opacity-60 focus-within:opacity-100 hover:opacity-100'
 		: ''}"
 	data-triage={triage ?? 'unrated'}
+	{...{ [SCROLL_ANCHOR_ATTR]: '' }}
 >
 	<div class="flex items-start justify-between gap-2">
 		<div class="min-w-0 flex-1">
@@ -271,8 +309,7 @@
 						<input type="hidden" name="usage" value={nextStudyUsage(source.usage)} />
 						<button
 							type="submit"
-							class="rounded-full border border-border px-2 py-0.5 text-[10px] font-medium uppercase tracking-wide text-muted-foreground hover:bg-muted/70 hover:text-foreground disabled:opacity-50"
-							disabled={usagePending}
+							class="rounded-full border border-border px-2 py-0.5 text-[10px] font-medium uppercase tracking-wide text-muted-foreground hover:bg-muted/70 hover:text-foreground"
 							aria-label={`Usage ${STUDY_USAGE_LABELS[source.usage]}. Next: ${STUDY_USAGE_LABELS[nextStudyUsage(source.usage)]}`}
 						>
 							{STUDY_USAGE_LABELS[source.usage]}
@@ -477,7 +514,8 @@
 		{excerpts}
 		{isOwner}
 		onCopy={(formatted, label) => copy(formatted, label, true)}
-		{onSaved}
+		onSaved={onNotesChanged}
+		{onSourceUsed}
 	/>
 
 	<form method="POST" action="?/markSourceCited" use:enhance={citedEnhance} bind:this={citeFormEl} class="hidden">
@@ -500,8 +538,9 @@
 						{source}
 						{isOwner}
 						showSource={false}
-						onChanged={onSaved}
-						onCopied={onCopied}
+						onChanged={onNotesChanged}
+						{onCopied}
+						{onSourceUsed}
 					/>
 				{/each}
 			</ul>

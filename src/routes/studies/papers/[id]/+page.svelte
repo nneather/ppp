@@ -8,6 +8,9 @@
 	import PaperFormSheet from '#lib/components/paper-form-sheet.svelte';
 	import StudyNotesPanel from '#lib/components/study-notes-panel.svelte';
 	import StudySourcesPanel from '#lib/components/study-sources-panel.svelte';
+	import SectionCard from '#lib/components/section-card.svelte';
+	import { createStudyLive } from '#lib/studies/study-live.svelte.ts';
+	import { keepScrollAnchored } from '#lib/ui/scroll-anchor.ts';
 	import ConfirmDialog from '#lib/components/confirm-dialog.svelte';
 	import OverflowMenu from '#lib/components/overflow-menu.svelte';
 	import HotkeyLabel from '#lib/components/hotkey-label.svelte';
@@ -51,7 +54,14 @@
 	let deletePaperFormEl = $state<HTMLFormElement | null>(null);
 	let statusFormEl = $state<HTMLFormElement | null>(null);
 
-	const sources = $derived(data.sources);
+	/** Sources and notes with in-place card updates; no page reload for taps ([412]). */
+	const live = createStudyLive({
+		sources: () => data.sources,
+		notes: () => data.notes,
+		parentKind: () => 'paper',
+		parentId: () => data.paper.id,
+		invalidateKey: () => paperKey
+	});
 	const paperStatus = $derived(statusOverride ?? data.paper.status);
 	const displayLead = $derived(paperDisplayLead(data.paper));
 
@@ -68,7 +78,7 @@
 	});
 
 	async function refresh() {
-		await invalidate(paperKey);
+		await keepScrollAnchored(() => invalidate(paperKey));
 	}
 
 	const effectiveDue = $derived(data.paper.assignment_due_date ?? data.paper.due_date);
@@ -201,30 +211,30 @@
 	{/if}
 
 	{#if data.paper.notes}
-		<div class="mt-4 rounded-lg border border-border bg-muted/30 px-3 py-2.5">
-			<h2 class="text-base font-semibold">Paper notes</h2>
-			<p class="mt-1 text-sm whitespace-pre-wrap">{data.paper.notes}</p>
-		</div>
+		<SectionCard
+			title="Paper notes"
+			id={`paper-notes-${data.paper.id}`}
+			storageKey="ppp.studies.section.study-notes-text"
+		>
+			<p class="text-sm whitespace-pre-wrap wrap-anywhere">{data.paper.notes}</p>
+		</SectionCard>
 	{/if}
 
 	<StudyNotesPanel
 		parentKind="paper"
 		parentId={data.paper.id}
-		sources={sources}
-		notes={data.notes}
+		{live}
 		isOwner={data.isOwner}
 		{primaryBibleBook}
 		bind:readingSourceId
-		invalidateKey={paperKey}
 		form={f}
-		onChanged={refresh}
 	/>
 
 	<StudySourcesPanel
 		parentKind="paper"
 		parentId={data.paper.id}
 		passageDisplay={data.paper.passage_display}
-		sources={sources}
+		{live}
 		orphanSources={data.orphanSources}
 		groups={data.groups}
 		setNames={data.setNames}
@@ -238,10 +248,8 @@
 		systematicsQueries={data.systematicsQueries}
 		topical={data.paper.topical}
 		commentaryShelves={data.commentaryShelves}
-		notes={data.notes}
 		{readingSourceId}
 		onReadingNow={(sourceId) => (readingSourceId = sourceId)}
-		invalidateKey={paperKey}
 		form={f}
 	/>
 </div>

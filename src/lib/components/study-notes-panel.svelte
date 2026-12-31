@@ -5,7 +5,8 @@
 	import StudyAddSourceSheet from '#lib/components/study-add-source-sheet.svelte';
 	import StudyNoteRow from '#lib/components/study-note-row.svelte';
 	import StudyVoiceRecord from '#lib/components/study-voice-record.svelte';
-	import SectionHeader from '#lib/components/section-header.svelte';
+	import SectionCard from '#lib/components/section-card.svelte';
+	import type { StudyLive } from '#lib/studies/study-live.svelte.ts';
 	import { Button } from '#lib/components/ui/button/index.ts';
 	import { cn } from '#lib/utils.ts';
 	import ChevronRight from '@lucide/svelte/icons/chevron-right';
@@ -16,6 +17,7 @@
 		type InterpretedNote
 	} from '#lib/studies/note-capture.ts';
 	import { paperSourceTitle, type PaperSourceView } from '#lib/studies/paper-sources.ts';
+
 	import { formatStudyNotesCopy } from '#lib/studies/notes-copy.ts';
 	import { mergeTranscript, sanitizeVoiceKeywords } from '#lib/studies/voice-capture.ts';
 	import { loadReadingNow, readingNowPage, saveReadingNow } from '#lib/studies/reading-now.ts';
@@ -28,26 +30,27 @@
 	let {
 		parentKind,
 		parentId,
-		sources,
-		notes,
+		live,
 		isOwner,
 		primaryBibleBook = null,
 		readingSourceId = $bindable<string | null>(null),
-		invalidateKey: _invalidateKey,
-		form,
-		onChanged
+		form
 	}: {
 		parentKind: 'paper' | 'sermon';
 		parentId: string;
-		sources: PaperSourceView[];
-		notes: StudyNoteView[];
+		/** Loaded sources and notes with in-place updates ([412]). */
+		live: StudyLive;
 		isOwner: boolean;
 		primaryBibleBook?: string | null;
 		readingSourceId?: string | null;
-		invalidateKey: string;
 		form: { kind?: string; message?: string; success?: boolean } | null;
-		onChanged?: () => void | Promise<void>;
 	} = $props();
+
+	const sources = $derived(live.sources);
+	const notes = $derived(live.notes);
+	/** Note edits and captures refresh only the notes, in place ([412]). */
+	const onChanged = () => live.refreshNotes();
+	let captureError = $state<string | null>(null);
 
 	let line = $state('');
 	let pending = $state(false);
@@ -73,8 +76,10 @@
 	const captureSources = $derived(sources.flatMap((source) => captureSourcesFromView(source)));
 	const sticky = $derived(captureSources.find((source) => source.sourceId === readingSourceId) ?? null);
 	const prefilledPage = $derived(readingNowPage({ sourceId: readingSourceId, pages }, readingSourceId));
+	// `form` covers the no-JS post; `captureError` the enhanced one.
 	const errorMessage = $derived(
-		form && form.success !== true && form.kind === 'createStudyNote' ? (form.message ?? null) : null
+		captureError ??
+			(form && form.success !== true && form.kind === 'createStudyNote' ? (form.message ?? null) : null)
 	);
 	const voiceKeywords = $derived(
 		sanitizeVoiceKeywords([
@@ -159,18 +164,27 @@
 		submitLine();
 	}
 
-	const onSubmit: SubmitFunction = () => {
+	const onSubmit: SubmitFunction = ({ formData }) => {
+		const savedSourceId = String(formData.get('source_id') ?? '');
 		pending = true;
-		return async ({ result, update }) => {
+		captureError = null;
+		return async ({ result }) => {
 			pending = false;
-			await update({ navigate: false, reset: false, refreshAll: false });
 			if (result.type === 'success') {
 				line = '';
 				ambiguity = null;
 				// The list is folded by default; say the note landed.
 				if (!listOpen) flash('Note saved');
-				await onChanged?.();
+				if (savedSourceId) live.markSourceUsed(savedSourceId, 'note');
+				await onChanged();
+				return;
 			}
+			captureError =
+				result.type === 'failure'
+					? ((result.data as { message?: string } | undefined)?.message ?? 'Could not save the note.')
+					: result.type === 'error'
+						? (result.error instanceof Error ? result.error.message : 'Could not save the note.')
+						: 'Signed out? The note was not saved.';
 		};
 	};
 
@@ -186,7 +200,6 @@
 	const summary = $derived(
 		quoteCount > 0 ? studyNotesSummary({ plain: split.plain.length, quotes: quoteCount }) : null
 	);
-	const listId = $derived(`notes-list-${parentId}`);
 	/** Capture row grows from one line once there is something to say. */
 	const composing = $derived(line.length > 0 || pending);
 
@@ -265,35 +278,39 @@
 	}
 </script>
 
-<section class="mt-6" aria-labelledby={`notes-heading-${parentId}`}>
-	<SectionHeader
-		title="Notes"
-		id={`notes-heading-${parentId}`}
-		count={notes.length > 0 ? notes.length : null}
-		{summary}
-		collapsible={notes.length > 0}
-		bind:open={listOpen}
-		controls={listId}
-		help={{ text: NOTE_HELP, topic: 'Notes', id: helpId }}
-		menu={{
-			label: 'More note actions',
-			items: [
-				{
-					kind: 'checkbox',
-					label: 'Group by verse',
-					checked: groupByVerse,
-					onCheckedChange: (value: boolean) => (groupByVerse = value),
-					hidden: notes.length === 0
-				},
-				{ label: 'Copy notes', onSelect: () => void copyNotes(), hidden: notes.length === 0 },
-				{ label: 'Add a source (DOI, ISBN or title)…', onSelect: () => (addOpen = true), hidden: !isOwner }
-			]
-		}}
-	/>
+<!--
+	Same section card as the rest of the page ([412]). The capture line is the
+	card's always-visible lead row; the list is the collapsible body, closed on
+	every visit ([411]).
+-->
+<SectionCard
+	title="Notes"
+	id={`notes-${parentId}`}
+	class="mt-6"
+	count={notes.length > 0 ? notes.length : null}
+	{summary}
+	collapsible={notes.length > 0}
+	hasBody={notes.length > 0}
+	bind:open={listOpen}
+	help={{ text: NOTE_HELP, topic: 'Notes', id: helpId }}
+	menu={{
+		label: 'More note actions',
+		items: [
+			{
+				kind: 'checkbox',
+				label: 'Group by verse',
+				checked: groupByVerse,
+				onCheckedChange: (value: boolean) => (groupByVerse = value),
+				hidden: notes.length === 0
+			},
+			{ label: 'Copy notes', onSelect: () => void copyNotes(), hidden: notes.length === 0 },
+			{ label: 'Add a source (DOI, ISBN or title)…', onSelect: () => (addOpen = true), hidden: !isOwner }
+		]
+	}}
+>
+	{#snippet lead()}
 	<!-- Always in the DOM so screen readers hear each change. -->
 	<p class="text-xs text-muted-foreground" role="status">{copyToast ?? ''}</p>
-
-	<StudyAddSourceSheet bind:open={addOpen} {parentKind} {parentId} onSaved={onChanged} />
 
 	{#if isOwner}
 		<form method="POST" action="?/createStudyNote" use:enhance={onSubmit} bind:this={formEl} class="mt-1">
@@ -370,10 +387,11 @@
 			{/if}
 		</form>
 	{/if}
+	{/snippet}
 
 	<!-- Empty: the note box placeholder says what to do (docs/ui-guidelines.md). -->
-	{#if notes.length > 0 && listOpen}
-		<div id={listId}>
+	{#if notes.length > 0}
+		<div>
 			{#if groupByVerse}
 				{#each verseGroups as group (group.key)}
 					<h3 class="mt-4 text-sm font-semibold">{group.label}</h3>
@@ -385,8 +403,9 @@
 								source={sourceFor(note.sourceId)}
 								{isOwner}
 								{attachChoices}
-								onChanged={onChanged}
+								{onChanged}
 								onCopied={flash}
+								onSourceUsed={live.markSourceUsed}
 							/>
 						{/each}
 					</ul>
@@ -400,8 +419,9 @@
 							source={sourceFor(note.sourceId)}
 							{isOwner}
 							{attachChoices}
-							onChanged={onChanged}
+							{onChanged}
 							onCopied={flash}
+							onSourceUsed={live.markSourceUsed}
 						/>
 					{/each}
 				</ul>
@@ -442,8 +462,9 @@
 											{isOwner}
 											showSource={false}
 											{attachChoices}
-											onChanged={onChanged}
+											{onChanged}
 											onCopied={flash}
+											onSourceUsed={live.markSourceUsed}
 										/>
 									{/each}
 								</ul>
@@ -454,4 +475,6 @@
 			{/if}
 		</div>
 	{/if}
-</section>
+</SectionCard>
+
+<StudyAddSourceSheet bind:open={addOpen} {parentKind} {parentId} onSaved={() => live.refreshPage()} />

@@ -1,5 +1,15 @@
+<script lang="ts" module>
+	export type SystematicsSort = 'systematic' | 'verse';
+	export const SYSTEMATICS_SORTS = [
+		{ id: 'systematic' as const, label: 'By systematic' },
+		{ id: 'verse' as const, label: 'By verse' }
+	];
+</script>
+
 <script lang="ts">
 	import { browser } from '$app/env';
+	import { untrack } from 'svelte';
+	import SegmentedControl from '#lib/components/segmented-control.svelte';
 	import SystematicPassageCard from '#lib/components/systematic-passage-card.svelte';
 	import type { SystematicSetBlock } from '#lib/library/outline.ts';
 	import {
@@ -19,7 +29,6 @@
 		loadUsingSystematicRefs,
 		saveUsingSystematicRefs
 	} from '#lib/studies/systematics-using.ts';
-	import { cn } from '#lib/utils.js';
 
 	let {
 		blocks,
@@ -28,7 +37,9 @@
 		parentId = null,
 		showDismissed = $bindable(false),
 		dismissedTotal = $bindable(0),
-		externalDismissToggle = false
+		externalDismissToggle = false,
+		sort = $bindable<SystematicsSort>('systematic'),
+		externalSortToggle = false
 	}: {
 		blocks: SystematicSetBlock[];
 		/** Every passage the blocks were loaded for. Deferred cards refetch with these. */
@@ -42,9 +53,12 @@
 		dismissedTotal?: number;
 		/** The parent's ⋯ menu owns Show dismissed; hide the inline toggle. */
 		externalDismissToggle?: boolean;
+		/** By systematic | By verse. Bind it when the parent shows the switch ([412]). */
+		sort?: SystematicsSort;
+		/** The parent's section toolbar shows the sort switch; hide the inline one. */
+		externalSortToggle?: boolean;
 	} = $props();
 
-	let sort = $state<'systematic' | 'verse'>('systematic');
 	let dismissed = $state<Set<string>>(new Set());
 	let using = $state<Set<string>>(new Set());
 	let loadedBlocks = $state<SystematicSetBlock[] | null>(null);
@@ -52,10 +66,30 @@
 
 	const viewBlocks = $derived(loadedBlocks ?? blocks);
 
+	// Reset only when the hits themselves change (another passage), not when a
+	// page refresh hands over an equal array ([412]): keeps By verse and any
+	// pointers already loaded.
+	const blocksKey = $derived(
+		blocks
+			.map((block) => `${block.seriesId ?? block.bookId ?? block.seriesName}:${block.pointerCount}`)
+			.join('|')
+	);
+	let seenBlocksKey: string | null = null;
 	$effect(() => {
-		blocks;
-		loadedBlocks = null;
-		sort = 'systematic';
+		const key = blocksKey;
+		untrack(() => {
+			if (seenBlocksKey !== null && seenBlocksKey !== key) {
+				loadedBlocks = null;
+				sort = 'systematic';
+			}
+			seenBlocksKey = key;
+		});
+	});
+
+	// By verse needs every pointer; deferred sets load once it is chosen.
+	$effect(() => {
+		if (sort !== 'verse' || !viewBlocks.some((block) => block.deferred)) return;
+		untrack(() => void loadPointers(null, true));
 	});
 
 	$effect(() => {
@@ -132,61 +166,38 @@
 		}
 	}
 
-	function chooseSort(next: 'systematic' | 'verse') {
-		sort = next;
-		if (next === 'verse' && viewBlocks.some((block) => block.deferred)) {
-			void loadPointers(null, true);
-		}
-	}
-
 	const dismissedCount = $derived(dismissedSystematicCount(viewBlocks, dismissed));
 	$effect(() => {
 		dismissedTotal = dismissedCount;
 	});
 	const cards = $derived(systematicDisplayCards(viewBlocks, sort, dismissed, showDismissed));
-
-	const sorts = [
-		{ id: 'systematic' as const, label: 'By systematic' },
-		{ id: 'verse' as const, label: 'By verse' }
-	];
 </script>
 
 {#if viewBlocks.length === 0}
 	<p class="text-sm text-muted-foreground">No systematic theology index hits for this passage.</p>
 {:else}
-	<div class="mb-3 flex flex-wrap items-center gap-2">
-		<div
-			class="flex w-fit rounded-lg border border-border bg-muted/40 p-0.5"
-			role="group"
-			aria-label="Sort systematic theologies"
-		>
-			{#each sorts as option (option.id)}
+	{#if !externalSortToggle || (dismissedCount > 0 && !externalDismissToggle)}
+		<div class="mb-3 flex flex-wrap items-center gap-2">
+			{#if !externalSortToggle}
+				<SegmentedControl
+					options={SYSTEMATICS_SORTS}
+					value={sort}
+					label="Sort systematic theologies"
+					onSelect={(next) => (sort = next)}
+				/>
+			{/if}
+			{#if dismissedCount > 0 && !externalDismissToggle}
 				<button
 					type="button"
-					class={cn(
-						'min-h-11 rounded-md px-3 text-xs font-medium transition-colors md:min-h-9',
-						sort === option.id
-							? 'bg-background text-foreground shadow-sm'
-							: 'text-muted-foreground hover:text-foreground'
-					)}
-					aria-pressed={sort === option.id}
-					onclick={() => chooseSort(option.id)}
+					class="min-h-11 rounded-md px-2 text-xs font-medium text-muted-foreground underline-offset-2 hover:text-foreground hover:underline md:min-h-9"
+					aria-pressed={showDismissed}
+					onclick={() => (showDismissed = !showDismissed)}
 				>
-					{option.label}
+					Show dismissed ({dismissedCount})
 				</button>
-			{/each}
+			{/if}
 		</div>
-		{#if dismissedCount > 0 && !externalDismissToggle}
-			<button
-				type="button"
-				class="min-h-9 rounded-md px-2 text-xs font-medium text-muted-foreground underline-offset-2 hover:text-foreground hover:underline"
-				aria-pressed={showDismissed}
-				onclick={() => (showDismissed = !showDismissed)}
-			>
-				Show dismissed ({dismissedCount})
-			</button>
-		{/if}
-	</div>
+	{/if}
 	{#if cards.length === 0}
 		<p class="text-sm text-muted-foreground">All hits dismissed.</p>
 	{:else}

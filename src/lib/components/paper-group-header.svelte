@@ -5,17 +5,13 @@
 	import { Input } from '#lib/components/ui/input/index.ts';
 	import { Label } from '#lib/components/ui/label/index.ts';
 	import * as Dialog from '#lib/components/ui/dialog/index.ts';
+	import SectionHeader from '#lib/components/section-header.svelte';
 	import {
 		paperSourceCatalog,
 		paperSourceTitle,
 		type PaperGroupView,
 		type PaperSourceView
 	} from '#lib/studies/paper-sources.ts';
-	import BookmarkPlus from '@lucide/svelte/icons/bookmark-plus';
-	import ChevronDown from '@lucide/svelte/icons/chevron-down';
-	import ChevronUp from '@lucide/svelte/icons/chevron-up';
-	import Pencil from '@lucide/svelte/icons/pencil';
-	import Trash2 from '@lucide/svelte/icons/trash-2';
 
 	let {
 		group,
@@ -24,10 +20,18 @@
 		isOwner = false,
 		canMoveUp = false,
 		canMoveDown = false,
+		open = true,
+		controls = undefined,
+		onToggle,
 		onMove,
 		onDelete,
 		onSaved
 	}: {
+		/** Whether the group's list is shown; the header is its toggle. */
+		open?: boolean;
+		/** Id of the group's list, for aria-controls. */
+		controls?: string;
+		onToggle?: (open: boolean) => void;
 		group: PaperGroupView;
 		/** Catalog sources in this group — multi-select for Save as set. */
 		sources?: PaperSourceView[];
@@ -126,7 +130,7 @@
 		renamePending = true;
 		return async ({ result, update }) => {
 			renamePending = false;
-			await update({ navigate: false, reset: false });
+			await update({ navigate: false, reset: false, refreshAll: false });
 			if (result.type === 'success') {
 				renaming = false;
 				await onSaved?.();
@@ -139,7 +143,7 @@
 		saveAsSetMessage = null;
 		return async ({ result, update }) => {
 			saveAsSetPending = false;
-			await update({ navigate: false, reset: false });
+			await update({ navigate: false, reset: false, refreshAll: false });
 			if (result.type === 'success') {
 				saveOpen = false;
 				await onSaved?.();
@@ -186,68 +190,29 @@
 		/>
 	</form>
 {:else}
-	<div class="flex items-center justify-between gap-2">
-		<h3 class="min-w-0 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-			<span class="break-words normal-case text-sm font-semibold text-foreground">
-				{group.name}
-			</span>
-			<span class="ml-1 font-normal">({count})</span>
-		</h3>
-		{#if isOwner}
-			<div class="flex shrink-0 items-center gap-0.5">
-				<Button
-					type="button"
-					variant="ghost"
-					size="icon-sm"
-					aria-label="Save group as set"
-					disabled={saveOptions.length === 0}
-					title="Save as set"
-					onclick={openSaveAsSet}
-				>
-					<BookmarkPlus class="size-3.5" />
-				</Button>
-				<Button
-					type="button"
-					variant="ghost"
-					size="icon-sm"
-					aria-label="Move group up"
-					disabled={!canMoveUp}
-					onclick={() => onMove?.(group.id, 'up')}
-				>
-					<ChevronUp class="size-3.5" />
-				</Button>
-				<Button
-					type="button"
-					variant="ghost"
-					size="icon-sm"
-					aria-label="Move group down"
-					disabled={!canMoveDown}
-					onclick={() => onMove?.(group.id, 'down')}
-				>
-					<ChevronDown class="size-3.5" />
-				</Button>
-				<Button
-					type="button"
-					variant="ghost"
-					size="icon-sm"
-					aria-label="Rename group"
-					onclick={startRename}
-				>
-					<Pencil class="size-3.5" />
-				</Button>
-				<Button
-					type="button"
-					variant="ghost"
-					size="icon-sm"
-					class="text-destructive"
-					aria-label="Delete group"
-					onclick={() => onDelete?.(group)}
-				>
-					<Trash2 class="size-3.5" />
-				</Button>
-			</div>
-		{/if}
-	</div>
+	<!-- Same header as every section ([412]); group tools sit in one ⋯ menu. -->
+	<SectionHeader
+		level={3}
+		title={group.name}
+		{count}
+		collapsible
+		bind:open={() => open, (value) => onToggle?.(value)}
+		{controls}
+		toolsWhenClosed
+		menu={isOwner
+			? {
+					label: `More actions for group ${group.name}`,
+					items: [
+						{ label: 'Save as set…', onSelect: openSaveAsSet, disabled: saveOptions.length === 0 },
+						{ label: 'Move up', onSelect: () => onMove?.(group.id, 'up'), disabled: !canMoveUp },
+						{ label: 'Move down', onSelect: () => onMove?.(group.id, 'down'), disabled: !canMoveDown },
+						{ label: 'Rename', onSelect: startRename },
+						{ kind: 'separator' },
+						{ label: 'Delete group…', destructive: true, onSelect: () => onDelete?.(group) }
+					]
+				}
+			: undefined}
+	/>
 {/if}
 
 <Dialog.Root bind:open={saveOpen}>
