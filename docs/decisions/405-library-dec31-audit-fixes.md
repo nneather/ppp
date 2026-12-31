@@ -6,7 +6,7 @@
 
 ## Built
 
-- Migration `20261231140714_library_dec31_audit_fixes.sql` (DML only).
+- Migration `20261231140819_library_dec31_audit_fixes.sql` (DML only).
 - *Dictionary of the Old Testament: Pentateuch* (`9b02d3d2`): 72 article titles set to the form printed in the Articles Index (p. 954). That is 63 older titles stored in capitals (for example "MANNA" → "Manna"), "ḤĒREM" → "Herem" (the index prints *Herem* in italics), and 8 titles stored with "Of" (for example "Genesis, Book Of" → "Genesis, Book of").
 - People: the duplicate "Jerome Murphy-O'Connor" (`746cf31a`, straight apostrophe, created today by the DNTB load) is merged into the existing "Jerome Murphy-O’Connor" (`b5abc4a6`, curly apostrophe, 2026-12-11). Its one essay link, DNTB "Damascus Document (CD and QD)", is re-pointed first. The duplicate is soft-deleted with `merged_into_id` set, as in earlier people-merge migrations.
 - *Dictionary of Paul and His Letters*, 2nd ed. (`c1d69b7a`): the article title "November 15, 2022 9:15 AM In Christ" (p. 476), loaded on 2026-12-11, is corrected to "In Christ". A spreadsheet had turned the heading into a date.
@@ -28,7 +28,7 @@
 
 ## Schema changes
 
-- `20261231140714_library_dec31_audit_fixes.sql` — DML only
+- `20261231140819_library_dec31_audit_fixes.sql` — DML only
 
 ## New components / patterns added
 
