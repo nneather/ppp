@@ -437,7 +437,7 @@
 		const first = (p.first_name ?? '').trim();
 		const middle = (p.middle_name ?? '').trim();
 		const middleInitial = middle ? `${middle.charAt(0)}.` : '';
-		return [first, middleInitial, p.last_name].filter((s) => s.length > 0).join(' ');
+		return [first, middleInitial, p.last_name, (p.suffix ?? '').trim()].filter((s) => s.length > 0).join(' ');
 	}
 
 	let facetPeople = $state<PersonRow[]>([]);
@@ -509,7 +509,7 @@
 			id: p.id,
 			label: personShort(p),
 			sublabel: p.aliases && p.aliases.length > 0 ? p.aliases.join(', ') : null,
-			keywords: [p.last_name, p.first_name ?? '', ...(p.aliases ?? [])].filter(
+			keywords: [p.last_name, p.first_name ?? '', p.suffix ?? '', ...(p.aliases ?? [])].filter(
 				(k) => k.length > 0
 			)
 		}))

@@ -18,6 +18,20 @@ function peopleMap(...rows: PersonRow[]): Map<string, PersonRow> {
 }
 
 describe('authorsLabelForBook', () => {
+	it('keeps generational suffixes stored separately from the surname', () => {
+		const jr = { ...person('p1', 'Ince', 'Irwyn'), middle_name: 'L.', suffix: 'Jr.' };
+		const third = { ...person('p2', 'Witherington', 'Ben'), suffix: 'III' };
+		expect(
+			authorsLabelForBook(
+				[
+					{ person_id: 'p1', sort_order: 0, role: 'author' },
+					{ person_id: 'p2', sort_order: 1, role: 'author' }
+				],
+				peopleMap(jr, third)
+			)
+		).toBe('Irwyn L. Ince Jr., Ben Witherington III');
+	});
+
 	it('returns null when junction is empty', () => {
 		expect(authorsLabelForBook([], peopleMap())).toBeNull();
 	});
