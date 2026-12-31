@@ -50,12 +50,12 @@ Operating guide: [AGENTS.md](AGENTS.md). Cursor rules: [.cursor/rules/](.cursor/
 
 ## Recent decisions (last 5 — full archive in `docs/decisions/`)
 
+- [400 — Library: articles of the *Dictionary of the Old Testament: Historical Books*](docs/decisions/400-library-dec31-dothb-articles.md) (2026-12-31) — 161 articles with authors and pages (156 added, 5 already on file); 47 new people; fixed Pieter W. van der Horst spelling; 0 Gold and Pearls candidates.
 - [396 — Library: articles of the *New Dictionary of Theology: Historical and Systematic*, 2nd ed.](docs/decisions/396-library-dec31-ndt-articles.md) (2026-12-31) — 818 articles with pages, no authors; 1 strong fit added as a Gold and Pearls candidate.
 - [395 — Library: articles of the *Evangelical Dictionary of Theology*, 3rd ed.](docs/decisions/395-library-dec31-edt-articles.md) (2026-12-31) — 1,060 articles with authors, no page numbers; 318 new people; 5 strong fits added as Gold and Pearls candidates.
 - [394 — Library: articles of the *Dictionary of New Testament Background*](docs/decisions/394-library-dec31-dntb-articles.md) (2026-12-31) — 313 articles with authors and pages; 83 new people; 12 strong fits added as Gold and Pearls candidates.
 - [393 — Studies: add DLNT "Pride and Humility" to Gold and Pearls](docs/decisions/393-library-dec31-dlnt-pride-and-humility.md) (2026-12-31) — one additional candidate, at Parker's request.
 - [392 — Library: articles of the *Dictionary of the Later New Testament & Its Developments*](docs/decisions/392-library-dec31-dlnt-articles.md) (2026-12-31) — 232 articles with authors and pages; 65 new people; 9 strong fits added as Gold and Pearls candidates.
-- [391 — Library: set Metzger *The Text of the New Testament* to Oxford University Press](docs/decisions/391-library-dec31-metzger-oup.md) (2026-12-31) — Metzger linked to Oxford University Press, Oxford; ISBN stays NULL.
 
 ---
 
