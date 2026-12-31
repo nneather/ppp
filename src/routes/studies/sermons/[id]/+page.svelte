@@ -6,6 +6,9 @@
 	import SermonFormSheet from '#lib/components/sermon-form-sheet.svelte';
 	import StudyNotesPanel from '#lib/components/study-notes-panel.svelte';
 	import StudySourcesPanel from '#lib/components/study-sources-panel.svelte';
+	import SectionCard from '#lib/components/section-card.svelte';
+	import { createStudyLive } from '#lib/studies/study-live.svelte.ts';
+	import { keepScrollAnchored } from '#lib/ui/scroll-anchor.ts';
 	import ConfirmDialog from '#lib/components/confirm-dialog.svelte';
 	import OverflowMenu from '#lib/components/overflow-menu.svelte';
 	import HotkeyLabel from '#lib/components/hotkey-label.svelte';
@@ -24,6 +27,15 @@
 	const title = $derived(
 		data.sermon.passage_display?.trim() || data.sermon.topic?.trim() || 'Sermon'
 	);
+
+	/** Sources and notes with in-place card updates; no page reload for taps ([414]). */
+	const live = createStudyLive({
+		sources: () => data.sources,
+		notes: () => data.notes,
+		parentKind: () => 'sermon',
+		parentId: () => data.sermon.id,
+		invalidateKey: () => sermonKey
+	});
 
 	let readingSourceId = $state<string | null>(null);
 	const primaryBibleBook = $derived(
@@ -48,7 +60,7 @@
 	});
 
 	async function refresh() {
-		await invalidate(sermonKey);
+		await keepScrollAnchored(() => invalidate(sermonKey));
 	}
 
 	const deleteEnhance: SubmitFunction = () => {
@@ -117,30 +129,30 @@
 	{/if}
 
 	{#if data.sermon.notes}
-		<div class="mt-4 rounded-lg border border-border bg-muted/30 px-3 py-2.5">
-			<h2 class="text-base font-semibold">Sermon notes</h2>
-			<p class="mt-1 text-sm whitespace-pre-wrap">{data.sermon.notes}</p>
-		</div>
+		<SectionCard
+			title="Sermon notes"
+			id={`sermon-notes-${data.sermon.id}`}
+			storageKey="ppp.studies.section.study-notes-text"
+		>
+			<p class="text-sm whitespace-pre-wrap wrap-anywhere">{data.sermon.notes}</p>
+		</SectionCard>
 	{/if}
 
 	<StudyNotesPanel
 		parentKind="sermon"
 		parentId={data.sermon.id}
-		sources={data.sources}
-		notes={data.notes}
+		{live}
 		isOwner={data.isOwner}
 		{primaryBibleBook}
 		bind:readingSourceId
-		invalidateKey={sermonKey}
 		form={f}
-		onChanged={refresh}
 	/>
 
 	<StudySourcesPanel
 		parentKind="sermon"
 		parentId={data.sermon.id}
 		passageDisplay={data.sermon.passage_display}
-		sources={data.sources}
+		{live}
 		orphanSources={data.orphanSources}
 		groups={data.groups}
 		setNames={data.setNames}
@@ -154,10 +166,8 @@
 		systematicsQueries={data.systematicsQueries}
 		topical={data.sermon.topical}
 		commentaryShelves={data.commentaryShelves}
-		notes={data.notes}
 		{readingSourceId}
 		onReadingNow={(sourceId) => (readingSourceId = sourceId)}
-		invalidateKey={sermonKey}
 		form={f}
 	/>
 </div>

@@ -48,7 +48,7 @@
 		pending = true;
 		return async ({ result, update }) => {
 			pending = false;
-			await update({ navigate: false, reset: false });
+			await update({ navigate: false, reset: false, refreshAll: false });
 			if (result.type === 'success') {
 				await onAdded?.();
 			}
@@ -59,7 +59,7 @@
 		pending = true;
 		return async ({ result, update }) => {
 			pending = false;
-			await update({ navigate: false, reset: false });
+			await update({ navigate: false, reset: false, refreshAll: false });
 			if (result.type === 'success') {
 				stubOpen = false;
 				stubTitle = '';

@@ -1,9 +1,6 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
-	import { invalidate } from '$app/navigation';
 	import { page } from '$app/state';
-	import ChevronRightIcon from '@lucide/svelte/icons/chevron-right';
-	import ChevronDownIcon from '@lucide/svelte/icons/chevron-down';
 	import type { SubmitFunction } from '$app/forms';
 	import { onDestroy, onMount, untrack } from 'svelte';
 	import PaperImportDialog from '#lib/components/paper-import-dialog.svelte';
@@ -12,11 +9,16 @@
 	import PaperFindSources from '#lib/components/paper-find-sources.svelte';
 	import PaperGroupHeader from '#lib/components/paper-group-header.svelte';
 	import SermonCommentaries from '#lib/components/sermon-commentaries.svelte';
-	import SystematicsOnPassage from '#lib/components/systematics-on-passage.svelte';
+	import SystematicsOnPassage, {
+		SYSTEMATICS_SORTS,
+		type SystematicsSort
+	} from '#lib/components/systematics-on-passage.svelte';
+	import SectionCard from '#lib/components/section-card.svelte';
 	import SectionHeader from '#lib/components/section-header.svelte';
+	import SegmentedControl from '#lib/components/segmented-control.svelte';
 	import PageHotkey from '#lib/components/page-hotkey.svelte';
 	import type { OverflowItem } from '#lib/components/overflow-menu.svelte';
-	import { persistedOpen } from '#lib/ui/persisted-open.svelte.ts';
+	import { streamed } from '#lib/ui/streamed.svelte.ts';
 	import { cn } from '#lib/utils.ts';
 	import ConfirmDialog from '#lib/components/confirm-dialog.svelte';
 	import type { SystematicSetBlock } from '#lib/library/outline.ts';
@@ -44,13 +46,14 @@
 		compiledBibliographyStartsWithCandidates,
 		includeInCompiledBibliography
 	} from '#lib/studies/source-usage.ts';
+	import type { StudySourceSortMode } from '#lib/studies/source-sort.ts';
 	import {
-		filterStudySources,
-		sortStudySources,
-		type StudySourceSortMode
-	} from '#lib/studies/source-sort.ts';
+		layoutSources,
+		reconcileSourceLayout,
+		type StudySourceLayout
+	} from '#lib/studies/source-live.ts';
+	import type { StudyLive } from '#lib/studies/study-live.svelte.ts';
 	import { copyCitationToClipboard } from '#lib/library/turabian/index.ts';
-	import type { StudyNoteView } from '#lib/studies/study-note.ts';
 	import { excerptsBySource, isQuoteEntry } from '#lib/studies/source-excerpt.ts';
 	import type { BookListRow, EssaySearchHit } from '#lib/types/library.ts';
 	import type { SermonCommentaryShelf } from '#lib/types/sermons.ts';
@@ -62,7 +65,7 @@
 		parentKind,
 		parentId,
 		passageDisplay = null,
-		sources: sourceRows,
+		live,
 		orphanSources,
 		groups,
 		setNames,
@@ -76,16 +79,15 @@
 		systematicsQueries = [],
 		topical = false,
 		commentaryShelves = undefined,
-		notes = [],
 		readingSourceId = null,
 		onReadingNow,
-		invalidateKey,
 		form
 	}: {
 		parentKind: 'paper' | 'sermon';
 		parentId: string;
 		passageDisplay?: string | null;
-		sources: PaperSourceView[];
+		/** Loaded sources and notes with in-place patches ([414]). */
+		live: StudyLive;
 		orphanSources: OrphanPaperSource[];
 		groups: PaperGroupView[];
 		setNames: { id: string; name: string }[];
@@ -100,12 +102,13 @@
 		topical?: boolean;
 		commentaryShelves?: Promise<{ shelves: SermonCommentaryShelf[]; error: string | null }>;
 		systematicsQueries?: SystematicsPassageQuery[];
-		notes?: StudyNoteView[];
 		readingSourceId?: string | null;
 		onReadingNow?: (sourceId: string | null) => void;
-		invalidateKey: string;
 		form: FormShape | null;
 	} = $props();
+
+	const sourceRows = $derived(live.sources);
+	const notes = $derived(live.notes);
 
 	const parentField = $derived(parentKind === 'paper' ? 'paper_id' : 'sermon_id');
 	const noun = $derived(parentKind === 'paper' ? 'paper' : 'sermon');
@@ -288,8 +291,9 @@
 		return null;
 	});
 
+	/** Structural changes (sources added, groups changed): reload in place ([414]). */
 	async function refresh() {
-		await invalidate(invalidateKey);
+		await live.refreshPage();
 	}
 
 	const attachedBookIds = $derived(
@@ -428,21 +432,22 @@
 	const workingCount = $derived(sources.filter((source) => source.usage === 'consulted').length);
 	const citedCount = $derived(sources.filter((source) => source.usage === 'cited').length);
 	const notYetCount = $derived(sources.filter((source) => source.usage === 'candidate').length);
-	let sourcesOpen = $state(true);
-	// Reseed when the study changes. A note added on this visit leaves the list open.
-	$effect(() => {
-		const id = parentId;
-		untrack(() => {
-			sourcesOpen = notes.length === 0;
-		});
-		void id;
-	});
+	const sourcesSummary = $derived(
+		sources.length > 0
+			? `Working ${workingCount} · Cited ${citedCount} · Not yet ${notYetCount}`
+			: null
+	);
+	// First visit: open when the study has no notes yet ([411]); remembered on this device ([414]).
+	let sourcesOpen = $state(untrack(() => live.notes.length === 0));
+
 	// Display order ([411]): author last name then title by default; Gut feel
 	// puts Key → Maybe → unrated → Skip first. Hide Skip is off by default.
 	// Remembered on this device. The bibliography keeps its own Turabian order.
 	const SOURCE_VIEW_STORE_KEY = 'ppp.studies.sources.view';
 	let sortMode = $state<StudySourceSortMode>('author');
 	let hideSkip = $state(false);
+	/** Bumped by a tap on the sort switch, even on the active option, to re-sort. */
+	let relayout = $state(0);
 	onMount(() => {
 		try {
 			const raw = localStorage.getItem(SOURCE_VIEW_STORE_KEY);
@@ -463,6 +468,7 @@
 	}
 	function setSortMode(mode: StudySourceSortMode) {
 		sortMode = mode;
+		relayout += 1;
 		saveSourceView();
 	}
 	function toggleHideSkip() {
@@ -470,10 +476,25 @@
 		saveSourceView();
 	}
 	const skipCount = $derived(sources.filter((source) => source.triageRating === 'skip').length);
-	const visibleSources = $derived(
-		filterStudySources(sortStudySources(sources, sortMode), { hideSkip })
-	);
-	const buckets = $derived(groupPaperSources(visibleSources, groups));
+
+	/*
+	 * Stable layout ([414]): order, group placement, and Hide Skip visibility
+	 * are kept between taps, so marking Key/Skip or changing a group never moves
+	 * a card under your finger. Re-sorted on page load, on a sort or Hide Skip
+	 * change, and when the active sort is tapped again. Added sources are slotted
+	 * in; removed ones drop out. Not reactive state on purpose: only the layout
+	 * inputs below decide when it starts over.
+	 */
+	let layoutMemo: { key: string; layout: StudySourceLayout } | null = null;
+	const layout = $derived.by(() => {
+		const key = `${parentId}|${sortMode}|${hideSkip}|${relayout}`;
+		const previous = layoutMemo && layoutMemo.key === key ? layoutMemo.layout : null;
+		const next = reconcileSourceLayout(previous, sources, sortMode, hideSkip);
+		layoutMemo = { key, layout: next };
+		return next;
+	});
+	const placed = $derived(layoutSources(layout, sources));
+	const buckets = $derived(groupPaperSources(placed, groups));
 
 	// Collapsible sections. Few sources: all open. Many: all closed until
 	// toggled. Choices are remembered per paper/sermon in localStorage.
@@ -511,11 +532,12 @@
 	}
 	const allSectionsOpen = $derived(buckets.every((b) => isSectionOpen(sectionKey(b.group?.id))));
 
+	// Group changes reload the page data once, in place (no second refreshAll from update()).
 	const newGroupEnhance: SubmitFunction = () => {
 		newGroupPending = true;
 		return async ({ result, update }) => {
 			newGroupPending = false;
-			await update({ navigate: false, reset: false });
+			await update({ navigate: false, reset: false, refreshAll: false });
 			if (result.type === 'success') {
 				newGroupOpen = false;
 				newGroupName = '';
@@ -541,7 +563,7 @@
 		deleteGroupPending = true;
 		return async ({ result, update }) => {
 			deleteGroupPending = false;
-			await update({ navigate: false, reset: false });
+			await update({ navigate: false, reset: false, refreshAll: false });
 			if (result.type === 'success') {
 				deleteGroupOpen = false;
 				deleteGroupTarget = null;
@@ -567,13 +589,27 @@
 		reorderPending = true;
 		return async ({ result, update }) => {
 			reorderPending = false;
-			await update({ navigate: false, reset: false });
+			await update({ navigate: false, reset: false, refreshAll: false });
 			if (result.type === 'success') await refresh();
 		};
 	};
-	// Option B (373/374): research sections start closed; open state is remembered on this device.
-	const commentariesOpen = persistedOpen('ppp.studies.section.commentaries', false);
-	const systematicsOpen = persistedOpen('ppp.studies.section.systematics', false);
+
+	// Streamed sections keep their last value through a reload, so they never
+	// collapse back to "Loading…" and push the page around ([414]).
+	const commentaryState = streamed(
+		() => commentaryShelves,
+		() => parentId
+	);
+	const systematicsState = streamed(
+		() => systematics,
+		() => parentId
+	);
+	let systematicsSort = $state<SystematicsSort>('systematic');
+	const commentariesCardId = $derived(`commentaries-${parentId}`);
+	const systematicsCardId = $derived(`systematics-${parentId}`);
+	const commentaryResult = $derived(commentaryState.value);
+	const systematicBlocks = $derived(systematicsState.value ?? []);
+
 	let commentaryShowDismissed = $state(false);
 	let commentaryConcealed = $state(0);
 	let systematicsShowDismissed = $state(false);
@@ -582,7 +618,7 @@
 	const COMMENTARY_HELP = 'Same shelf as By book. Open a Bible book and Attach a volume to add it as a source. Dismissed volumes stay hidden until you choose Show dismissed in the ⋯ menu.';
 	const COMMENTARY_HELP_TOPICAL = 'Add a Bible book, then attach the commentaries that apply.';
 	const SYSTEMATICS_HELP = 'Index hits for every passage on this study, with the verse each one covers. Attach marks the hits you are using. By verse regroups them in reading order.';
-	const BIBLIOGRAPHY_HELP = 'Copy bibliography and Download .docx (in the ⋯ menu) use consulted and cited sources. When every source is still a candidate, those are included until you turn off Include candidates. Section by group turns each research group into a heading. Unsigned reference articles stay out.';
+	const BIBLIOGRAPHY_HELP = 'Copy bibliography and Download .docx (in the ⋯ menu) use consulted and cited sources. When every source is still a candidate, those are included until you turn off Include candidates. Section by group turns each research group into a heading. Unsigned reference articles stay out. Key / Maybe / Skip and group changes keep each card in place; tap the active sort again to re-sort.';
 
 	function commentarySummary(shelves: SermonCommentaryShelf[]): string | null {
 		if (shelves.length === 0) return topical ? 'Add a Bible book' : null;
@@ -642,6 +678,11 @@
 		}
 	]);
 
+	const showSourcesToolbar = $derived(sources.length > 1 || skipCount > 0);
+	const SOURCE_SORTS = [
+		{ id: 'author' as const, label: 'Author A–Z' },
+		{ id: 'triage' as const, label: 'Gut feel' }
+	];
 </script>
 
 {#if actionError}
@@ -649,160 +690,164 @@
 {/if}
 
 {#snippet commentariesSection()}
-	{#if parentKind === 'paper' && commentaryShelves}
-		<!-- Papers: one closed row. Shelves per Bible book open inside it. -->
-		{#await commentaryShelves}
-			<div
-				class="mt-4 flex items-center gap-2 rounded-lg border border-border bg-card px-4 py-3 text-sm"
-			>
-				<ChevronRightIcon class="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
-				<span class="font-medium">Commentaries</span>
-				<span class="text-xs text-muted-foreground">Loading…</span>
-			</div>
-		{:then result}
-			{#if result.error}
-				<p class="mt-4 text-sm text-destructive" role="alert">{result.error}</p>
-			{:else if result.shelves.length > 0 || topical}
-				{@const total = result.shelves.reduce((n, shelf) => n + shelf.commentaries.length, 0)}
-				<details class="group mt-4 rounded-lg border border-border bg-card">
-					<summary
-						class="flex cursor-pointer list-none items-center gap-2 px-4 py-3 [&::-webkit-details-marker]:hidden"
-					>
-						<ChevronRightIcon
-							class="size-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-90"
-							aria-hidden="true"
-						/>
-						<span class="text-sm font-medium">Commentaries</span>
-						<span class="min-w-0 flex-1 truncate text-xs text-muted-foreground">
-							{result.shelves.map((shelf) => shelf.bibleBook).join(' · ')}
-						</span>
-						<span class="shrink-0 text-xs text-muted-foreground tabular-nums">{total}</span>
-					</summary>
-					<div class="border-t border-border px-3 py-3">
-						<SermonCommentaries
-							compact
-							shelves={result.shelves}
-							mode={topical ? 'add' : 'passage'}
-							{parentField}
-							{parentId}
-							{isOwner}
-							{attachedBookIds}
-							{attachedEssayIds}
-							onAttached={refresh}
-						/>
-					</div>
-				</details>
-			{/if}
-		{:catch}
-			<p class="mt-4 text-sm text-destructive">Could not load commentaries.</p>
-		{/await}
-	{:else if parentKind === 'sermon' && commentaryShelves}
-		<section class="mt-4" aria-labelledby={`commentaries-heading-${parentId}`}>
-			{#await commentaryShelves}
-				<SectionHeader title="Commentaries" id={`commentaries-heading-${parentId}`} summary="Loading…" />
-			{:then result}
-				{#if result.error}
-					<SectionHeader title="Commentaries" id={`commentaries-heading-${parentId}`} />
-					<p class="mt-2 text-sm text-destructive" role="alert">{result.error}</p>
-				{:else}
-					<SectionHeader
-						title="Commentaries"
-						id={`commentaries-heading-${parentId}`}
-						collapsible
-						bind:open={() => commentariesOpen.open, (value) => (commentariesOpen.open = value)}
-						controls={`commentaries-body-${parentId}`}
-						summary={commentarySummary(result.shelves)}
-						help={{ text: topical ? COMMENTARY_HELP_TOPICAL : COMMENTARY_HELP }}
-						menu={{
-							label: 'More commentary actions',
-							items: [
-								{
-									kind: 'checkbox',
-									label: `Show dismissed (${commentaryConcealed})`,
-									checked: commentaryShowDismissed,
-									onCheckedChange: (value: boolean) => (commentaryShowDismissed = value),
-									hidden: commentaryConcealed === 0 && !commentaryShowDismissed
-								}
-							]
-						}}
-					/>
-					{#if commentariesOpen.open}
-						<div id={`commentaries-body-${parentId}`} class="mt-2">
-							<SermonCommentaries
-								compact
-								openWhenSingle
-								externalDismissToggle
-								bind:showDismissed={commentaryShowDismissed}
-								bind:concealed={commentaryConcealed}
-								shelves={result.shelves}
-								mode={topical ? 'add' : 'passage'}
-								{parentField}
-								{parentId}
-								{isOwner}
-								{attachedBookIds}
-								{attachedEssayIds}
-								onAttached={refresh}
-							/>
-						</div>
-					{/if}
-				{/if}
-			{:catch}
-				<SectionHeader title="Commentaries" id={`commentaries-heading-${parentId}`} />
+	{#if commentaryShelves}
+		{#if commentaryState.pending}
+			<SectionCard title="Commentaries" id={commentariesCardId} collapsible={false} summary="Loading…" />
+		{:else if commentaryState.failed}
+			<SectionCard title="Commentaries" id={commentariesCardId} collapsible={false}>
 				<p class="text-sm text-destructive" role="alert">Could not load commentaries.</p>
-			{/await}
-		</section>
+			</SectionCard>
+		{:else if commentaryResult}
+			{#if commentaryResult.error}
+				<SectionCard title="Commentaries" id={commentariesCardId} collapsible={false}>
+					<p class="text-sm text-destructive" role="alert">{commentaryResult.error}</p>
+				</SectionCard>
+			{:else if parentKind === 'sermon' || commentaryResult.shelves.length > 0 || topical}
+				<!-- Option B (373/374): starts closed; open state remembered on this device. -->
+				<SectionCard
+					title="Commentaries"
+					id={commentariesCardId}
+					storageKey="ppp.studies.section.commentaries"
+					defaultOpen={false}
+					summary={commentarySummary(commentaryResult.shelves)}
+					help={{ text: topical ? COMMENTARY_HELP_TOPICAL : COMMENTARY_HELP }}
+					menu={{
+						label: 'More commentary actions',
+						items: [
+							{
+								kind: 'checkbox',
+								label: `Show dismissed (${commentaryConcealed})`,
+								checked: commentaryShowDismissed,
+								onCheckedChange: (value: boolean) => (commentaryShowDismissed = value),
+								hidden: commentaryConcealed === 0 && !commentaryShowDismissed
+							}
+						]
+					}}
+				>
+					<SermonCommentaries
+						compact
+						openWhenSingle
+						externalDismissToggle
+						bind:showDismissed={commentaryShowDismissed}
+						bind:concealed={commentaryConcealed}
+						shelves={commentaryResult.shelves}
+						mode={topical ? 'add' : 'passage'}
+						{parentField}
+						{parentId}
+						{isOwner}
+						{attachedBookIds}
+						{attachedEssayIds}
+						onAttached={refresh}
+					/>
+				</SectionCard>
+			{/if}
+		{/if}
 	{/if}
+{/snippet}
+
+{#snippet systematicsToolbar()}
+	<SegmentedControl
+		options={SYSTEMATICS_SORTS}
+		value={systematicsSort}
+		label="Sort systematic theologies"
+		onSelect={(next) => (systematicsSort = next)}
+	/>
 {/snippet}
 
 {#snippet systematicsSection()}
 	{#if systematicsQueries.length > 0}
-		{#await systematics}
-			<section class="mt-4">
-				<SectionHeader title="Systematic theologies" summary="Loading…" />
-			</section>
-		{:then blocks}
-			{#if blocks.length > 0}
-				<section class="mt-4" aria-labelledby={`systematics-heading-${parentId}`}>
-					<SectionHeader
-						title="Systematic theologies"
-						id={`systematics-heading-${parentId}`}
-						collapsible
-						bind:open={() => systematicsOpen.open, (value) => (systematicsOpen.open = value)}
-						controls={`systematics-body-${parentId}`}
-						summary={systematicsSummary(blocks)}
-						help={{ text: SYSTEMATICS_HELP }}
-						menu={{
-							label: 'More systematic theology actions',
-							items: [
-								{
-									kind: 'checkbox',
-									label: `Show dismissed (${systematicsDismissed})`,
-									checked: systematicsShowDismissed,
-									onCheckedChange: (value: boolean) => (systematicsShowDismissed = value),
-									hidden: systematicsDismissed === 0 && !systematicsShowDismissed
-								}
-							]
-						}}
-					/>
-					{#if systematicsOpen.open}
-						<div id={`systematics-body-${parentId}`} class="mt-2">
-							<SystematicsOnPassage
-								{blocks}
-								passages={systematicsQueries}
-								{parentField}
-								{parentId}
-								externalDismissToggle
-								bind:showDismissed={systematicsShowDismissed}
-								bind:dismissedTotal={systematicsDismissed}
-							/>
-						</div>
-					{/if}
-				</section>
-			{/if}
-		{:catch}
-			<p class="mt-8 text-sm text-destructive" role="alert">Could not load systematic theologies.</p>
-		{/await}
+		{#if systematicsState.pending}
+			<SectionCard title="Systematic theologies" id={systematicsCardId} collapsible={false} summary="Loading…" />
+		{:else if systematicsState.failed}
+			<SectionCard title="Systematic theologies" id={systematicsCardId} collapsible={false}>
+				<p class="text-sm text-destructive" role="alert">Could not load systematic theologies.</p>
+			</SectionCard>
+		{:else if systematicBlocks.length > 0}
+			<SectionCard
+				title="Systematic theologies"
+				id={systematicsCardId}
+				storageKey="ppp.studies.section.systematics"
+				defaultOpen={false}
+				summary={systematicsSummary(systematicBlocks)}
+				help={{ text: SYSTEMATICS_HELP }}
+				menu={{
+					label: 'More systematic theology actions',
+					items: [
+						{
+							kind: 'checkbox',
+							label: `Show dismissed (${systematicsDismissed})`,
+							checked: systematicsShowDismissed,
+							onCheckedChange: (value: boolean) => (systematicsShowDismissed = value),
+							hidden: systematicsDismissed === 0 && !systematicsShowDismissed
+						}
+					]
+				}}
+				toolbar={systematicsToolbar}
+			>
+				<SystematicsOnPassage
+					blocks={systematicBlocks}
+					passages={systematicsQueries}
+					{parentField}
+					{parentId}
+					externalDismissToggle
+					externalSortToggle
+					bind:sort={systematicsSort}
+					bind:showDismissed={systematicsShowDismissed}
+					bind:dismissedTotal={systematicsDismissed}
+				/>
+			</SectionCard>
+		{/if}
 	{/if}
+{/snippet}
+
+{#snippet sourcesActions()}
+	{#if isOwner && parentKind === 'paper'}
+		<PaperFindSources paperId={parentId} {attachedBookIds} {attachedEssayIds} onAdded={refresh} />
+	{/if}
+{/snippet}
+
+{#snippet sourcesToolbar()}
+	<SegmentedControl
+		options={SOURCE_SORTS}
+		value={sortMode}
+		label="Sort sources"
+		onSelect={setSortMode}
+	/>
+	<button
+		type="button"
+		class={cn(
+			'min-h-11 rounded-lg border px-3 text-xs font-medium transition-colors motion-reduce:transition-none md:min-h-9',
+			hideSkip
+				? 'border-foreground text-foreground'
+				: 'border-border text-muted-foreground hover:bg-muted/70 hover:text-foreground'
+		)}
+		aria-pressed={hideSkip}
+		onclick={toggleHideSkip}
+	>
+		Hide Skip{skipCount > 0 ? ` (${skipCount})` : ''}
+	</button>
+{/snippet}
+
+{#snippet sourceRow(source: PaperSourceView)}
+	<PaperSourceRow
+		{source}
+		{groups}
+		{isOwner}
+		onCopied={flashCopyToast}
+		onRemove={removeFromStudy}
+		onRemoveFromSet={removeFromSet}
+		originSetId={source.kind === 'article' ? null : originSetId(source)}
+		footnotePage={source.kind === 'book' ? (footnotePages[source.citation.id] ?? '') : ''}
+		onPatch={live.patchSource}
+		onSourceUsed={live.markSourceUsed}
+		onNotesChanged={live.refreshNotes}
+		notes={notes.filter((note) => note.sourceId === source.sourceId && !isQuoteEntry(note))}
+		excerpts={excerptsForSource.get(source.sourceId) ?? []}
+		readingNow={readingSourceId === source.sourceId}
+		onReadingNow={() =>
+			onReadingNow?.(readingSourceId === source.sourceId ? null : source.sourceId)}
+		studyId={parentId}
+	/>
 {/snippet}
 
 {#if !topical}
@@ -813,152 +858,64 @@
 	{@render commentariesSection()}
 {/if}
 
-<section class="mt-8" aria-labelledby={`sources-heading-${parentId}`}>
-	<SectionHeader
-		title="Sources"
-		id={`sources-heading-${parentId}`}
-		count={totalSourceCount}
-		help={{ text: BIBLIOGRAPHY_HELP, topic: 'Sources and bibliography' }}
-		menu={{ label: 'More source actions', items: sourcesMenu }}
-	>
-		{#snippet actions()}
-			{#if isOwner && parentKind === 'paper'}
-				<PaperFindSources paperId={parentId} {attachedBookIds} {attachedEssayIds} onAdded={refresh} />
-			{/if}
-		{/snippet}
-	</SectionHeader>
-	<!-- Copy bibliography lives in the ⋯ menu; keep its chord working while the menu is closed. -->
-	<PageHotkey hotkey="b" disabled={bibliographyEmpty} onTrigger={() => void copyCompiledBibliography()} />
-
-	{#if notes.length > 0}
-		<button
-			type="button"
-			class="mt-2 inline-flex min-h-11 items-center gap-1.5 rounded-md text-sm text-muted-foreground hover:text-foreground md:min-h-9"
-			aria-expanded={sourcesOpen}
-			onclick={() => (sourcesOpen = !sourcesOpen)}
-		>
-			<ChevronRightIcon
-				class={cn('size-4 transition-transform motion-reduce:transition-none', sourcesOpen && 'rotate-90')}
-				aria-hidden="true"
-			/>
-			Source list
-			<span class="text-foreground">
-				· Working {workingCount} · Cited {citedCount} · Not yet {notYetCount}
-			</span>
-		</button>
-	{/if}
-
-	{#if sourcesOpen}
+<SectionCard
+	title="Sources"
+	id={`sources-${parentId}`}
+	count={totalSourceCount}
+	summary={sourcesSummary}
+	bind:open={sourcesOpen}
+	storageKey="ppp.studies.section.sources"
+	toolsWhenClosed
+	help={{ text: BIBLIOGRAPHY_HELP, topic: 'Sources and bibliography' }}
+	menu={{ label: 'More source actions', items: sourcesMenu }}
+	actions={sourcesActions}
+	toolbar={showSourcesToolbar ? sourcesToolbar : undefined}
+>
 	{#if isOwner}
-		<div class="mt-4">
-			<PaperAddSourcePanel
-				paperId={parentId}
-				{parentField}
-				query={srcQ}
-				{bookHits}
-				{essayHits}
-				{attachedBookIds}
-				{attachedEssayIds}
-				onAdded={refresh}
-			/>
-		</div>
-		<div class="mt-3">
-			{#if newGroupOpen}
-				<form
-					method="POST"
-					action="?/createPaperGroup"
-					use:enhance={newGroupEnhance}
-					class="flex flex-wrap items-center gap-2"
-				>
-					<input type="hidden" name={parentField} value={parentId} />
-					<Input
-						type="text"
-						name="name"
-						bind:value={newGroupName}
-						required
-						placeholder="Group name — e.g. Primary sources"
-						aria-label="New group name"
-						class="h-8 w-full max-w-64 text-sm"
-					/>
-					<Button
-						type="submit"
-						variant="outline"
-						size="sm"
-						label={newGroupPending ? 'Adding…' : 'Add group'}
-						disabled={newGroupPending || !newGroupName.trim()}
-					/>
-					<Button
-						type="button"
-						variant="outline"
-						size="sm"
-						hotkey="Escape"
-						label="Cancel"
-						onclick={() => (newGroupOpen = false)}
-					/>
-				</form>
-			{/if}
-		</div>
-	{/if}
-
-	{#snippet sourceRow(source: PaperSourceView)}
-		<PaperSourceRow
-			{source}
-			{groups}
-			{isOwner}
-			onCopied={flashCopyToast}
-			onRemove={removeFromStudy}
-			onRemoveFromSet={removeFromSet}
-			originSetId={source.kind === 'article' ? null : originSetId(source)}
-			footnotePage={source.kind === 'book' ? (footnotePages[source.citation.id] ?? '') : ''}
-			onSaved={refresh}
-			notes={notes.filter((note) => note.sourceId === source.sourceId && !isQuoteEntry(note))}
-			excerpts={excerptsForSource.get(source.sourceId) ?? []}
-			readingNow={readingSourceId === source.sourceId}
-			onReadingNow={() =>
-				onReadingNow?.(readingSourceId === source.sourceId ? null : source.sourceId)}
-			studyId={parentId}
+		<PaperAddSourcePanel
+			paperId={parentId}
+			{parentField}
+			query={srcQ}
+			{bookHits}
+			{essayHits}
+			{attachedBookIds}
+			{attachedEssayIds}
+			onAdded={refresh}
 		/>
-	{/snippet}
-
-	{#if sources.length > 1 || skipCount > 0}
-		<div
-			class="mt-3 flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1.5 text-xs"
-			role="toolbar"
-			aria-label="Sort and filter sources"
-		>
-			<div class="inline-flex overflow-hidden rounded-md border border-border" role="group" aria-label="Sort sources">
-				<button
-					type="button"
-					class="h-9 px-2.5 font-medium transition-colors motion-reduce:transition-none md:h-7 {sortMode === 'author'
-						? 'bg-foreground text-background'
-						: 'text-muted-foreground hover:bg-muted/70 hover:text-foreground'}"
-					aria-pressed={sortMode === 'author'}
-					onclick={() => setSortMode('author')}
-				>
-					Author A–Z
-				</button>
-				<button
-					type="button"
-					class="h-9 border-l border-border px-2.5 font-medium transition-colors motion-reduce:transition-none md:h-7 {sortMode === 'triage'
-						? 'bg-foreground text-background'
-						: 'text-muted-foreground hover:bg-muted/70 hover:text-foreground'}"
-					aria-pressed={sortMode === 'triage'}
-					onclick={() => setSortMode('triage')}
-				>
-					Gut feel
-				</button>
-			</div>
-			<button
-				type="button"
-				class="h-9 rounded-md border px-2.5 font-medium transition-colors motion-reduce:transition-none md:h-7 {hideSkip
-					? 'border-foreground text-foreground'
-					: 'border-border text-muted-foreground hover:bg-muted/70 hover:text-foreground'}"
-				aria-pressed={hideSkip}
-				onclick={toggleHideSkip}
+		{#if newGroupOpen}
+			<form
+				method="POST"
+				action="?/createPaperGroup"
+				use:enhance={newGroupEnhance}
+				class="mt-3 flex flex-wrap items-center gap-2"
 			>
-				Hide Skip{skipCount > 0 ? ` (${skipCount})` : ''}
-			</button>
-		</div>
+				<input type="hidden" name={parentField} value={parentId} />
+				<Input
+					type="text"
+					name="name"
+					bind:value={newGroupName}
+					required
+					placeholder="Group name — e.g. Primary sources"
+					aria-label="New group name"
+					class="h-8 w-full max-w-64 text-sm"
+				/>
+				<Button
+					type="submit"
+					variant="outline"
+					size="sm"
+					label={newGroupPending ? 'Adding…' : 'Add group'}
+					disabled={newGroupPending || !newGroupName.trim()}
+				/>
+				<Button
+					type="button"
+					variant="outline"
+					size="sm"
+					hotkey="Escape"
+					label="Cancel"
+					onclick={() => (newGroupOpen = false)}
+				/>
+			</form>
+		{/if}
 	{/if}
 
 	{#if totalSourceCount === 0 && groups.length === 0}
@@ -967,8 +924,8 @@
 		</p>
 	{:else if groups.length === 0}
 		<ul class="mt-3 space-y-2">
-			{#each visibleSources as source (source.sourceId)}
-				{@render sourceRow(source)}
+			{#each placed as entry (entry.source.sourceId)}
+				{@render sourceRow(entry.source)}
 			{/each}
 		</ul>
 	{:else}
@@ -976,22 +933,19 @@
 			{#if bucket.group === null}
 				{#if bucket.sources.length > 0}
 					{@const open = isSectionOpen('ungrouped')}
-					<div class="mt-5">
-						<button
-							type="button"
-							class="flex min-h-11 w-full items-center gap-1.5 text-left text-xs font-semibold tracking-wide text-muted-foreground uppercase md:min-h-9"
-							aria-expanded={open}
-							aria-controls="sources-section-ungrouped"
-							onclick={() => setSectionOpen('ungrouped', !open)}
-						>
-							{#if open}<ChevronDownIcon class="size-4" />{:else}<ChevronRightIcon class="size-4" />{/if}
-							Ungrouped
-							<span class="ml-1 font-normal">({bucket.sources.length})</span>
-						</button>
+					<div class="mt-4">
+						<SectionHeader
+							level={3}
+							title="Ungrouped"
+							count={bucket.sources.length}
+							collapsible
+							bind:open={() => open, (value) => setSectionOpen('ungrouped', value)}
+							controls={`sources-section-ungrouped-${parentId}`}
+						/>
 						{#if open}
-							<ul id="sources-section-ungrouped" class="mt-2 space-y-2">
-								{#each bucket.sources as source (source.sourceId)}
-									{@render sourceRow(source)}
+							<ul id={`sources-section-ungrouped-${parentId}`} class="mt-1 space-y-2">
+								{#each bucket.sources as entry (entry.source.sourceId)}
+									{@render sourceRow(entry.source)}
 								{/each}
 							</ul>
 						{/if}
@@ -1001,44 +955,33 @@
 				{@const groupIndex = groups.findIndex((group) => group.id === bucket.group?.id)}
 				{@const gKey = sectionKey(bucket.group.id)}
 				{@const gOpen = isSectionOpen(gKey)}
-				<div class="mt-5">
-					<div class="flex items-start gap-1">
-						<button
-							type="button"
-							class="flex size-11 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:bg-muted md:size-8"
-							aria-expanded={gOpen}
-							aria-controls={`sources-section-${gKey}`}
-							aria-label={`${gOpen ? 'Collapse' : 'Expand'} ${bucket.group.name} (${bucket.sources.length})`}
-							onclick={() => setSectionOpen(gKey, !gOpen)}
-						>
-							{#if gOpen}<ChevronDownIcon class="size-4" />{:else}<ChevronRightIcon class="size-4" />{/if}
-						</button>
-						<div class="min-w-0 flex-1">
+				<div class="mt-4">
 					<PaperGroupHeader
 						group={bucket.group}
-						sources={bucket.sources}
+						sources={bucket.sources.map((entry) => entry.source)}
 						count={bucket.sources.length}
 						{isOwner}
+						open={gOpen}
+						controls={`sources-section-${gKey}`}
+						onToggle={(value) => setSectionOpen(gKey, value)}
 						canMoveUp={groupIndex > 0 && !reorderPending}
 						canMoveDown={groupIndex < groups.length - 1 && !reorderPending}
 						onMove={moveGroup}
 						onDelete={askDeleteGroup}
 						onSaved={refresh}
 					/>
-						</div>
-					</div>
 					{#if !gOpen}
 						<!-- collapsed -->
 					{:else if bucket.sources.length === 0}
-						<p class="mt-2 text-xs text-muted-foreground">
+						<p id={`sources-section-${gKey}`} class="mt-1 text-xs text-muted-foreground">
 							{hideSkip && sources.some((source) => source.groupId === bucket.group?.id)
 								? 'Every source here is marked Skip. Turn off Hide Skip to see them.'
 								: 'No sources in this group — use the group selector under Cite on a source row.'}
 						</p>
 					{:else}
-						<ul id={`sources-section-${gKey}`} class="mt-2 space-y-2">
-							{#each bucket.sources as source (source.sourceId)}
-								{@render sourceRow(source)}
+						<ul id={`sources-section-${gKey}`} class="mt-1 space-y-2">
+							{#each bucket.sources as entry (entry.source.sourceId)}
+								{@render sourceRow(entry.source)}
 							{/each}
 						</ul>
 					{/if}
@@ -1081,8 +1024,9 @@
 			{/each}
 		</ul>
 	{/if}
-	{/if}
-</section>
+</SectionCard>
+<!-- Copy bibliography lives in the ⋯ menu; keep its chord working while the menu is closed. -->
+<PageHotkey hotkey="b" disabled={bibliographyEmpty} onTrigger={() => void copyCompiledBibliography()} />
 
 <!-- One permanent live region (ui-guidelines): visual toasts below are decoration. -->
 <p class="sr-only" role="status">{undo?.message ?? copyToast ?? ''}</p>

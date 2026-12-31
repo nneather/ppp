@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
 	import type { SubmitFunction } from '$app/forms';
+	import type { ActionResult } from '$app/forms';
 	import ConfirmDialog from '#lib/components/confirm-dialog.svelte';
 	import ExpandableText from '#lib/components/expandable-text.svelte';
 	import { Button } from '#lib/components/ui/button/index.ts';
@@ -17,7 +18,8 @@
 		showSource = true,
 		attachChoices = [],
 		onChanged,
-		onCopied
+		onCopied,
+		onSourceUsed
 	}: {
 		note: StudyNoteView;
 		shortName?: string | null;
@@ -25,8 +27,11 @@
 		isOwner?: boolean;
 		showSource?: boolean;
 		attachChoices?: { sourceId: string; label: string }[];
+		/** The note was edited, deleted, or attached: refresh the notes list. */
 		onChanged?: () => void | Promise<void>;
 		onCopied?: (message: string) => void;
+		/** Cite marks the source cited; attaching a note makes a candidate consulted ([414]). */
+		onSourceUsed?: (sourceId: string, reason: 'note' | 'cite') => void;
 	} = $props();
 
 	let editing = $state(false);
@@ -42,16 +47,53 @@
 	const hasQuote = $derived(noteHasQuote(note));
 	const hasComment = $derived(note.body.trim().length > 0);
 
+	function failureMessage(result: ActionResult, fallback: string): string {
+		if (result.type === 'failure') {
+			return (result.data as { message?: string } | undefined)?.message ?? fallback;
+		}
+		if (result.type === 'error') return result.error instanceof Error ? result.error.message : fallback;
+		if (result.type === 'redirect') return 'Signed out? The note was not saved.';
+		return fallback;
+	}
+
+	// In place ([414]): no update(), which would re-apply `form` and move focus.
+	// The page refreshes just its notes; a failure shows in the toast.
 	const saved: SubmitFunction = () => {
 		pending = true;
-		return async ({ result, update }) => {
+		return async ({ result }) => {
 			pending = false;
-			await update({ navigate: false, reset: false, refreshAll: false });
 			if (result.type === 'success') {
 				editing = false;
 				deleteOpen = false;
 				await onChanged?.();
+				return;
 			}
+			deleteOpen = false;
+			onCopied?.(failureMessage(result, 'Could not save the note'));
+		};
+	};
+
+	const attached: SubmitFunction = ({ formData }) => {
+		const sourceId = String(formData.get('source_id') ?? '');
+		pending = true;
+		return async ({ result }) => {
+			pending = false;
+			if (result.type === 'success') {
+				if (sourceId) onSourceUsed?.(sourceId, 'note');
+				await onChanged?.();
+				return;
+			}
+			onCopied?.(failureMessage(result, 'Could not attach the note'));
+		};
+	};
+
+	const citedEnhance: SubmitFunction = () => {
+		return async ({ result }) => {
+			if (result.type === 'success') {
+				if (source) onSourceUsed?.(source.sourceId, 'cite');
+				return;
+			}
+			onCopied?.(failureMessage(result, 'Could not mark the source cited'));
 		};
 	};
 
@@ -164,7 +206,7 @@
 				Delete
 			</button>
 			{#if !note.sourceId && attachChoices.length > 0}
-				<form method="POST" action="?/attachStudyNoteSource" use:enhance={saved} bind:this={attachFormEl}>
+				<form method="POST" action="?/attachStudyNoteSource" use:enhance={attached} bind:this={attachFormEl}>
 					<input type="hidden" name="note_id" value={note.id} />
 					<select
 						name="source_id"
@@ -183,7 +225,7 @@
 	{/if}
 </li>
 
-<form method="POST" action="?/markSourceCited" use:enhance={saved} bind:this={citeFormEl} class="hidden">
+<form method="POST" action="?/markSourceCited" use:enhance={citedEnhance} bind:this={citeFormEl} class="hidden">
 	<input type="hidden" name="source_id" value={source?.sourceId ?? ''} />
 </form>
 <form method="POST" action="?/softDeleteStudyNote" use:enhance={saved} bind:this={deleteFormEl} class="hidden">

@@ -6,7 +6,9 @@ Short rules so pages stay clean and usable. Adopted 2026-12-14 ([373](decisions/
 
 | Need | Component |
 |---|---|
-| Section header: title, count or summary, one primary action, ⋯, ? (optionally collapsible, toggle inside the heading) | [`section-header.svelte`](../src/lib/components/section-header.svelte) |
+| Page section as a card: `<SectionHeader>` + summary line + header-right slot (primary action, ?, ⋯) + optional always-visible `lead` row + `toolbar` row + body, open state remembered via `storageKey` ([414](decisions/414-studies-in-place-taps-unified-sections.md)) | [`section-card.svelte`](../src/lib/components/section-card.svelte) |
+| Section header: title, count or summary, one primary action, ⋯, ? (optionally collapsible, toggle inside the heading); used inside `<SectionCard>` and for sub-sections | [`section-header.svelte`](../src/lib/components/section-header.svelte) |
+| View switch in a section toolbar (By verse, Gut feel) | [`segmented-control.svelte`](../src/lib/components/segmented-control.svelte) |
 | ⋯ menu for rare actions (items, checkbox items, destructive items, chord hints) | [`overflow-menu.svelte`](../src/lib/components/overflow-menu.svelte) |
 | ? help popover; its text is also in the DOM for `aria-describedby` | [`help-tip.svelte`](../src/lib/components/help-tip.svelte) |
 | A hotkey whose button lives in a closed menu | [`page-hotkey.svelte`](../src/lib/components/page-hotkey.svelte) |
@@ -18,11 +20,11 @@ Short rules so pages stay clean and usable. Adopted 2026-12-14 ([373](decisions/
 2. **First screen = what you use every visit.** Setup, import, export and cleanup tools go in ⋯.
 3. **Help goes in a ? popover** (`<HelpTip>`). Nothing longer than one line sits permanently under a heading.
 4. **Empty states are one line**, or absent when the control already explains itself (placeholder, label).
-5. **Same section header everywhere** (`<SectionHeader>`): title, count or one-line summary, primary action, ⋯, ?.
-6. **Collapse reference sections by default.** The closed header shows a count or summary; its ⋯ and ? appear once it opens.
+5. **Same section header everywhere** (`<SectionHeader>`, inside a `<SectionCard>` for page sections): title, count or one-line summary, primary action, ⋯, ?. A tool's own controls go in fixed places: its primary action in the header-right slot, view switches in the toolbar row, quick entry in the lead row.6. **Collapse reference sections by default.** The closed header shows a count or summary; its ⋯ and ? appear once it opens.
 7. **Destructive actions** (delete, remove) go in ⋯ and confirm with `<ConfirmDialog>`; never beside the primary action.
 8. **Page budget:** count every tappable thing on first load (buttons, links, fields, ⋯ and ?). Over about 15, or any always-on helper sentence, means the page gets a review before it ships. Reference: the sermon page went from 28 controls and 6 helper sentences to 14 and 0.
 9. **Say where it goes:** a decision doc that adds a control names the section it sits in and how often it's used (every visit, sometimes, rare, setup).
+10. **Taps save in place.** A row or card action (rating, toggle, select) patches the page and never reloads or re-runs the page load; only structural changes (add, import, regroup) refresh, and they keep the reader's scroll place ([414](decisions/414-studies-in-place-taps-unified-sections.md)).
 
 ## Keep it accessible
 
