@@ -73,6 +73,15 @@
 	import BookEssaysEditor from '#lib/components/book-essays-editor.svelte';
 	import BookRatingScale from '#lib/components/book-rating-scale.svelte';
 	import CitationGuidanceBadge from '#lib/components/citation-guidance-badge.svelte';
+	import CitationGuidanceSheet, {
+		type CitationGuidanceSaved
+	} from '#lib/components/citation-guidance-sheet.svelte';
+	import {
+		citationGuidanceNote,
+		parseCitationGuidance,
+		type CitationGuidance
+	} from '#lib/library/citation-guidance.ts';
+	import Tag from '@lucide/svelte/icons/tag';
 	import PassageSectionForm from '#lib/components/passage-section-form.svelte';
 	import OutlineSectionForm from '#lib/components/outline-section-form.svelte';
 	import OutlineSectionList from '#lib/components/outline-section-list.svelte';
@@ -503,6 +512,59 @@
 
 	async function onEssaySaved() {
 		await invalidateBook();
+	}
+
+	/**
+	 * Citation guidance editor ([389]). Saves patch local state in place instead
+	 * of invalidating the book, so a long article list (ISBE volumes have ~1,400)
+	 * is not refetched and keeps its scroll position.
+	 */
+	let bookGuidanceSheetOpen = $state(false);
+	let bookGuidanceOverride = $state<{
+		bookId: string;
+		guidance: CitationGuidance | null;
+		note: string | null;
+	} | null>(null);
+	const bookGuidance = $derived(
+		bookGuidanceOverride && bookGuidanceOverride.bookId === data.book.id
+			? bookGuidanceOverride.guidance
+			: parseCitationGuidance(data.book.citation_guidance)
+	);
+	const bookGuidanceNote = $derived(
+		bookGuidanceOverride && bookGuidanceOverride.bookId === data.book.id
+			? bookGuidanceOverride.note
+			: citationGuidanceNote(data.book.citation_guidance_note)
+	);
+	// A fresh load of the book wins over the local patch.
+	$effect(() => {
+		void data.book;
+		bookGuidanceOverride = null;
+	});
+
+	function patchEssayGuidance(rows: EssayRow[], saved: CitationGuidanceSaved): EssayRow[] {
+		return rows.map((row) =>
+			row.id === saved.id
+				? {
+						...row,
+						citation_guidance: saved.citation_guidance,
+						citation_guidance_note: saved.citation_guidance_note
+					}
+				: row
+		);
+	}
+
+	function onCitationGuidanceSaved(saved: CitationGuidanceSaved) {
+		if (saved.target === 'book') {
+			bookGuidanceOverride = {
+				bookId: saved.id,
+				guidance: saved.citation_guidance,
+				note: saved.citation_guidance_note
+			};
+		} else {
+			essays = patchEssayGuidance(essays, saved);
+			if (pendingEssays !== null) pendingEssays = patchEssayGuidance(pendingEssays, saved);
+		}
+		flashCopyToast('Citation guidance saved.');
 	}
 
 	async function copyTurabian(kind: 'footnote' | 'bibliography' | 'short') {
@@ -1590,19 +1652,41 @@
 		actions={bookDetailActions}
 	/>
 
-	{#if data.book.citation_guidance}
+	{#if bookGuidance}
 		<section
 			class="mt-3 rounded-lg border border-border/70 bg-card px-3 py-2 text-sm text-card-foreground"
 			aria-label="Citation guidance"
 		>
 			<div class="flex flex-wrap items-center gap-2">
 				<span class="text-xs font-medium text-muted-foreground">For new papers:</span>
-				<CitationGuidanceBadge guidance={data.book.citation_guidance} />
+				<CitationGuidanceBadge guidance={bookGuidance} />
+				{#if data.isOwner}
+					<button
+						type="button"
+						class="-my-2 ml-auto inline-flex min-h-11 items-center px-2 text-xs text-muted-foreground underline underline-offset-2 hover:text-foreground md:min-h-8"
+						onclick={() => (bookGuidanceSheetOpen = true)}
+						aria-label="Edit citation guidance"
+					>
+						Edit
+					</button>
+				{/if}
 			</div>
-			{#if data.book.citation_guidance_note}
-				<p class="mt-1 text-sm text-muted-foreground">{data.book.citation_guidance_note}</p>
+			{#if bookGuidanceNote}
+				<p class="mt-1 text-sm text-muted-foreground">{bookGuidanceNote}</p>
 			{/if}
 		</section>
+	{/if}
+
+	{#if data.isOwner}
+		<CitationGuidanceSheet
+			bind:open={bookGuidanceSheetOpen}
+			target="book"
+			id={data.book.id}
+			subject={bookTitleLabel}
+			guidance={bookGuidance}
+			note={bookGuidanceNote}
+			onSaved={onCitationGuidanceSaved}
+		/>
 	{/if}
 
 	<BookLoanCard
@@ -1654,6 +1738,19 @@
 				>
 					<ScanBarcode class="size-4" /> Refresh from ISBN
 				</Button>
+				{#if data.isOwner}
+					<Button
+						type="button"
+						variant="outline"
+						class="h-11 w-full justify-center gap-2"
+						onclick={() => {
+							bookActionsSheetOpen = false;
+							bookGuidanceSheetOpen = true;
+						}}
+					>
+						<Tag class="size-4" /> Citation guidance…
+					</Button>
+				{/if}
 				<Button
 					type="button"
 					variant="outline"
@@ -1938,6 +2035,7 @@
 			formMessage={essayFormMessage}
 			onSaved={onEssaySaved}
 			onCopied={flashCopyToast}
+			onCitationGuidanceSaved={onCitationGuidanceSaved}
 		/>
 	{/if}
 

@@ -20,6 +20,27 @@ export const CITATION_GUIDANCE_LABELS: Record<CitationGuidance, string> = {
 	avoid: 'Dated: avoid for new papers'
 };
 
+/**
+ * Choices in the owner editor sheet ([389]). `''` = None, which clears both
+ * the label and the note.
+ */
+export const CITATION_GUIDANCE_EDITOR_OPTIONS: readonly {
+	value: CitationGuidance | '';
+	label: string;
+}[] = [
+	{ value: 'recommended', label: 'Recommended' },
+	{ value: 'historic_only', label: 'Historic use only' },
+	{ value: 'avoid', label: 'Dated: avoid' },
+	{ value: '', label: 'None' }
+];
+
+/**
+ * App-side cap on `citation_guidance_note` ([389]). The column is plain `text`
+ * with no length CHECK; the longest note set by migration (ISBE, [387]) is
+ * about 400 characters, so this leaves plenty of room for every existing note.
+ */
+export const CITATION_GUIDANCE_NOTE_MAX = 2000;
+
 /** Tailwind classes for the small pill. Matches the "Needs review" pill shape. */
 export const CITATION_GUIDANCE_BADGE_CLASSES: Record<CitationGuidance, string> = {
 	recommended: 'border-emerald-500/40 bg-emerald-500/10 text-emerald-800 dark:text-emerald-200',

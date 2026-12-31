@@ -18,6 +18,10 @@
 	} from '#lib/components/person-edit-dialog.svelte';
 	import ConfirmDialog from '#lib/components/confirm-dialog.svelte';
 	import CitationGuidanceBadge from '#lib/components/citation-guidance-badge.svelte';
+	import CitationGuidanceSheet, {
+		type CitationGuidanceSaved
+	} from '#lib/components/citation-guidance-sheet.svelte';
+	import Tag from '@lucide/svelte/icons/tag';
 	import type { BookCitationInput, EssayCitationInput } from '#lib/library/turabian/index.ts';
 	import {
 		copyCitationToClipboard,
@@ -70,7 +74,8 @@
 		isOwner,
 		formMessage = null,
 		onSaved,
-		onCopied
+		onCopied,
+		onCitationGuidanceSaved
 	}: {
 		essays: EssayRow[];
 		volumeCitation: BookCitationInput;
@@ -81,7 +86,17 @@
 		formMessage?: FormMessage;
 		onSaved?: () => void;
 		onCopied?: (message: string) => void;
+		/** Owner saved an article's citation guidance ([389]); parent patches its list in place. */
+		onCitationGuidanceSaved?: (saved: CitationGuidanceSaved) => void;
 	} = $props();
+
+	/** One shared sheet for every row's citation guidance button ([389]). */
+	let guidanceSheetOpen = $state(false);
+	let guidanceEssay = $state<EssayRow | null>(null);
+	function openGuidance(essay: EssayRow) {
+		guidanceEssay = essay;
+		guidanceSheetOpen = true;
+	}
 
 	/** Local overlay so inline create chips before peopleProp refreshes. */
 	let peopleOverlay = $state<PersonRow[] | null>(null);
@@ -649,6 +664,17 @@
 										<Button
 											type="button"
 											variant="ghost"
+											size="icon-sm"
+											class="text-muted-foreground max-md:size-11"
+											onclick={() => openGuidance(essay)}
+											aria-label={`Citation guidance for ${normalizeCitationText(essay.essay_title)}`}
+											title="Citation guidance"
+										>
+											<Tag class="size-4" />
+										</Button>
+										<Button
+											type="button"
+											variant="ghost"
 											size="sm"
 											onclick={() => startEdit(essay.id)}
 											aria-label={`Edit essay ${essay.essay_title}`}
@@ -997,6 +1023,18 @@
 		pendingDeleteId = null;
 	}}
 />
+
+{#if isOwner && guidanceEssay}
+	<CitationGuidanceSheet
+		bind:open={guidanceSheetOpen}
+		target="essay"
+		id={guidanceEssay.id}
+		subject={normalizeCitationText(guidanceEssay.essay_title)}
+		guidance={guidanceEssay.citation_guidance}
+		note={guidanceEssay.citation_guidance_note}
+		onSaved={(saved) => onCitationGuidanceSaved?.(saved)}
+	/>
+{/if}
 
 <PersonEditDialog
 	bind:open={personCreateOpen}
