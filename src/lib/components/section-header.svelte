@@ -64,7 +64,7 @@
 </script>
 
 {#snippet label()}
-	<span class={stackSummary ? 'min-w-0 truncate' : 'shrink-0'}>{title}</span>
+	<span class="line-clamp-2 min-w-0 wrap-anywhere">{title}</span>
 	{#if count != null}
 		<span class="shrink-0 font-normal text-muted-foreground tabular-nums">{count}</span>
 	{/if}
