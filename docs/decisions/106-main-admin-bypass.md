@@ -4,6 +4,8 @@
 **Module:** cross-module (repo infra)
 **Tracker session:** Ad-hoc — follow-up to [105](105-solo-git-ship-agent-guidance.md)
 
+> **Superseded in part by [385](385-pr-flow.md) (2026-12-30):** changes land by PR again. The admin bypass setting itself is unchanged.
+
 ## Built
 
 - Updated solo Git / ship wording in [AGENTS.md](../../AGENTS.md) and [.cursor/rules/workflow.mdc](../../.cursor/rules/workflow.mdc) for admin bypass.
