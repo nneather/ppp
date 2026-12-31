@@ -63,6 +63,7 @@ import {
 	softDeleteEssayAction,
 	updateEssayAction
 } from '#lib/library/server/essay-actions.ts';
+import { updateCitationGuidanceAction } from '#lib/library/server/citation-guidance-actions.ts';
 import { loadOpenLoans } from '#lib/library/server/loan-loaders.ts';
 import { updatePersonSettingsAction } from '#lib/library/server/people-settings-actions.ts';
 import {
@@ -177,6 +178,12 @@ export const actions: Actions = {
 			});
 		const fd = await request.formData();
 		return updateBookPersonalFieldsAction(locals.supabase, user.id, fd);
+	},
+	updateCitationGuidance: async ({ request, locals, params }) => {
+		const { user } = await locals.safeGetSession();
+		if (!user)
+			return fail(401, { kind: 'updateCitationGuidance' as const, message: 'Unauthorized' });
+		return updateCitationGuidanceAction(locals.supabase, user, await request.formData(), params.id);
 	},
 	createScriptureRef: async ({ request, locals }) => {
 		const { user } = await locals.safeGetSession();
