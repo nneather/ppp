@@ -8,6 +8,7 @@
  */
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { effectiveSeriesAbbreviation } from '#lib/library/citation-abbreviation.ts';
+import { citationGuidanceNote, parseCitationGuidance } from '#lib/library/citation-guidance.ts';
 import { rangesOverlap, searchPassageAbsBounds } from '#lib/library/passage-search-bands.ts';
 import type { OverlappingSection } from '#lib/studies/passage-section-suggest.ts';
 import type { StructuredStudyPassage, StudyPassageRange } from '#lib/studies/passage-ranges.ts';
@@ -32,6 +33,8 @@ type SectionBook = {
 	total_volumes: number | null;
 	citation_abbreviation: string | null;
 	series_id: string | null;
+	citation_guidance?: string | null;
+	citation_guidance_note?: string | null;
 	series: SectionSeries | SectionSeries[] | null;
 };
 
@@ -129,6 +132,8 @@ export async function loadOverlappingPassageSections(
 					total_volumes,
 					citation_abbreviation,
 					series_id,
+					citation_guidance,
+					citation_guidance_note,
 					series ( id, abbreviation, deleted_at )
 				)
 			`
@@ -172,7 +177,9 @@ export async function loadOverlappingPassageSections(
 				citation_abbreviation: book.citation_abbreviation,
 				series_abbreviation: seriesLive?.abbreviation ?? null
 			}),
-			volumeCount: typeof vols === 'number' && vols > 0 ? vols : null
+			volumeCount: typeof vols === 'number' && vols > 0 ? vols : null,
+			citationGuidance: parseCitationGuidance(book.citation_guidance),
+			citationGuidanceNote: citationGuidanceNote(book.citation_guidance_note)
 		});
 	}
 

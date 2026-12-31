@@ -12,6 +12,7 @@
  */
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { authorsLabelForBook } from '#lib/library/authors-label.ts';
+import { citationGuidanceNote, parseCitationGuidance } from '#lib/library/citation-guidance.ts';
 import { uniqueBibleBooks } from '#lib/sermons/commentary-books.ts';
 import { loadCommentaryShelves } from '#lib/sermons/server/commentary-shelf.ts';
 import {
@@ -57,6 +58,8 @@ type BookInfo = {
 	genre: string | null;
 	owned: boolean;
 	deleted_at: string | null;
+	citation_guidance?: string | null;
+	citation_guidance_note?: string | null;
 	series: SeriesEmbed | SeriesEmbed[] | null;
 };
 type EssayInfo = {
@@ -64,6 +67,8 @@ type EssayInfo = {
 	essay_title: string;
 	page_start: string | null;
 	deleted_at: string | null;
+	citation_guidance?: string | null;
+	citation_guidance_note?: string | null;
 	books: BookInfo | BookInfo[] | null;
 };
 type OutlineRow = {
@@ -87,7 +92,25 @@ function volumeLabel(book: BookInfo): string | null {
 	return vol ? `vol. ${vol}` : null;
 }
 
-const BOOK_SELECT = `id, title, volume_number, genre, owned, deleted_at, series ( abbreviation, deleted_at )`;
+const BOOK_SELECT = `id, title, volume_number, genre, owned, deleted_at, citation_guidance, citation_guidance_note, series ( abbreviation, deleted_at )`;
+const ESSAY_SELECT = `id, essay_title, page_start, deleted_at, citation_guidance, citation_guidance_note,
+	books!essays_parent_book_id_fkey ( ${BOOK_SELECT} )`;
+
+type GuidanceCols = { citation_guidance?: string | null; citation_guidance_note?: string | null };
+
+/** Guidance fields for a target: the essay's own, else the parent book's ([387]). */
+function guidanceFields(
+	own: GuidanceCols | null,
+	parent?: GuidanceCols | null
+): Pick<FindTarget, 'citationGuidance' | 'citationGuidanceNote'> {
+	for (const row of [own, parent]) {
+		const guidance = parseCitationGuidance(row?.citation_guidance);
+		if (guidance) {
+			return { citationGuidance: guidance, citationGuidanceNote: citationGuidanceNote(row?.citation_guidance_note) };
+		}
+	}
+	return {};
+}
 
 function rangeLabel(range: StudyPassageRange): string {
 	const row = {
@@ -169,10 +192,7 @@ export async function loadFindSources(
 		keywords.length > 0
 			? supabase
 					.from('essays')
-					.select(
-						`id, essay_title, page_start, deleted_at,
-						books!essays_parent_book_id_fkey ( ${BOOK_SELECT} )`
-					)
+					.select(ESSAY_SELECT)
 					.is('deleted_at', null)
 					.or(orFilter('essay_title', keywords))
 					.limit(TEXT_ROW_LIMIT)
@@ -206,10 +226,7 @@ export async function loadFindSources(
 		refEssayIds.size
 			? supabase
 					.from('essays')
-					.select(
-						`id, essay_title, page_start, deleted_at,
-						books!essays_parent_book_id_fkey ( ${BOOK_SELECT} )`
-					)
+					.select(ESSAY_SELECT)
 					.in('id', [...refEssayIds])
 					.is('deleted_at', null)
 			: Promise.resolve({ data: [], error: null })
@@ -228,7 +245,8 @@ export async function loadFindSources(
 			kind: 'book',
 			id: book.id,
 			title: (book.title ?? '').trim() || 'Untitled',
-			subtitle: volumeLabel(book)
+			subtitle: volumeLabel(book),
+			...guidanceFields(book)
 		};
 	}
 	function essayTarget(essay: EssayInfo, parent: BookInfo | null): FindTarget {
@@ -237,7 +255,8 @@ export async function loadFindSources(
 			kind: 'essay',
 			id: essay.id,
 			title: essay.essay_title,
-			subtitle: where.filter(Boolean).join(', ') || null
+			subtitle: where.filter(Boolean).join(', ') || null,
+			...guidanceFields(essay, parent)
 		};
 	}
 
@@ -265,10 +284,11 @@ export async function loadFindSources(
 		for (const hit of shelf.commentaries) {
 			if (hit.shelfDismissed) continue;
 			const label = [hit.seriesLabel, hit.authorShort].filter(Boolean).join(' · ');
+			const guidance = hit.citationGuidance ? { citationGuidance: hit.citationGuidance } : {};
 			const target: FindTarget =
 				hit.kind === 'essay' && hit.essayId
-					? { kind: 'essay', id: hit.essayId, title: hit.title, subtitle: label || null }
-					: { kind: 'book', id: hit.bookId, title: hit.title, subtitle: label || null };
+					? { kind: 'essay', id: hit.essayId, title: hit.title, subtitle: label || null, ...guidance }
+					: { kind: 'book', id: hit.bookId, title: hit.title, subtitle: label || null, ...guidance };
 			evidence.push({
 				target,
 				reason: 'commentary',
@@ -315,7 +335,7 @@ export async function loadFindSources(
 		}
 	}
 
-	const { hits, attachedHidden } = rankFindHits(evidence, attachedKeys, FIND_RESULT_LIMIT);
+	const { hits, attachedHidden, avoidedHidden } = rankFindHits(evidence, attachedKeys, FIND_RESULT_LIMIT);
 
 	// Authors for the book hits that survive ranking: one extra round trip.
 	const bookHitIds = hits.filter((hit) => hit.kind === 'book').map((hit) => hit.id);
@@ -365,6 +385,7 @@ export async function loadFindSources(
 		keywords,
 		passageLabel,
 		attachedHidden,
+		avoidedHidden,
 		error: errors.length > 0 ? errors[0]! : null
 	};
 }

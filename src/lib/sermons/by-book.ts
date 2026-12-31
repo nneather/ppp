@@ -4,6 +4,7 @@
  */
 
 import { BIBLE_BOOK_NAMES } from '#lib/library/bible-book-names.ts';
+import { collapsedCitationGuidance } from '#lib/library/citation-guidance.ts';
 import { titleSortKey } from '#lib/library/title-sort.ts';
 import {
 	BY_BOOK_SORTS,
@@ -122,13 +123,21 @@ function finishCollapsed(
 	title: string,
 	rating: number | null
 ): ByBookShelfHit {
+	const guidance = members.some((member) => member.citationGuidance !== undefined)
+		? {
+				citationGuidance: collapsedCitationGuidance(
+					members.map((member) => member.citationGuidance)
+				)
+			}
+		: {};
 	return {
 		...preferred,
 		title,
 		rating,
 		shelfDismissed: members.every((member) => member.shelfDismissed),
 		memberBookIds: unionIds(members, memberBookIdsOf),
-		memberEssayIds: unionIds(members, memberEssayIdsOf)
+		memberEssayIds: unionIds(members, memberEssayIdsOf),
+		...guidance
 	};
 }
 

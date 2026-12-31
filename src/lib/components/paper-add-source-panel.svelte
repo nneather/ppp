@@ -4,6 +4,7 @@
 	import { Button } from '#lib/components/ui/button/index.ts';
 	import { Input } from '#lib/components/ui/input/index.ts';
 	import { Label } from '#lib/components/ui/label/index.ts';
+	import CitationGuidanceBadge from '#lib/components/citation-guidance-badge.svelte';
 	import type { BookListRow, EssaySearchHit } from '#lib/types/library.ts';
 	import Plus from '@lucide/svelte/icons/plus';
 	import Search from '@lucide/svelte/icons/search';
@@ -137,6 +138,13 @@
 					>
 						<div class="min-w-0">
 							<p class="truncate text-sm">“{e.essay_title}”</p>
+							{#if e.citation_guidance}
+								<CitationGuidanceBadge
+									guidance={e.citation_guidance}
+									note={e.citation_guidance_note}
+									class="mt-0.5"
+								/>
+							{/if}
 							<p class="truncate text-xs text-muted-foreground">
 								{e.authors_label ?? 'Unsigned'} · Essay in {e.parent_book_title ?? '(untitled)'}
 							</p>

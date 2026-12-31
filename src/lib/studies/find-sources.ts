@@ -13,6 +13,7 @@
  * touches the database so it can be tested on its own.
  */
 import { BIBLE_BOOK_NAMES } from '#lib/library/bible-book-names.ts';
+import type { CitationGuidance } from '#lib/library/citation-guidance.ts';
 import type { StudyPassageRange } from '#lib/studies/passage-ranges.ts';
 
 export type FindReason = 'exact' | 'commentary' | 'chapter' | 'title' | 'outline';
@@ -49,6 +50,12 @@ export type FindTarget = {
 	title: string;
 	/** Series, volume, parent book, author: one short line. */
 	subtitle: string | null;
+	/**
+	 * Effective citation guidance (an article's own, else its parent book's).
+	 * `avoid` targets never become hits; `historic_only` hits carry the badge ([387]).
+	 */
+	citationGuidance?: CitationGuidance | null;
+	citationGuidanceNote?: string | null;
 };
 
 export type FindEvidence = {
@@ -75,6 +82,8 @@ export type FindSourcesResult = {
 	keywords: string[];
 	passageLabel: string | null;
 	attachedHidden: number;
+	/** Matches left out because they are marked `avoid` (dated). */
+	avoidedHidden?: number;
 	error: string | null;
 };
 
@@ -233,15 +242,18 @@ export function pageLabel(page: string | null | undefined): string {
 
 /**
  * Merge evidence per book or article, score it, drop anything already
- * attached, and sort best first. `attachedKeys` holds `targetKey()` values.
+ * attached, drop anything marked `avoid`, and sort best first.
+ * `attachedKeys` holds `targetKey()` values. Attached wins over avoided in the
+ * counts: a source already on the paper is never hidden by guidance.
  */
 export function rankFindHits(
 	evidence: readonly FindEvidence[],
 	attachedKeys: ReadonlySet<string>,
 	limit = FIND_RESULT_LIMIT
-): { hits: FindHit[]; attachedHidden: number } {
+): { hits: FindHit[]; attachedHidden: number; avoidedHidden: number } {
 	type Acc = {
 		target: FindTarget;
+		avoided: boolean;
 		byReason: Map<FindReason, Map<string, string>>;
 	};
 	const merged = new Map<string, Acc>();
@@ -249,9 +261,16 @@ export function rankFindHits(
 		const key = targetKey(item.target.kind, item.target.id);
 		let acc = merged.get(key);
 		if (!acc) {
-			acc = { target: item.target, byReason: new Map() };
+			acc = { target: item.target, avoided: false, byReason: new Map() };
 			merged.set(key, acc);
+		} else if (acc.target.citationGuidance == null && item.target.citationGuidance != null) {
+			acc.target = {
+				...acc.target,
+				citationGuidance: item.target.citationGuidance,
+				citationGuidanceNote: item.target.citationGuidanceNote ?? null
+			};
 		}
+		if (item.target.citationGuidance === 'avoid') acc.avoided = true;
 		let distinct = acc.byReason.get(item.reason);
 		if (!distinct) {
 			distinct = new Map();
@@ -262,10 +281,15 @@ export function rankFindHits(
 
 	const hits: FindHit[] = [];
 	let attachedHidden = 0;
+	let avoidedHidden = 0;
 	const reasonOrder: FindReason[] = ['exact', 'commentary', 'chapter', 'title', 'outline'];
 	for (const [key, acc] of merged) {
 		if (attachedKeys.has(key)) {
 			attachedHidden += 1;
+			continue;
+		}
+		if (acc.avoided) {
+			avoidedHidden += 1;
 			continue;
 		}
 		let score = 0;
@@ -289,7 +313,7 @@ export function rankFindHits(
 		});
 	}
 	hits.sort((a, b) => b.score - a.score || a.title.localeCompare(b.title));
-	return { hits: hits.slice(0, limit), attachedHidden };
+	return { hits: hits.slice(0, limit), attachedHidden, avoidedHidden };
 }
 
 /** First `count` rows of the ranked list; used by "Show more". */

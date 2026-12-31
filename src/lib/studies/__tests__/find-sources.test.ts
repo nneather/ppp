@@ -173,6 +173,45 @@ describe('rankFindHits', () => {
 		expect(attachedHidden).toBe(1);
 	});
 
+	it('drops sources marked avoid and counts them; historic-only stays with its label', () => {
+		const dated = { ...book('isbe', 'ISBE vol. 2'), citationGuidance: 'avoid' as const };
+		const historic = {
+			...essay('isbe-art', 'Dress'),
+			citationGuidance: 'historic_only' as const,
+			citationGuidanceNote: '1929 article'
+		};
+		const { hits, avoidedHidden } = rankFindHits(
+			[ev(dated, 'exact', 'p', 'a'), ev(historic, 'title', 'dress', ''), ev(mounce, 'commentary', 'x', 'x')],
+			new Set()
+		);
+		expect(hits.map((hit) => hit.id).sort()).toEqual(['isbe-art', 'mounce']);
+		expect(avoidedHidden).toBe(1);
+		const art = hits.find((hit) => hit.id === 'isbe-art')!;
+		expect(art.citationGuidance).toBe('historic_only');
+		expect(art.citationGuidanceNote).toBe('1929 article');
+	});
+
+	it('drops a source when any evidence for it says avoid', () => {
+		const plain = book('isbe', 'ISBE');
+		const dated = { ...plain, citationGuidance: 'avoid' as const };
+		const { hits, avoidedHidden } = rankFindHits(
+			[ev(plain, 'outline', 'w', ''), ev(dated, 'exact', 'p', '')],
+			new Set()
+		);
+		expect(hits).toEqual([]);
+		expect(avoidedHidden).toBe(1);
+	});
+
+	it('an attached avoided source counts as attached, not as dated', () => {
+		const dated = { ...book('isbe', 'ISBE'), citationGuidance: 'avoid' as const };
+		const { attachedHidden, avoidedHidden } = rankFindHits(
+			[ev(dated, 'exact', 'p', '')],
+			new Set([targetKey('book', 'isbe')])
+		);
+		expect(attachedHidden).toBe(1);
+		expect(avoidedHidden).toBe(0);
+	});
+
 	it('treats a book and an essay with the same id as different sources', () => {
 		const { hits } = rankFindHits(
 			[ev(book('same'), 'exact', 'p', ''), ev(essay('same'), 'title', 'w', '')],

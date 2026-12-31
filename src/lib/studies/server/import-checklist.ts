@@ -3,9 +3,12 @@
  * endpoint. Kept off the paper page load so opening a set does not reload the study.
  */
 import type { SupabaseClient } from '@supabase/supabase-js';
+import { loadCitationGuidanceByRef } from '#lib/library/server/citation-guidance.ts';
 import {
 	buildImportChecklist,
 	importGroupName,
+	splitAvoidedImportRows,
+	withCitationGuidance,
 	type ImportCandidate,
 	type ImportChecklistRow
 } from '#lib/studies/import-suggest.ts';
@@ -122,18 +125,19 @@ export async function loadImportChecklistPayload(
 				error: detail.error ?? 'Set not found.'
 			};
 		}
-		const rows = buildImportChecklist(
-			citeableSetMembers(detail.set.included).map((member) => ({
-				bookId: member.bookId,
-				essayId: member.essayId,
-				title: member.title,
-				notes: null,
-				authors: member.authors,
-				seriesAbbreviation: member.seriesAbbreviation,
-				volumeCount: member.volumeCount
-			})),
-			attachedBookIds,
-			attachedEssayIds
+		const setCandidates: ImportCandidate[] = citeableSetMembers(detail.set.included).map((member) => ({
+			bookId: member.bookId,
+			essayId: member.essayId,
+			title: member.title,
+			notes: null,
+			authors: member.authors,
+			seriesAbbreviation: member.seriesAbbreviation,
+			volumeCount: member.volumeCount
+		}));
+		// Dated (`avoid`) members move to the opt-in list ([387]).
+		const guidance = await loadCitationGuidanceByRef(supabase, setCandidates);
+		const split = splitAvoidedImportRows(
+			buildImportChecklist(withCitationGuidance(setCandidates, guidance), attachedBookIds, attachedEssayIds)
 		);
 		const notIncludedRows = buildImportChecklist(
 			detail.set.excluded.map((member) => ({
@@ -154,8 +158,8 @@ export async function loadImportChecklistPayload(
 			groupName: importGroupName('set', detail.set.name),
 			sourceLabel: detail.set.name,
 			copyNotes: false,
-			rows,
-			notIncludedRows,
+			rows: split.rows,
+			notIncludedRows: [...notIncludedRows, ...split.avoided],
 			error: null
 		};
 	}
@@ -187,19 +191,26 @@ export async function loadImportChecklistPayload(
 				error: priorPaper.error ?? 'Paper not found.'
 			};
 		}
-		const rows = buildImportChecklist(
-			priorSources.sources.map((source) => priorSourceCandidate(source)),
-			attachedBookIds,
-			attachedEssayIds,
-			attachedArticleIds
+		const priorCandidates = priorSources.sources.map((source) => priorSourceCandidate(source));
+		const guidance = await loadCitationGuidanceByRef(
+			supabase,
+			priorCandidates.filter((c) => !c.articleId)
+		);
+		const split = splitAvoidedImportRows(
+			buildImportChecklist(
+				withCitationGuidance(priorCandidates, guidance),
+				attachedBookIds,
+				attachedEssayIds,
+				attachedArticleIds
+			)
 		);
 		return {
 			key: `paper:${priorPaper.paper.id}`,
 			groupName: importGroupName('paper', priorPaper.paper.title),
 			sourceLabel: priorPaper.paper.title,
 			copyNotes: true,
-			rows,
-			notIncludedRows: [],
+			rows: split.rows,
+			notIncludedRows: split.avoided,
 			error: priorSources.error
 		};
 	}
@@ -215,21 +226,24 @@ export async function loadImportChecklistPayload(
 		supabase,
 		sectionCandidates.map((c) => ({ bookId: c.bookId, essayId: c.essayId }))
 	);
-	const rows = buildImportChecklist(
-		sectionCandidates.map((c) => ({
-			...c,
-			authors: authorMap.get(refKey(c))?.label ?? null
-		})),
-		attachedBookIds,
-		attachedEssayIds
+	// Section candidates already carry book guidance from the sections query.
+	const split = splitAvoidedImportRows(
+		buildImportChecklist(
+			sectionCandidates.map((c) => ({
+				...c,
+				authors: authorMap.get(refKey(c))?.label ?? null
+			})),
+			attachedBookIds,
+			attachedEssayIds
+		)
 	);
 	return {
 		key: 'sections',
 		groupName: PASSAGE_SECTION_GROUP_NAME,
 		sourceLabel: passageDisplay?.trim() || 'this passage',
 		copyNotes: false,
-		rows,
-		notIncludedRows: [],
+		rows: split.rows,
+		notIncludedRows: split.avoided,
 		error: sectionOverlap.error
 	};
 }

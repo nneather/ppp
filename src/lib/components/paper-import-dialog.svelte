@@ -7,6 +7,7 @@
 	import { Input } from '#lib/components/ui/input/index.ts';
 	import { Label } from '#lib/components/ui/label/index.ts';
 	import * as Dialog from '#lib/components/ui/dialog/index.ts';
+	import CitationGuidanceBadge from '#lib/components/citation-guidance-badge.svelte';
 	import {
 		SUGGESTION_REASON_LABELS,
 		importChecklistLead,
@@ -331,6 +332,9 @@
 					{/if}
 					{#if row.attached}
 						<span class="shrink-0 text-xs text-muted-foreground">Attached</span>
+					{/if}
+					{#if row.citationGuidance && (row.citationGuidance !== 'avoid' || row.attached)}
+						<CitationGuidanceBadge guidance={row.citationGuidance} note={row.citationGuidanceNote} />
 					{/if}
 				</span>
 				{#if showTitleUnder}

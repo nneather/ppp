@@ -6,6 +6,7 @@
  * An index hit does not remove a section candidate and is not itself a candidate.
  * When several sections overlap, the footnote page is the tightest span.
  */
+import type { CitationGuidance } from '#lib/library/citation-guidance.ts';
 import { assignPassageBands } from '#lib/library/passage-search-bands.ts';
 import { formatScriptureRefPageSummary } from '#lib/library/scripture-ref-format.ts';
 import { titleSortKey } from '#lib/library/title-sort.ts';
@@ -24,6 +25,9 @@ export type OverlappingSection = {
 	verseEndAbs: number;
 	seriesAbbreviation?: string | null;
 	volumeCount?: number | null;
+	/** Book-level citation guidance ([387]). Import moves `avoid` to opt-in. */
+	citationGuidance?: CitationGuidance | null;
+	citationGuidanceNote?: string | null;
 };
 
 export function sectionAbsSpan(section: { verseStartAbs: number; verseEndAbs: number }): number {
@@ -121,7 +125,10 @@ export function passageSectionImportCandidates(
 			notes: null,
 			hint: sectionHint(tight),
 			seriesAbbreviation: tight.seriesAbbreviation ?? null,
-			volumeCount: tight.volumeCount ?? null
+			volumeCount: tight.volumeCount ?? null,
+			...(tight.citationGuidance
+				? { citationGuidance: tight.citationGuidance, citationGuidanceNote: tight.citationGuidanceNote ?? null }
+				: {})
 		});
 	}
 	return out;

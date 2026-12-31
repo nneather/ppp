@@ -1,11 +1,12 @@
 import { fail } from '@sveltejs/kit';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { normalizeIsbnDigits } from '#lib/library/isbn.ts';
+import { loadCitationGuidanceByRef } from '#lib/library/server/citation-guidance.ts';
 import { splitAuthorString } from '#lib/library/match.ts';
 import { normalizeTitleKey } from '#lib/library/not-owned-queue.ts';
 import { findOrCreatePerson, parseTypedName } from '#lib/library/server/people-actions.ts';
 import { PAPER_STATUSES, type PaperStatus } from '#lib/types/classwork.ts';
-import { sourcesForDefaultAttach } from '#lib/studies/default-attach.ts';
+import { dropAvoidedDefaultAttach, sourcesForDefaultAttach } from '#lib/studies/default-attach.ts';
 import { findLivePaperDuplicate } from '#lib/studies/server/paper-duplicate.ts';
 import { parseStudyUsage, type StudyUsage } from '#lib/studies/source-usage.ts';
 import type { StudyParent } from '#lib/studies/study-parent.ts';
@@ -1498,7 +1499,12 @@ export async function attachDefaultSetsForSermon(
 	for (const row of (data ?? []) as { id: string }[]) {
 		const detail = await loadResourceSetDetail(supabase, row.id);
 		if (!detail.set) return { ok: false, message: detail.error ?? 'Set not found.' };
-		const members = sourcesForDefaultAttach(detail.set.included);
+		const allMembers = sourcesForDefaultAttach(detail.set.included);
+		// Dated (`avoid`) sources never auto-attach ([387]).
+		const members = dropAvoidedDefaultAttach(
+			allMembers,
+			allMembers.length > 0 ? await loadCitationGuidanceByRef(supabase, allMembers) : new Map()
+		);
 		if (members.length === 0) continue;
 		const group = await findOrCreateImportGroup(supabase, userId, parent, detail.set.name);
 		if (!group.ok) return group;

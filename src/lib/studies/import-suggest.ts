@@ -7,6 +7,7 @@
  * commentary sets still appear when a passage is set.
  */
 import { BIBLE_BOOK_NAMES } from '#lib/library/bible-book-names.ts';
+import type { CitationGuidance } from '#lib/library/citation-guidance.ts';
 import { bibleBookFromRules, type ResourceSetKind, type ResourceSetRule } from './resource-sets';
 
 export const NT_LANGUAGE_SET_NAME = 'NT language tools';
@@ -60,6 +61,9 @@ export type ImportCandidate = {
 	seriesAbbreviation?: string | null;
 	/** Multi-volume set size; UI shows "N vols." when > 1. */
 	volumeCount?: number | null;
+	/** Effective citation guidance (essay's own, else parent book's) ([387]). */
+	citationGuidance?: CitationGuidance | null;
+	citationGuidanceNote?: string | null;
 };
 
 export type ImportChecklistRow = ImportCandidate & {
@@ -339,6 +343,45 @@ export function buildImportChecklist(
 		rows.push({ ...c, key, attached });
 	}
 	return rows;
+}
+
+/** Fill `citationGuidance` from a `b:`/`e:` keyed lookup; existing values win. */
+export function withCitationGuidance<T extends ImportCandidate>(
+	candidates: readonly T[],
+	byKey: ReadonlyMap<string, { guidance: CitationGuidance; note: string | null }>
+): T[] {
+	return candidates.map((c) => {
+		if (c.citationGuidance != null || c.articleId) return c;
+		const info = byKey.get(catalogKey(c.bookId, c.essayId));
+		return info ? { ...c, citationGuidance: info.guidance, citationGuidanceNote: info.note } : c;
+	});
+}
+
+export const AVOIDED_IMPORT_HINT = 'Dated: avoid for new papers';
+
+/**
+ * Rows marked `avoid` leave the main checklist (so Select all skips them) and
+ * go to the opt-in "Not included" list with a "Dated" hint ([387]). A row
+ * already attached stays where it is: guidance never hides a current source.
+ */
+export function splitAvoidedImportRows(rows: readonly ImportChecklistRow[]): {
+	rows: ImportChecklistRow[];
+	avoided: ImportChecklistRow[];
+} {
+	const kept: ImportChecklistRow[] = [];
+	const avoided: ImportChecklistRow[] = [];
+	for (const row of rows) {
+		if (row.citationGuidance === 'avoid' && !row.attached) {
+			const note = row.citationGuidanceNote?.trim();
+			avoided.push({
+				...row,
+				hint: note ? `${AVOIDED_IMPORT_HINT} — ${note}` : AVOIDED_IMPORT_HINT
+			});
+		} else {
+			kept.push(row);
+		}
+	}
+	return { rows: kept, avoided };
 }
 
 /** Current group name equals a resource set name → that set can be excluded. */
