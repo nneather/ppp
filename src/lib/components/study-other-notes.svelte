@@ -60,7 +60,7 @@
 <div class="mt-2">
 	<button
 		type="button"
-		class="text-xs font-medium text-muted-foreground underline-offset-2 hover:text-foreground hover:underline"
+		class="-ml-1 min-h-11 rounded-md px-1 text-left text-xs font-medium text-muted-foreground underline-offset-2 hover:text-foreground hover:underline md:min-h-8"
 		onclick={toggle}
 	>
 		{#if loading}
@@ -79,7 +79,7 @@
 		{:else}
 			<ul class="mt-2 space-y-1.5">
 				{#each notes as note (note.id)}
-					<li class="text-xs text-muted-foreground">
+					<li class="min-w-0 text-xs wrap-anywhere text-muted-foreground">
 						<a
 							class="font-medium text-foreground underline-offset-2 hover:underline"
 							href={note.studyKind === 'paper' ? `/studies/papers/${note.studyId}` : `/studies/sermons/${note.studyId}`}

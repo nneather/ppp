@@ -1,4 +1,5 @@
 <script lang="ts">
+	import ExpandableText from '#lib/components/expandable-text.svelte';
 	import OverflowMenu, { type OverflowItem } from '#lib/components/overflow-menu.svelte';
 	import type { CitationFormatted } from '#lib/library/turabian/index.ts';
 	import type { PaperSourceView } from '#lib/studies/paper-sources.ts';
@@ -49,22 +50,25 @@
 	]);
 </script>
 
-<li class="rounded-md border border-border bg-background px-3 py-2">
-	<div class="flex items-start gap-2">
+<li class="min-w-0 rounded-md border border-border bg-background px-3 py-2">
+	<div class="flex min-w-0 items-start gap-2">
 		<div class="min-w-0 flex-1 space-y-1.5">
 			{#if excerpt.page}
 				<p class="text-xs font-medium text-muted-foreground tabular-nums">p. {excerpt.page}</p>
 			{/if}
+			<!-- Clamped to three lines; tap to read the rest ([411]). -->
 			{#if excerpt.quote}
-				<blockquote class="border-l-2 border-border pl-2.5 text-sm whitespace-pre-wrap text-foreground">
-					{excerpt.quote}
-				</blockquote>
+				<ExpandableText
+					as="blockquote"
+					text={excerpt.quote}
+					lines={3}
+					class="border-l-2 border-border pl-2.5 text-sm text-foreground"
+				/>
 			{/if}
 			{#if excerpt.comment}
-				<p class="text-sm whitespace-pre-wrap text-foreground">
-					<span class="text-xs font-medium text-muted-foreground">My comment:</span>
-					{excerpt.comment}
-				</p>
+				<ExpandableText text={excerpt.comment} lines={3} class="text-sm text-foreground">
+					{#snippet prefix()}<span class="text-xs font-medium text-muted-foreground">My comment:</span>{/snippet}
+				</ExpandableText>
 			{/if}
 		</div>
 		{#if isOwner}
@@ -72,7 +76,7 @@
 		{/if}
 	</div>
 
-	<p class="mt-2 text-xs break-words text-muted-foreground">{footnote.plain}</p>
+	<p class="mt-2 text-xs wrap-anywhere text-muted-foreground">{footnote.plain}</p>
 	<div class="mt-1.5 inline-flex overflow-hidden rounded-md border border-border">
 		<button
 			type="button"

@@ -13,6 +13,7 @@
 		type NotesSaveState
 	} from '#lib/studies/source-notes.ts';
 	import { cn } from '#lib/utils.ts';
+	import { blurFocusedWithin } from '#lib/ui/viewport-drift.ts';
 
 	/**
 	 * Near-full-screen reading-notes editor for one study source (decision 410).
@@ -48,6 +49,7 @@
 	let errorMessage = $state<string | null>(null);
 	let savedThisSession = $state(false);
 	let textareaEl = $state<HTMLTextAreaElement | null>(null);
+	let contentEl = $state<HTMLElement | null>(null);
 	let timer: ReturnType<typeof setTimeout> | null = null;
 	let inflight: Promise<void> | null = null;
 	let wasOpen = false;
@@ -184,6 +186,7 @@
 	}
 
 	function finishClose() {
+		blurFocusedWithin(contentEl);
 		clearTimer();
 		closing = false;
 		open = false;
@@ -193,6 +196,9 @@
 	async function requestClose() {
 		if (closing) return;
 		closing = true;
+		// Drop the keyboard while the textarea still exists; unmounting a focused
+		// field leaves iOS with the document scrolled up by the keyboard height ([411]).
+		blurFocusedWithin(contentEl);
 		await save();
 		if (saveState === 'error') {
 			closing = false;
@@ -212,6 +218,8 @@
 	}
 
 	onDestroy(() => {
+		// Navigating away with the keyboard up: blur before the field is removed ([411]).
+		if (textareaEl) blurFocusedWithin(textareaEl);
 		clearTimer();
 		if (open && sourceNotesChanged(baseline, draft)) void save(true);
 	});
@@ -228,6 +236,7 @@
 	}}
 >
 	<Sheet.Content
+		bind:ref={contentEl}
 		side="bottom"
 		showCloseButton={false}
 		class="mx-auto flex h-[calc(100dvh_-_env(safe-area-inset-top,0px)_-_0.5rem)] w-full flex-col gap-0 overflow-hidden rounded-t-xl p-0 md:h-[min(85dvh,48rem)] md:max-w-2xl"

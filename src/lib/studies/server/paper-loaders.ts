@@ -10,6 +10,7 @@ import {
 } from '#lib/types/classwork.ts';
 import type { PaperGroupView, PaperSourceView, OrphanPaperSource } from '#lib/studies/paper-sources.ts';
 import { parseStudyUsage } from '#lib/studies/source-usage.ts';
+import { parseStudyTriageRating } from '#lib/studies/source-triage.ts';
 import type { StudyParent } from '#lib/studies/study-parent.ts';
 
 const PAPER_COLUMNS =
@@ -38,6 +39,7 @@ type PaperSourceDb = {
 	article_id: string | null;
 	notes: string | null;
 	usage: string;
+	triage_rating: string | null;
 	sort_order: number;
 	created_at: string;
 };
@@ -325,7 +327,7 @@ export async function loadStudySourceViews(
 }> {
 	let sourcesQuery = supabase
 		.from('study_sources')
-		.select('id, group_id, book_id, essay_id, article_id, notes, usage, sort_order, created_at')
+		.select('id, group_id, book_id, essay_id, article_id, notes, usage, triage_rating, sort_order, created_at')
 		.is('deleted_at', null)
 		.order('created_at', { ascending: true });
 	sourcesQuery =
@@ -416,6 +418,7 @@ export async function loadStudySourceViews(
 				sourceId: r.id,
 				groupId: r.group_id,
 				usage: parseStudyUsage(r.usage),
+				triageRating: parseStudyTriageRating(r.triage_rating),
 				notes: r.notes,
 				articleId: r.article_id,
 				article: {
@@ -445,6 +448,7 @@ export async function loadStudySourceViews(
 				sourceId: r.id,
 				groupId: r.group_id,
 				usage: parseStudyUsage(r.usage),
+				triageRating: parseStudyTriageRating(r.triage_rating),
 				notes: r.notes,
 				citation,
 				owned: detail.owned,
@@ -468,6 +472,7 @@ export async function loadStudySourceViews(
 				sourceId: r.id,
 				groupId: r.group_id,
 				usage: parseStudyUsage(r.usage),
+				triageRating: parseStudyTriageRating(r.triage_rating),
 				notes: r.notes,
 				essayId: r.essay_id,
 				essay: {

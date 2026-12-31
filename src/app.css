@@ -93,11 +93,22 @@
 		@apply bg-background text-foreground antialiased;
 		font-family: 'Geist Variable', ui-sans-serif, system-ui, sans-serif;
 	}
+	/*
+	 * Signed-in shell ([411]): the fixed `[data-ppp-shell]` box fills the viewport
+	 * and only `<main>` scrolls, so the document itself never scrolls or rubber-bands.
+	 * /login has no shell and keeps normal document scrolling.
+	 */
+	html:has(body [data-ppp-shell]),
+	html:has(body [data-ppp-shell]) body {
+		height: 100%;
+		overflow: hidden;
+		overscroll-behavior: none;
+	}
 }
 
 /**
  * Clearance above the mobile tab bar — pair with scrollable `<main>` in
- * [+layout.svelte](src/routes/+layout.svelte) (`h-dvh` shell + flex footer nav, not `position:fixed`).
+ * [+layout.svelte](src/routes/+layout.svelte) (fixed `inset-0` shell + flex footer nav; the tab bar itself is not `position:fixed`).
  * Page-level routes may still use `pb-tabbar` when they need extra bottom padding inside `<main>`.
  */
 @utility pb-tabbar {

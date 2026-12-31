@@ -2,6 +2,7 @@
 	import { enhance } from '$app/forms';
 	import type { SubmitFunction } from '$app/forms';
 	import ConfirmDialog from '#lib/components/confirm-dialog.svelte';
+	import ExpandableText from '#lib/components/expandable-text.svelte';
 	import { Button } from '#lib/components/ui/button/index.ts';
 	import { copyCitationToClipboard } from '#lib/library/turabian/index.ts';
 	import { studySourceFootnote } from '#lib/studies/source-citation.ts';
@@ -66,9 +67,9 @@
 	}
 </script>
 
-<li class="rounded-lg border border-border px-3 py-2.5">
+<li class="min-w-0 rounded-lg border border-border px-3 py-2">
 	{#if showSource || note.page || note.passageDisplay}
-		<p class="text-xs text-muted-foreground">
+		<p class="text-xs wrap-anywhere text-muted-foreground">
 			{#if showSource}{shortName ?? 'Unattached'}{/if}
 			{#if note.page}
 				{#if showSource}<span aria-hidden="true"> · </span>{/if}{note.page}
@@ -89,9 +90,12 @@
 			<input type="hidden" name="verse_start" value={note.verseStart ?? ''} />
 			<input type="hidden" name="verse_end" value={note.verseEnd ?? ''} />
 			{#if hasQuote}
-				<blockquote class="border-l-2 border-border pl-2.5 text-sm whitespace-pre-wrap text-foreground">
-					{note.quote}
-				</blockquote>
+				<ExpandableText
+					as="blockquote"
+					text={note.quote ?? ''}
+					lines={3}
+					class="border-l-2 border-border pl-2.5 text-sm text-foreground"
+				/>
 				<label for={`note-comment-${note.id}`} class="block text-xs font-medium text-muted-foreground">
 					My comment
 				</label>
@@ -116,18 +120,21 @@
 			</div>
 		</form>
 	{:else}
+		<!-- Clamped to two lines; tap to read the rest ([411]). -->
 		{#if hasQuote}
-			<blockquote class="mt-1 border-l-2 border-border pl-2.5 text-sm whitespace-pre-wrap text-foreground">
-				{note.quote}
-			</blockquote>
+			<ExpandableText
+				as="blockquote"
+				text={note.quote ?? ''}
+				lines={2}
+				class="mt-1 border-l-2 border-border pl-2.5 text-sm text-foreground"
+			/>
 			{#if hasComment}
-				<p class="mt-1.5 text-sm whitespace-pre-wrap">
-					<span class="text-xs font-medium text-muted-foreground">My comment:</span>
-					{note.body}
-				</p>
+				<ExpandableText text={note.body} lines={2} class="mt-1.5 text-sm">
+					{#snippet prefix()}<span class="text-xs font-medium text-muted-foreground">My comment:</span>{/snippet}
+				</ExpandableText>
 			{/if}
 		{:else}
-			<p class="mt-0.5 text-sm whitespace-pre-wrap">{note.body}</p>
+			<ExpandableText text={note.body} lines={2} class="mt-0.5 text-sm" />
 		{/if}
 	{/if}
 

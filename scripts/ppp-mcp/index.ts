@@ -317,7 +317,7 @@ server.registerTool(
 	'get_study_sources',
 	{
 		description:
-			'Sources on a paper or sermon (resolve by id, title, or passage). Includes usage, research group, and Turabian bibliography lines. bibliography is flat consulted+cited; bibliography_by_group adds research-group headings. include_candidates widens both.',
+			'Sources on a paper or sermon (resolve by id, title, or passage). Includes usage, triage_rating (key/maybe/skip gut feel, null = unrated), research group, and Turabian bibliography lines. bibliography is flat consulted+cited; bibliography_by_group adds research-group headings. include_candidates widens both.',
 		inputSchema: {
 			study: z.string().describe('Paper or sermon id, title, or passage (e.g. "Romans 8")'),
 			include_candidates: z
