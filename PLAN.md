@@ -51,6 +51,7 @@ Operating guide: [AGENTS.md](AGENTS.md). Cursor rules: [.cursor/rules/](.cursor/
 ## Recent decisions (last 5 — full archive in `docs/decisions/`)
 
 - [399 — Library: remove cross-reference placeholders from the *Dictionary of New Testament Background*](docs/decisions/399-library-dec31-dntb-remove-cross-references.md) (2026-12-31) — 34 see-reference rows soft-deleted; 12 Gold and Pearls candidates kept.
+- [400 — Library: articles of the *Dictionary of the Old Testament: Historical Books*](docs/decisions/400-library-dec31-dothb-articles.md) (2026-12-31) — 161 articles with authors and pages (156 added, 5 already on file); 47 new people; fixed Pieter W. van der Horst spelling; 0 Gold and Pearls candidates.
 - [398 — Library: articles of the *Dictionary of the Old Testament: Wisdom, Poetry & Writings*](docs/decisions/398-library-dec31-dotwpw-articles.md) (2026-12-31) — 143 articles with authors and pages; 48 new people; 0 Gold and Pearls candidates.
 - [397 — Library: articles of the *Dictionary of the Old Testament: Prophets*](docs/decisions/397-library-dec31-dotp-articles.md) (2026-12-31) — 113 articles with authors and pages; 62 new people; no Gold and Pearls candidates.
 - [396 — Library: articles of the *New Dictionary of Theology: Historical and Systematic*, 2nd ed.](docs/decisions/396-library-dec31-ndt-articles.md) (2026-12-31) — 818 articles with pages, no authors; 1 strong fit added as a Gold and Pearls candidate.
