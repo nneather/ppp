@@ -21,7 +21,7 @@ export const CITATION_GUIDANCE_LABELS: Record<CitationGuidance, string> = {
 };
 
 /**
- * Choices in the owner editor sheet ([389]). `''` = None, which clears both
+ * Choices in the owner editor sheet ([390]). `''` = None, which clears both
  * the label and the note.
  */
 export const CITATION_GUIDANCE_EDITOR_OPTIONS: readonly {
@@ -35,7 +35,7 @@ export const CITATION_GUIDANCE_EDITOR_OPTIONS: readonly {
 ];
 
 /**
- * App-side cap on `citation_guidance_note` ([389]). The column is plain `text`
+ * App-side cap on `citation_guidance_note` ([390]). The column is plain `text`
  * with no length CHECK; the longest note set by migration (ISBE, [387]) is
  * about 400 characters, so this leaves plenty of room for every existing note.
  */

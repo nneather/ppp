@@ -1,4 +1,4 @@
-# 389 — Citation guidance editor on the book page
+# 390 — Citation guidance editor on the book page
 
 **Date:** 2026-12-31
 **Module:** library

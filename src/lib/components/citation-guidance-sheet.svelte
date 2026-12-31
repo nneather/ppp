@@ -23,7 +23,7 @@
 
 	/**
 	 * Owner-only bottom sheet to set or clear citation guidance on a book or
-	 * one article ([389]). One instance per page; callers swap `target` / `id`.
+	 * one article ([390]). One instance per page; callers swap `target` / `id`.
 	 * Posts `?/updateCitationGuidance` and hands the saved values to `onSaved`
 	 * without `invalidateAll`, so long article lists keep their scroll position.
 	 */

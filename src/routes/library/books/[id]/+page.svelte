@@ -515,7 +515,7 @@
 	}
 
 	/**
-	 * Citation guidance editor ([389]). Saves patch local state in place instead
+	 * Citation guidance editor ([390]). Saves patch local state in place instead
 	 * of invalidating the book, so a long article list (ISBE volumes have ~1,400)
 	 * is not refetched and keeps its scroll position.
 	 */

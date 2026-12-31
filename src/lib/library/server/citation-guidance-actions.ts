@@ -1,6 +1,6 @@
 /**
  * Owner-only edit of citation guidance on a book or one of its articles
- * ([387] columns, [389] editor). Used by `/library/books/[id]?/updateCitationGuidance`.
+ * ([387] columns, [390] editor). Used by `/library/books/[id]?/updateCitationGuidance`.
  *
  * Runs on the caller's normal Supabase client so the existing books / essays
  * RLS still applies; the owner check here is the same `profiles.role` gate as

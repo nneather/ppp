@@ -86,11 +86,11 @@
 		formMessage?: FormMessage;
 		onSaved?: () => void;
 		onCopied?: (message: string) => void;
-		/** Owner saved an article's citation guidance ([389]); parent patches its list in place. */
+		/** Owner saved an article's citation guidance ([390]); parent patches its list in place. */
 		onCitationGuidanceSaved?: (saved: CitationGuidanceSaved) => void;
 	} = $props();
 
-	/** One shared sheet for every row's citation guidance button ([389]). */
+	/** One shared sheet for every row's citation guidance button ([390]). */
 	let guidanceSheetOpen = $state(false);
 	let guidanceEssay = $state<EssayRow | null>(null);
 	function openGuidance(essay: EssayRow) {
