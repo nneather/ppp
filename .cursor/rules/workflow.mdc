@@ -21,20 +21,20 @@ Work in this repo **builds into files**, not chat history. A session that doesn'
 2. **PLAN.md refreshed** — last-updated line, Recent decisions, Next up
 3. AGENTS.md inventory + [components.mdc](mdc:.cursor/rules/components.mdc) updated if helpers/components were added
 4. `npm run check` + `npm run test` pass (note the date in PLAN.md › Repo gate). Prefer waiting for GitHub Actions **CI** green on `main` before assuming Vercel will succeed — CI now also runs `npm run build` (same compile path as Vercel).
-5. **Provide a copy-paste commit message** for the session's changes (scoped to this session's files if the working tree mixes sessions). Parker commits/pushes himself unless he explicitly asks the agent to commit/push. **Do not say "good to close out" until that commit is on `origin`** (agent push or Parker landed it). Uncommitted work is not closed.
+5. **Provide a copy-paste commit message** for the session's changes (scoped to this session's files if the working tree mixes sessions). Parker commits/pushes himself unless he explicitly asks the agent to commit/push. **Do not say "good to close out" until that commit is on `main`** (PR merged or Parker landed it). Uncommitted work is not closed.
 
 ## Git / ship (solo — read before opening a PR)
 
-`main` is protected: required status check **`check-and-test`**, no force-push. **Admin bypass is on** (Include administrators / “Do not allow bypassing…” is **unchecked**) so Parker can push straight to `main` without a PR ([106](mdc:docs/decisions/106-main-admin-bypass.md)). **Reviews are not required.** Required checks still stop casual/non-admin broken landings ([097](mdc:docs/decisions/097-vercel-deploy-ci-build-gate.md), [105](mdc:docs/decisions/105-solo-git-ship-agent-guidance.md)). This is **not** a mandate to run every change through a pull request.
+`main` is protected: required status check **`check-and-test`**, no force-push. **Changes land by pull request, merged once that check passes** ([385](mdc:docs/decisions/385-pr-flow.md)). Admin bypass is still on ([106](mdc:docs/decisions/106-main-admin-bypass.md)), for when Parker asks for a direct push. **Reviews are not required.** Required checks still stop casual/non-admin broken landings ([097](mdc:docs/decisions/097-vercel-deploy-ci-build-gate.md), [105](mdc:docs/decisions/105-solo-git-ship-agent-guidance.md)).
 
 | Do | Don't |
 |---|---|
-| Prefer working on **`main`** for solo sessions when the tree is clean | Invent a PR solely because `main` is protected |
-| End with a **copy-paste commit message**; say **good to close out only after push**; when Parker asks to commit/push, **push to `main`** (admin bypass) | Reuse an open feature branch / PR for **unrelated** work from another chat |
-| Open a PR only when Parker asks, or if a push is blocked for a non-bypass path | `git reset --hard` / rewrite history to “fix” a push without checking for other WIP |
-| Keep local `npm run check` (+ `test` / `build` when touching ship paths) before pushing to `main` | Treat Cursor’s commit-and-push “current branch” as permission to pile onto someone else’s PR |
+| Start each change on a new branch from fresh `main` | Push to `main` directly unless Parker says so |
+| End with a **copy-paste commit message**; say **good to close out only after merge**; when Parker asks to commit/push, **open a PR, wait for `check-and-test`, squash-merge, delete the branch** | Reuse an open feature branch / PR for **unrelated** work from another chat |
+| One PR per change | `git reset --hard` / rewrite history to “fix” a push without checking for other WIP |
+| Keep local `npm run check` (+ `test` / `build` when touching ship paths) before opening the PR | Treat Cursor’s commit-and-push “current branch” as permission to pile onto someone else’s PR |
 
-**Why this exists:** An agent once opened PR #1 after hitting protection; later chats stacked onto the same branch. Admins-enforced made every land a PR (#2–#3); owner turned that off for solo friction ([106](mdc:docs/decisions/106-main-admin-bypass.md)).
+**Why this exists:** An agent once opened PR #1 after hitting protection; later chats stacked onto the same branch. Admins-enforced made every land a PR (#2–#3); owner turned that off for solo friction ([106](mdc:docs/decisions/106-main-admin-bypass.md)). The PR flow came back by choice once agents were opening and merging them ([385](mdc:docs/decisions/385-pr-flow.md)).
 
 ## Task-to-agent routing
 
