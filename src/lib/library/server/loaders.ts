@@ -7,6 +7,11 @@ import {
 } from '#lib/library/publisher-resolve.ts';
 import { normalizePublisherLocationOrNull } from '#lib/library/publisher-location.ts';
 import { effectiveSeriesAbbreviation } from '#lib/library/citation-abbreviation.ts';
+import {
+	citationGuidanceNote,
+	effectiveCitationGuidance,
+	parseCitationGuidance
+} from '#lib/library/citation-guidance.ts';
 import type {
 	BookListFilters,
 	BookListRow,
@@ -857,6 +862,8 @@ type RawEssayRow = {
 	essay_title: string;
 	page_start: string | null;
 	page_end: string | null;
+	citation_guidance?: string | null;
+	citation_guidance_note?: string | null;
 	created_at: string;
 	essay_authors: AuthorJunctionEmbed[] | null;
 };
@@ -874,6 +881,8 @@ export async function loadEssaysForBook(
 			essay_title,
 			page_start,
 			page_end,
+			citation_guidance,
+			citation_guidance_note,
 			created_at,
 			essay_authors ( person_id, role, sort_order, ${AUTHOR_PEOPLE_EMBED} )
 		`
@@ -904,6 +913,8 @@ export async function loadEssaysForBook(
 				page_end: r.page_end,
 				authors,
 				translators,
+				citation_guidance: parseCitationGuidance(r.citation_guidance),
+				citation_guidance_note: citationGuidanceNote(r.citation_guidance_note),
 				created_at: r.created_at
 			} satisfies EssayRow;
 		})
@@ -917,13 +928,21 @@ export async function loadEssaysForBook(
 /** Cap parallel essay hits so keyword search stays cheap beside book FTS. */
 export const ESSAY_SEARCH_HIT_LIMIT = 20;
 
+type EssaySearchParentEmbed = {
+	title: string | null;
+	citation_guidance?: string | null;
+	citation_guidance_note?: string | null;
+};
+
 type RawEssaySearchRow = {
 	id: string;
 	essay_title: string;
 	parent_book_id: string;
 	page_start: string | null;
 	page_end: string | null;
-	books: { title: string | null } | { title: string | null }[] | null;
+	citation_guidance?: string | null;
+	citation_guidance_note?: string | null;
+	books: EssaySearchParentEmbed | EssaySearchParentEmbed[] | null;
 	essay_authors:
 		| {
 				sort_order: number;
@@ -944,7 +963,9 @@ const ESSAY_SEARCH_SELECT = `
 	parent_book_id,
 	page_start,
 	page_end,
-	books!essays_parent_book_id_fkey ( title ),
+	citation_guidance,
+	citation_guidance_note,
+	books!essays_parent_book_id_fkey ( title, citation_guidance, citation_guidance_note ),
 	essay_authors (
 		sort_order,
 		role,
@@ -959,7 +980,9 @@ const ESSAY_SEARCH_SELECT_OWNED = `
 	parent_book_id,
 	page_start,
 	page_end,
-	books!essays_parent_book_id_fkey!inner ( title, owned, deleted_at ),
+	citation_guidance,
+	citation_guidance_note,
+	books!essays_parent_book_id_fkey!inner ( title, owned, deleted_at, citation_guidance, citation_guidance_note ),
 	essay_authors (
 		sort_order,
 		role,
@@ -1001,6 +1024,7 @@ function authorsLabelFromEssaySearchEmbed(
 
 function mapEssaySearchRow(raw: RawEssaySearchRow): EssaySearchHit {
 	const parent = Array.isArray(raw.books) ? raw.books[0] : raw.books;
+	const ownGuidance = parseCitationGuidance(raw.citation_guidance);
 	return {
 		id: raw.id,
 		essay_title: raw.essay_title,
@@ -1008,7 +1032,11 @@ function mapEssaySearchRow(raw: RawEssaySearchRow): EssaySearchHit {
 		parent_book_title: parent?.title ?? null,
 		authors_label: authorsLabelFromEssaySearchEmbed(raw.essay_authors),
 		page_start: raw.page_start,
-		page_end: raw.page_end
+		page_end: raw.page_end,
+		citation_guidance: effectiveCitationGuidance(ownGuidance, parent?.citation_guidance),
+		citation_guidance_note: ownGuidance
+			? citationGuidanceNote(raw.citation_guidance_note)
+			: citationGuidanceNote(parent?.citation_guidance_note)
 	};
 }
 
@@ -1215,6 +1243,8 @@ type RawBookDetail = {
 	no_attributed_author: boolean | null;
 	page_count: number | null;
 	citation_abbreviation: string | null;
+	citation_guidance?: string | null;
+	citation_guidance_note?: string | null;
 	deleted_at: string | null;
 	created_at: string;
 	updated_at: string;
@@ -1265,6 +1295,8 @@ const BOOK_DETAIL_SELECT = `
 			no_attributed_author,
 			page_count,
 			citation_abbreviation,
+			citation_guidance,
+			citation_guidance_note,
 			deleted_at,
 			created_at,
 			updated_at,
@@ -1334,6 +1366,8 @@ function mapBookDetailRow(data: unknown): BookDetail | null {
 		needs_review_note: r.needs_review_note ?? null,
 		no_attributed_author: Boolean(r.no_attributed_author),
 		page_count: r.page_count ?? null,
+		citation_guidance: parseCitationGuidance(r.citation_guidance),
+		citation_guidance_note: citationGuidanceNote(r.citation_guidance_note),
 		authors,
 		created_at: r.created_at,
 		updated_at: r.updated_at

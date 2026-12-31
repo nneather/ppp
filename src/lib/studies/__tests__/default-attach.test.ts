@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { sourcesForDefaultAttach } from '../default-attach';
+import { dropAvoidedDefaultAttach, sourcesForDefaultAttach } from '../default-attach';
 import { resolveSetMembers, type RuleCandidate } from '../resource-sets';
 
 describe('sourcesForDefaultAttach', () => {
@@ -33,5 +33,30 @@ describe('sourcesForDefaultAttach', () => {
 			lastReviewedAt: null
 		});
 		expect(sourcesForDefaultAttach(included)).toEqual([{ bookId: 'lexicon', essayId: null }]);
+	});
+});
+
+describe('dropAvoidedDefaultAttach', () => {
+	it('drops books and essays whose guidance is avoid', () => {
+		const sources = [
+			{ bookId: 'isbe', essayId: null },
+			{ bookId: null, essayId: 'isbe-art' },
+			{ bookId: 'bavinck', essayId: null },
+			{ bookId: null, essayId: 'ok-art' }
+		];
+		const guidance = new Map([
+			['b:isbe', { guidance: 'avoid' }],
+			['e:isbe-art', { guidance: 'avoid' }],
+			['e:ok-art', { guidance: 'historic_only' }]
+		]);
+		expect(dropAvoidedDefaultAttach(sources, guidance)).toEqual([
+			{ bookId: 'bavinck', essayId: null },
+			{ bookId: null, essayId: 'ok-art' }
+		]);
+	});
+
+	it('keeps everything when nothing is marked', () => {
+		const sources = [{ bookId: 'a', essayId: null }];
+		expect(dropAvoidedDefaultAttach(sources, new Map())).toEqual(sources);
 	});
 });

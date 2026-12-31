@@ -24,3 +24,18 @@ export function sourcesForDefaultAttach(included: ResolvedMember[]): DefaultAtta
 	}
 	return out;
 }
+
+/**
+ * Drop sources whose effective citation guidance is `avoid` ([387]).
+ * `guidanceByKey` is keyed `b:<bookId>` / `e:<essayId>` (see
+ * `loadCitationGuidanceByRef`); an essay's entry already folds in its parent.
+ */
+export function dropAvoidedDefaultAttach(
+	sources: readonly DefaultAttachSource[],
+	guidanceByKey: ReadonlyMap<string, { guidance: string }>
+): DefaultAttachSource[] {
+	return sources.filter((source) => {
+		const key = source.essayId ? `e:${source.essayId}` : `b:${source.bookId}`;
+		return guidanceByKey.get(key)?.guidance !== 'avoid';
+	});
+}

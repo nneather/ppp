@@ -1,5 +1,7 @@
 /** Closed enums and view-models for the sermons module. */
 
+import type { CitationGuidance } from '#lib/library/citation-guidance.ts';
+
 export const CONTEXT_TYPES = ['church', 'parachurch', 'academic'] as const;
 export type ContextType = (typeof CONTEXT_TYPES)[number];
 
@@ -157,6 +159,11 @@ export type ByBookShelfHit = {
 	memberEssayIds: string[];
 	/** Consulted or cited over expository primary-passage opportunities since acquired_on. */
 	hitRate?: { used: number; opportunities: number } | null;
+	/**
+	 * Citation guidance (essay's own, else parent book). A collapsed set is
+	 * `avoid` only when every member is ([387]). Find sources skips `avoid`.
+	 */
+	citationGuidance?: CitationGuidance | null;
 };
 
 /** One Bible book's commentary shelf, same rows as By book. */

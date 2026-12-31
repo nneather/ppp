@@ -72,6 +72,7 @@
 	import ConfirmDialog from '#lib/components/confirm-dialog.svelte';
 	import BookEssaysEditor from '#lib/components/book-essays-editor.svelte';
 	import BookRatingScale from '#lib/components/book-rating-scale.svelte';
+	import CitationGuidanceBadge from '#lib/components/citation-guidance-badge.svelte';
 	import PassageSectionForm from '#lib/components/passage-section-form.svelte';
 	import OutlineSectionForm from '#lib/components/outline-section-form.svelte';
 	import OutlineSectionList from '#lib/components/outline-section-list.svelte';
@@ -1588,6 +1589,21 @@
 		meta={data.book.authors.length > 0 || data.book.genre ? bookAuthorsMeta : undefined}
 		actions={bookDetailActions}
 	/>
+
+	{#if data.book.citation_guidance}
+		<section
+			class="mt-3 rounded-lg border border-border/70 bg-card px-3 py-2 text-sm text-card-foreground"
+			aria-label="Citation guidance"
+		>
+			<div class="flex flex-wrap items-center gap-2">
+				<span class="text-xs font-medium text-muted-foreground">For new papers:</span>
+				<CitationGuidanceBadge guidance={data.book.citation_guidance} />
+			</div>
+			{#if data.book.citation_guidance_note}
+				<p class="mt-1 text-sm text-muted-foreground">{data.book.citation_guidance_note}</p>
+			{/if}
+		</section>
+	{/if}
 
 	<BookLoanCard
 		loans={data.loans}

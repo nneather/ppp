@@ -8,6 +8,8 @@
  * forms. Add entries here and reuse.
  */
 
+import type { CitationGuidance } from '#lib/library/citation-guidance.ts';
+
 export const GENRES = [
 	'Acts and Paul',
 	'Ancient Biblical Sources',
@@ -258,6 +260,10 @@ export type BookDetail = {
 	needs_review_note: string | null;
 	no_attributed_author: boolean;
 	page_count: number | null;
+	/** Still worth citing in a new paper? Null = no guidance ([387]). */
+	citation_guidance?: CitationGuidance | null;
+	/** Short plain-language reason for `citation_guidance`. */
+	citation_guidance_note?: string | null;
 	authors: BookAuthorAssignment[];
 	created_at: string;
 	updated_at: string;
@@ -553,6 +559,9 @@ export type EssayRow = {
 	authors: BookAuthorAssignment[];
 	/** Translators credited for this piece (`essay_authors.role = 'translator'`), in credit order. */
 	translators?: BookAuthorAssignment[];
+	/** The article's own guidance; null = follows the parent book ([387]). */
+	citation_guidance?: CitationGuidance | null;
+	citation_guidance_note?: string | null;
 	created_at: string;
 };
 
@@ -568,6 +577,9 @@ export type EssaySearchHit = {
 	authors_label: string | null;
 	page_start: string | null;
 	page_end: string | null;
+	/** Article guidance, else the parent book's ([387]). */
+	citation_guidance?: CitationGuidance | null;
+	citation_guidance_note?: string | null;
 };
 
 /**

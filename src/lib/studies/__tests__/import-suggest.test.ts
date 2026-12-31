@@ -10,13 +10,55 @@ import {
 	parseImportTarget,
 	parsePaperListShow,
 	setIdForGroupName,
+	splitAvoidedImportRows,
 	suggestResourceSets,
 	visibleImportChecklistRows,
+	withCitationGuidance,
+	AVOIDED_IMPORT_HINT,
+	type ImportCandidate,
 	type ImportChecklistRow,
 	type ImportSetSummary
 } from '../import-suggest';
 import { nextStudyUsage, includeInCompiledBibliography } from '../source-usage';
 import { paperDisplayLead } from '../paper-display';
+
+describe('citation guidance in the import checklist', () => {
+	const base = { notes: null, seriesAbbreviation: null, volumeCount: null };
+
+	it('fills guidance from a b:/e: lookup without touching rows that have one', () => {
+		const rows = withCitationGuidance<ImportCandidate>(
+			[
+				{ ...base, bookId: 'isbe', essayId: null, title: 'ISBE' },
+				{ ...base, bookId: null, essayId: 'art', title: 'Dress' },
+				{ ...base, bookId: 'kept', essayId: null, title: 'K', citationGuidance: 'recommended' as const }
+			],
+			new Map([
+				['b:isbe', { guidance: 'avoid' as const, note: 'Dated' }],
+				['e:art', { guidance: 'historic_only' as const, note: null }],
+				['b:kept', { guidance: 'avoid' as const, note: null }]
+			])
+		);
+		expect(rows.map((r) => r.citationGuidance)).toEqual(['avoid', 'historic_only', 'recommended']);
+		expect(rows[0]!.citationGuidanceNote).toBe('Dated');
+	});
+
+	it('moves avoided rows to the opt-in list unless already attached', () => {
+		const rows = buildImportChecklist(
+			[
+				{ ...base, bookId: 'isbe', essayId: null, title: 'ISBE', citationGuidance: 'avoid', citationGuidanceNote: '1929' },
+				{ ...base, bookId: 'on-paper', essayId: null, title: 'On paper', citationGuidance: 'avoid' },
+				{ ...base, bookId: 'old', essayId: null, title: 'Old', citationGuidance: 'historic_only' },
+				{ ...base, bookId: 'plain', essayId: null, title: 'Plain' }
+			],
+			['on-paper'],
+			[]
+		);
+		const split = splitAvoidedImportRows(rows);
+		expect(split.rows.map((r) => r.bookId)).toEqual(['on-paper', 'old', 'plain']);
+		expect(split.avoided.map((r) => r.bookId)).toEqual(['isbe']);
+		expect(split.avoided[0]!.hint).toBe(`${AVOIDED_IMPORT_HINT} — 1929`);
+	});
+});
 
 const sets: ImportSetSummary[] = [
 	{

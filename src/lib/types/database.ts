@@ -790,6 +790,8 @@ export type Database = {
           barcode: string | null
           borrowed_to: string | null
           citation_abbreviation: string | null
+          citation_guidance: string | null
+          citation_guidance_note: string | null
           copy_count: number
           created_at: string
           created_by: string | null
@@ -837,6 +839,8 @@ export type Database = {
           barcode?: string | null
           borrowed_to?: string | null
           citation_abbreviation?: string | null
+          citation_guidance?: string | null
+          citation_guidance_note?: string | null
           copy_count?: number
           created_at?: string
           created_by?: string | null
@@ -884,6 +888,8 @@ export type Database = {
           barcode?: string | null
           borrowed_to?: string | null
           citation_abbreviation?: string | null
+          citation_guidance?: string | null
+          citation_guidance_note?: string | null
           copy_count?: number
           created_at?: string
           created_by?: string | null
@@ -1587,6 +1593,8 @@ export type Database = {
       }
       essays: {
         Row: {
+          citation_guidance: string | null
+          citation_guidance_note: string | null
           created_at: string
           created_by: string | null
           deleted_at: string | null
@@ -1599,6 +1607,8 @@ export type Database = {
           updated_at: string
         }
         Insert: {
+          citation_guidance?: string | null
+          citation_guidance_note?: string | null
           created_at?: string
           created_by?: string | null
           deleted_at?: string | null
@@ -1611,6 +1621,8 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          citation_guidance?: string | null
+          citation_guidance_note?: string | null
           created_at?: string
           created_by?: string | null
           deleted_at?: string | null

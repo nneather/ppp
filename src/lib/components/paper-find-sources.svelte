@@ -5,6 +5,7 @@
 	import { Button } from '#lib/components/ui/button/index.ts';
 	import { Input } from '#lib/components/ui/input/index.ts';
 	import * as Sheet from '#lib/components/ui/sheet/index.ts';
+	import CitationGuidanceBadge from '#lib/components/citation-guidance-badge.svelte';
 	import {
 		FIND_PAGE_SIZE,
 		FIND_REASON_LABELS,
@@ -189,6 +190,8 @@
 						Add a passage or a topic to the paper first.
 					{:else if result.attachedHidden > 0 || addedKeys.size > 0}
 						Everything found is already on this paper.
+					{:else if (result.avoidedHidden ?? 0) > 0}
+						Only sources marked dated matched, so they are hidden. Try other words.
 					{:else}
 						Nothing found. Try other words.
 					{/if}
@@ -215,6 +218,9 @@
 										</span>
 									{/if}
 									<span class="mt-1 flex flex-wrap gap-1">
+										{#if hit.citationGuidance}
+											<CitationGuidanceBadge guidance={hit.citationGuidance} note={hit.citationGuidanceNote} />
+										{/if}
 										{#each hit.reasons as reason (reason)}
 											<span
 												class="rounded-full px-1.5 py-0.5 text-[0.65rem] font-medium {reasonClass[reason]}"
@@ -280,6 +286,11 @@
 					{#if result && result.attachedHidden > 0}
 						<span class="text-xs text-muted-foreground">
 							{result.attachedHidden} already on this paper, hidden
+						</span>
+					{/if}
+					{#if result && (result.avoidedHidden ?? 0) > 0}
+						<span class="text-xs text-muted-foreground">
+							{result.avoidedHidden} marked dated, hidden
 						</span>
 					{/if}
 				</div>

@@ -4,6 +4,7 @@
  */
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { authorsLabelForBook } from '#lib/library/authors-label.ts';
+import { effectiveCitationGuidance } from '#lib/library/citation-guidance.ts';
 import { uniqueBibleBooks } from '#lib/sermons/commentary-books.ts';
 import { ownedCommentaryBook, ownedCommentaryEssay } from '#lib/sermons/commentary-owned.ts';
 import { collapseCommentaryHits, sortShelfHits } from '#lib/sermons/by-book.ts';
@@ -32,6 +33,7 @@ type BookEmbed = {
 	owned: boolean;
 	deleted_at: string | null;
 	series_id: string | null;
+	citation_guidance?: string | null;
 	series: SeriesEmbed | SeriesEmbed[] | null;
 };
 
@@ -41,6 +43,7 @@ type EssayEmbed = {
 	deleted_at: string | null;
 	parent_book_id: string;
 	shelf_dismissed: boolean;
+	citation_guidance?: string | null;
 	books: BookEmbed | BookEmbed[] | null;
 };
 
@@ -129,13 +132,13 @@ export async function loadCommentaryShelves(
 			book_id,
 			essay_id,
 			books (
-				id, title, genre, rating, shelf_dismissed, owned, deleted_at, series_id,
+				id, title, genre, rating, shelf_dismissed, owned, deleted_at, series_id, citation_guidance,
 				series ( id, name, abbreviation, deleted_at )
 			),
 			essays (
-				id, essay_title, deleted_at, parent_book_id, shelf_dismissed,
+				id, essay_title, deleted_at, parent_book_id, shelf_dismissed, citation_guidance,
 				books!essays_parent_book_id_fkey (
-					id, title, genre, rating, owned, deleted_at, series_id,
+					id, title, genre, rating, owned, deleted_at, series_id, citation_guidance,
 					series ( id, name, abbreviation, deleted_at )
 				)
 			)
@@ -254,7 +257,8 @@ export async function loadCommentaryShelves(
 				href: `/library/books/${parent.id}#essay-${essay.id}`,
 				shelfDismissed: essay.shelf_dismissed,
 				memberBookIds: [parent.id],
-				memberEssayIds: [essay.id]
+				memberEssayIds: [essay.id],
+				citationGuidance: effectiveCitationGuidance(essay.citation_guidance, parent.citation_guidance)
 			};
 			const list = hitsByBook.get(row.bible_book) ?? [];
 			list.push(hit);
@@ -289,7 +293,8 @@ export async function loadCommentaryShelves(
 			href: `/library/books/${book.id}`,
 			shelfDismissed: book.shelf_dismissed,
 			memberBookIds: [book.id],
-			memberEssayIds: []
+			memberEssayIds: [],
+			citationGuidance: effectiveCitationGuidance(book.citation_guidance)
 		};
 		const list = hitsByBook.get(row.bible_book) ?? [];
 		list.push(hit);

@@ -17,6 +17,7 @@
 		type PersonNamePrefill
 	} from '#lib/components/person-edit-dialog.svelte';
 	import ConfirmDialog from '#lib/components/confirm-dialog.svelte';
+	import CitationGuidanceBadge from '#lib/components/citation-guidance-badge.svelte';
 	import type { BookCitationInput, EssayCitationInput } from '#lib/library/turabian/index.ts';
 	import {
 		copyCitationToClipboard,
@@ -597,7 +598,19 @@
 								<div class="min-w-0 flex-1">
 									<div class="font-medium text-foreground">
 										{normalizeCitationText(essay.essay_title)}
+										{#if essay.citation_guidance}
+											<CitationGuidanceBadge
+												guidance={essay.citation_guidance}
+												note={essay.citation_guidance_note}
+												class="ml-1 align-middle"
+											/>
+										{/if}
 									</div>
+									{#if essay.citation_guidance && essay.citation_guidance_note}
+										<div class="mt-0.5 line-clamp-2 text-xs text-muted-foreground">
+											{essay.citation_guidance_note}
+										</div>
+									{/if}
 									{#if authorsLabel(essay)}
 										<div class="mt-0.5 text-sm text-muted-foreground">{authorsLabel(essay)}</div>
 									{/if}

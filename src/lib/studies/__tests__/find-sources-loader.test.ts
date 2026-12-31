@@ -29,6 +29,7 @@ vi.mock('#lib/sermons/server/commentary-shelf.ts', () => ({
 	}))
 }));
 
+import { loadCommentaryShelves } from '#lib/sermons/server/commentary-shelf.ts';
 import { loadFindSources } from '../server/find-sources';
 
 type Rows = Record<string, unknown[]>;
@@ -206,5 +207,116 @@ describe('loadFindSources', () => {
 			attachedHidden: 0,
 			error: null
 		});
+	});
+});
+
+describe('loadFindSources citation guidance', () => {
+	const isbe = (guidance: string | null, note: string | null = null) => ({
+		...ownedBook('isbe', 'The International Standard Bible Encyclopaedia', 'Biblical Reference'),
+		citation_guidance: guidance,
+		citation_guidance_note: note
+	});
+	const article = (id: string, title: string, guidance: string | null, parent: ReturnType<typeof isbe>) => ({
+		id,
+		essay_title: title,
+		page_start: '1',
+		deleted_at: null,
+		citation_guidance: guidance,
+		citation_guidance_note: null,
+		books: parent
+	});
+
+	it('leaves out a book marked avoid and counts it', async () => {
+		const tables = baseTables();
+		tables.books = [
+			{ ...ownedBook('bavinck', 'Reformed Dogmatics'), citation_guidance: 'avoid' },
+			ownedBook('turretin', 'Institutes')
+		];
+		const result = await loadFindSources(fakeSupabase(tables, refRows), 'paper-1', null);
+		const ids = result!.hits.map((hit) => hit.id);
+		expect(ids).not.toContain('bavinck');
+		expect(ids).toContain('turretin');
+		expect(result!.avoidedHidden).toBe(1);
+	});
+
+	it('leaves out an article marked avoid', async () => {
+		const tables = baseTables();
+		tables.essays = [article('e-dress', 'Dress', 'avoid', isbe(null))];
+		const result = await loadFindSources(fakeSupabase(tables, []), 'paper-1', null);
+		expect(result!.hits.some((hit) => hit.id === 'e-dress')).toBe(false);
+		expect(result!.avoidedHidden).toBe(1);
+	});
+
+	it('leaves out an article with no guidance when its book is marked avoid', async () => {
+		const tables = baseTables();
+		tables.essays = [article('e-dress', 'Dress', null, isbe('avoid'))];
+		const result = await loadFindSources(fakeSupabase(tables, []), 'paper-1', null);
+		expect(result!.hits.some((hit) => hit.id === 'e-dress')).toBe(false);
+	});
+
+	it('keeps an article marked recommended inside a book marked avoid', async () => {
+		const tables = baseTables();
+		tables.essays = [article('e-dress', 'Dress', 'recommended', isbe('avoid'))];
+		const result = await loadFindSources(fakeSupabase(tables, []), 'paper-1', null);
+		const hit = result!.hits.find((h) => h.id === 'e-dress');
+		expect(hit?.citationGuidance).toBe('recommended');
+	});
+
+	it('keeps historic-only hits and carries the label and note', async () => {
+		const tables = baseTables();
+		tables.essays = [article('e-gold', 'Gold', null, isbe('historic_only', '1929; cite as a historic voice'))];
+		const result = await loadFindSources(fakeSupabase(tables, []), 'paper-1', null);
+		const hit = result!.hits.find((h) => h.id === 'e-gold')!;
+		expect(hit.citationGuidance).toBe('historic_only');
+		expect(hit.citationGuidanceNote).toBe('1929; cite as a historic voice');
+	});
+
+	it('leaves out an index hit on an article whose book is marked avoid', async () => {
+		const tables = baseTables();
+		tables.essays = [article('e-rev', 'Revelation, Book of', null, isbe('avoid'))];
+		const rows = [{ ...refRows[0]!, book_id: null, essay_id: 'e-rev' }];
+		const result = await loadFindSources(fakeSupabase(tables, rows), 'paper-1', null);
+		expect(result!.hits.some((hit) => hit.id === 'e-rev')).toBe(false);
+	});
+
+	it('leaves out a commentary shelf hit marked avoid', async () => {
+		vi.mocked(loadCommentaryShelves).mockResolvedValueOnce({
+			error: null,
+			shelves: [
+				{
+					bibleBook: 'Revelation',
+					commentaries: [
+						{
+							kind: 'book',
+							bookId: 'dated-comm',
+							essayId: null,
+							title: 'Old Commentary',
+							authorShort: null,
+							seriesLabel: null,
+							seriesId: null,
+							authorKey: null,
+							rating: null,
+							genre: 'Commentary',
+							href: '/library/books/dated-comm',
+							shelfDismissed: false,
+							memberBookIds: ['dated-comm'],
+							memberEssayIds: [],
+							citationGuidance: 'avoid'
+						}
+					]
+				}
+			]
+		});
+		const result = await loadFindSources(fakeSupabase(baseTables(), []), 'paper-1', null);
+		expect(result!.hits.some((hit) => hit.id === 'dated-comm')).toBe(false);
+	});
+
+	it('does not hide or recount a source already on the paper', async () => {
+		const tables = baseTables();
+		tables.books = [{ ...ownedBook('bavinck', 'Reformed Dogmatics'), citation_guidance: 'avoid' }];
+		tables.study_sources = [{ book_id: 'bavinck', essay_id: null }];
+		const result = await loadFindSources(fakeSupabase(tables, [refRows[0]]), 'paper-1', null);
+		expect(result!.attachedHidden).toBe(1);
+		expect(result!.avoidedHidden).toBe(0);
 	});
 });

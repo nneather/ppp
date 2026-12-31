@@ -402,11 +402,15 @@ export async function suggestSources(supabase: Sb, args: { study: string }) {
 			reason: suggestion.reason,
 			reason_label: SUGGESTION_REASON_LABELS[suggestion.reason]
 		})),
-		passage_sections: sectionCandidates.map((candidate) => ({
-			book_id: candidate.bookId,
-			title: candidate.title,
-			hint: candidate.hint ?? null,
-			attached: candidate.bookId != null && attachedBooks.has(candidate.bookId)
-		}))
+		// Dated (`avoid`) books drop out unless already attached ([387]).
+		passage_sections: sectionCandidates
+			.map((candidate) => ({
+				book_id: candidate.bookId,
+				title: candidate.title,
+				hint: candidate.hint ?? null,
+				citation_guidance: candidate.citationGuidance ?? null,
+				attached: candidate.bookId != null && attachedBooks.has(candidate.bookId)
+			}))
+			.filter((row) => row.citation_guidance !== 'avoid' || row.attached)
 	});
 }
