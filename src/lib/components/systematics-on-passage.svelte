@@ -2,6 +2,10 @@
 	import { browser } from '$app/env';
 	import SystematicPassageCard from '#lib/components/systematic-passage-card.svelte';
 	import type { SystematicSetBlock } from '#lib/library/outline.ts';
+	import {
+		appendSystematicsPassages,
+		type SystematicsPassageQuery
+	} from '#lib/library/systematics-passage-params.ts';
 	import type { SystematicCardModel } from '#lib/studies/systematics-cards.ts';
 	import {
 		dismissedSystematicCount,
@@ -19,7 +23,7 @@
 
 	let {
 		blocks,
-		passage = null,
+		passages = [],
 		parentField = null,
 		parentId = null,
 		showDismissed = $bindable(false),
@@ -27,13 +31,8 @@
 		externalDismissToggle = false
 	}: {
 		blocks: SystematicSetBlock[];
-		passage?: {
-			bibleBook: string;
-			chapter: number | null;
-			verse: number | null;
-			chapterEnd: number | null;
-			verseEnd: number | null;
-		} | null;
+		/** Every passage the blocks were loaded for. Deferred cards refetch with these. */
+		passages?: SystematicsPassageQuery[];
 		/** When set with parentId, Attach marks that one hit in use on this study. */
 		parentField?: 'paper_id' | 'sermon_id' | null;
 		parentId?: string | null;
@@ -106,15 +105,12 @@
 	}
 
 	async function loadPointers(card: SystematicCardModel | null, full: boolean) {
-		if (!passage) return;
+		if (passages.length === 0) return;
 		const key = full ? '__all__' : (card?.key ?? '__all__');
 		if (loadingKey === key) return;
 		loadingKey = key;
-		const params = new URLSearchParams({ bible_book: passage.bibleBook, full: '1' });
-		if (passage.chapter != null) params.set('chapter', String(passage.chapter));
-		if (passage.verse != null) params.set('verse', String(passage.verse));
-		if (passage.chapterEnd != null) params.set('chapter_end', String(passage.chapterEnd));
-		if (passage.verseEnd != null) params.set('verse_end', String(passage.verseEnd));
+		const params = new URLSearchParams({ full: '1' });
+		appendSystematicsPassages(params, passages);
 		if (!full && card?.seriesId) params.set('series_id', card.seriesId);
 		else if (!full && card?.bookId) params.set('book_id', card.bookId);
 		try {

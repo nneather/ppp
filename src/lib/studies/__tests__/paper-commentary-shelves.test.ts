@@ -6,9 +6,10 @@ const loadShelves = vi.hoisted(() =>
 		shelves: books.map((bibleBook) => ({ bibleBook, commentaries: [] }))
 	}))
 );
+const loadSystematics = vi.hoisted(() => vi.fn(async (..._args: unknown[]) => []));
 vi.mock('#lib/sermons/server/commentary-shelf.ts', () => ({ loadCommentaryShelves: loadShelves }));
 vi.mock('#lib/library/server/systematics-loaders.ts', () => ({
-	loadSystematicsForPassage: vi.fn(async () => [])
+	loadSystematicsForPassages: loadSystematics
 }));
 
 import { loadStudyWorkspace } from '../server/study-workspace';
@@ -52,6 +53,25 @@ describe('commentary shelves on a paper', () => {
 		const shelves = await workspace.commentaryShelves;
 		expect(shelves.shelves.map((s) => s.bibleBook)).toEqual(['1 Timothy', '1 Peter', 'Revelation']);
 		expect(loadShelves).toHaveBeenCalledTimes(1);
+	});
+
+	it('looks up systematics for every passage, not only the first', async () => {
+		loadSystematics.mockClear();
+		const workspace = await loadStudyWorkspace(
+			fakeSupabase({ paper_passages: passages }),
+			{ kind: 'paper', id: 'p1' },
+			{ topical: false, passageDisplay: null, topic: null },
+			null,
+			''
+		);
+		await workspace.systematics;
+		expect(workspace.systematicsQueries.map((q) => `${q.bibleBook} ${q.chapter}`)).toEqual([
+			'1 Timothy 2',
+			'1 Peter 3',
+			'Revelation 17',
+			'Revelation 21'
+		]);
+		expect(loadSystematics.mock.calls[0]?.[1]).toEqual(workspace.systematicsQueries);
 	});
 
 	it('skips the lookup when a paper has no passage', async () => {

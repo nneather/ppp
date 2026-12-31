@@ -4,6 +4,7 @@
  * hits by set ([252]).
  */
 
+import { BIBLE_BOOK_NAMES } from '#lib/library/bible-book-names.ts';
 import {
 	formatSectionRange,
 	parseSectionLocator,
@@ -268,6 +269,8 @@ export type SystematicSetBlock = {
 	deferred?: boolean;
 	/** Lone book (no series) so a deferred card can refetch one volume. */
 	bookId?: string | null;
+	/** Labels name the Bible book because the study's passages span books. */
+	bookLabels?: boolean;
 };
 
 /** One index hit flattened for the by-verse view, with its set name. */
@@ -359,9 +362,18 @@ function verseEndAbs(input: SystematicVerseBounds): number {
 	return endChapter * 1000 + endVerse;
 }
 
-/** Start verse, then end verse. Whole-book hits sort first. */
+function bibleBookOrder(bibleBook: string): number {
+	const i = BIBLE_BOOK_NAMES.indexOf(bibleBook.trim());
+	return i < 0 ? BIBLE_BOOK_NAMES.length : i;
+}
+
+/** Bible book, then start verse, then end verse. Whole-book hits sort first in their book. */
 export function systematicVerseSortKey(input: SystematicVerseBounds): number {
-	return verseStartAbs(input) * 1_000_000 + verseEndAbs(input);
+	return (
+		bibleBookOrder(input.bibleBook) * 1_000_000_000_000 +
+		verseStartAbs(input) * 1_000_000 +
+		verseEndAbs(input)
+	);
 }
 
 /**
@@ -386,6 +398,28 @@ export function formatSystematicVerseLabel(input: SystematicVerseBounds): string
 	const start = vs != null ? `${cs}:${vs}` : String(cs);
 	const end = ve != null ? `${ce}:${ve}` : String(ce);
 	return `${start}–${end}`;
+}
+
+/** `1 Peter 3:3`. A whole-book label is already the book name. */
+function withBibleBook(bibleBook: string, label: string): string {
+	const book = bibleBook.trim();
+	return !book || label === book ? label : `${book} ${label}`;
+}
+
+/**
+ * Span for a set card. With book labels, one book reads `1 Peter 3:3–5` and
+ * several books are named without verses, since each row has its own verse.
+ */
+export function formatSystematicSetSpan(
+	items: SystematicVerseBounds[],
+	bookLabels = false
+): string {
+	if (!bookLabels) return formatSystematicVerseSpan(items);
+	const books = [...new Set(items.map((item) => item.bibleBook.trim()))].sort(
+		(a, b) => bibleBookOrder(a) - bibleBookOrder(b)
+	);
+	if (books.length > 1) return books.join(', ');
+	return withBibleBook(books[0] ?? '', formatSystematicVerseSpan(items));
 }
 
 /** Tight span covering every bound: `7:1` and `7:29` → `7:1–29`. */
@@ -424,7 +458,7 @@ export function formatSystematicVerseSpan(items: SystematicVerseBounds[]): strin
 	});
 }
 
-function pointerFromHit(h: SystematicHitInput): SystematicPointer {
+function pointerFromHit(h: SystematicHitInput, bookLabels: boolean): SystematicPointer {
 	const bounds: SystematicVerseBounds = {
 		bibleBook: h.bibleBook,
 		chapterStart: h.chapterStart,
@@ -445,7 +479,9 @@ function pointerFromHit(h: SystematicHitInput): SystematicPointer {
 		locator,
 		label,
 		...bounds,
-		verseLabel: formatSystematicVerseLabel(bounds),
+		verseLabel: bookLabels
+			? withBibleBook(bounds.bibleBook, formatSystematicVerseLabel(bounds))
+			: formatSystematicVerseLabel(bounds),
 		verseSort: systematicVerseSortKey(bounds),
 		display: formatSystematicPointerDisplay({
 			volume: h.volumeNumber,
@@ -490,8 +526,9 @@ export function formatSystematicPointerDisplay(input: {
  */
 export function groupSystematicHits(
 	hits: SystematicHitInput[],
-	opts?: { omitPointers?: boolean }
+	opts?: { omitPointers?: boolean; bookLabels?: boolean }
 ): SystematicSetBlock[] {
+	const bookLabels = opts?.bookLabels === true;
 	const byKey = new Map<string, SystematicHitInput[]>();
 	for (const h of hits) {
 		const key = h.seriesId ?? `book:${h.bookId}`;
@@ -516,17 +553,18 @@ export function groupSystematicHits(
 			first.seriesName?.trim() ||
 			first.bookTitle?.trim() ||
 			'Systematic theology';
-		const pointers = list.map((h) => pointerFromHit(h));
+		const pointers = list.map((h) => pointerFromHit(h, bookLabels));
 
 		blocks.push({
 			seriesId: first.seriesId,
 			seriesName,
 			authorLabel: first.authorLabel,
-			verseSpan: formatSystematicVerseSpan(pointers),
+			verseSpan: formatSystematicSetSpan(pointers, bookLabels),
 			pointers: opts?.omitPointers ? [] : pointers,
 			pointerCount: pointers.length,
 			deferred: opts?.omitPointers === true,
-			bookId: first.seriesId ? null : first.bookId
+			bookId: first.seriesId ? null : first.bookId,
+			bookLabels
 		});
 	}
 

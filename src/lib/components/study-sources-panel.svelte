@@ -20,6 +20,7 @@
 	import { cn } from '#lib/utils.ts';
 	import ConfirmDialog from '#lib/components/confirm-dialog.svelte';
 	import type { SystematicSetBlock } from '#lib/library/outline.ts';
+	import type { SystematicsPassageQuery } from '#lib/library/systematics-passage-params.ts';
 	import { Button } from '#lib/components/ui/button/index.ts';
 	import { Input } from '#lib/components/ui/input/index.ts';
 	import {
@@ -66,7 +67,7 @@
 		sectionCandidateCount = 0,
 		footnotePages = {},
 		systematics,
-		systematicsQuery = null,
+		systematicsQueries = [],
 		topical = false,
 		commentaryShelves = undefined,
 		notes = [],
@@ -92,13 +93,7 @@
 		/** Topical shelves sit under systematic theologies; passage shelves sit above. */
 		topical?: boolean;
 		commentaryShelves?: Promise<{ shelves: SermonCommentaryShelf[]; error: string | null }>;
-		systematicsQuery?: {
-			bibleBook: string;
-			chapter: number | null;
-			verse: number | null;
-			chapterEnd: number | null;
-			verseEnd: number | null;
-		} | null;
+		systematicsQueries?: SystematicsPassageQuery[];
 		notes?: StudyNoteView[];
 		readingSourceId?: string | null;
 		onReadingNow?: (sourceId: string | null) => void;
@@ -542,7 +537,7 @@
 
 	const COMMENTARY_HELP = 'Same shelf as By book. Open a Bible book and Attach a volume to add it as a source. Dismissed volumes stay hidden until you choose Show dismissed in the ⋯ menu.';
 	const COMMENTARY_HELP_TOPICAL = 'Add a Bible book, then attach the commentaries that apply.';
-	const SYSTEMATICS_HELP = 'Index hits for this passage, with the verse each one covers. Attach marks the hits you are using. By verse regroups them in reading order.';
+	const SYSTEMATICS_HELP = 'Index hits for every passage on this study, with the verse each one covers. Attach marks the hits you are using. By verse regroups them in reading order.';
 	const BIBLIOGRAPHY_HELP = 'Copy bibliography and Download .docx (in the ⋯ menu) use consulted and cited sources. When every source is still a candidate, those are included until you turn off Include candidates. Section by group turns each research group into a heading. Unsigned reference articles stay out.';
 
 	function commentarySummary(shelves: SermonCommentaryShelf[]): string | null {
@@ -716,7 +711,7 @@
 {/snippet}
 
 {#snippet systematicsSection()}
-	{#if systematicsQuery}
+	{#if systematicsQueries.length > 0}
 		{#await systematics}
 			<section class="mt-4">
 				<SectionHeader title="Systematic theologies" summary="Loading…" />
@@ -749,7 +744,7 @@
 						<div id={`systematics-body-${parentId}`} class="mt-2">
 							<SystematicsOnPassage
 								{blocks}
-								passage={systematicsQuery}
+								passages={systematicsQueries}
 								{parentField}
 								{parentId}
 								externalDismissToggle

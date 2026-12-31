@@ -1,5 +1,5 @@
 import {
-	formatSystematicVerseSpan,
+	formatSystematicSetSpan,
 	groupSystematicPointersByVerse,
 	type SystematicPointer,
 	type SystematicSetBlock
@@ -78,7 +78,7 @@ function setCards(
 				key: block.seriesId ?? block.seriesName,
 				title: block.seriesName,
 				meta: block.authorLabel,
-				span: formatSystematicVerseSpan(pointers),
+				span: formatSystematicSetSpan(pointers, block.bookLabels),
 				rows: pointers.map((pointer) =>
 					toHit(pointer, pointer.verseLabel, null, null, dismissed)
 				),

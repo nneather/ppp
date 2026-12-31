@@ -77,7 +77,7 @@
 				<span class="mt-0.5 block text-sm text-muted-foreground sm:text-xs">{meta}</span>
 			{/if}
 		</span>
-		<span class="shrink-0 text-right text-xs tabular-nums text-muted-foreground">
+		<span class="max-w-[45%] shrink-0 text-right text-xs tabular-nums text-muted-foreground">
 			{#if span}
 				<span class="block font-medium text-foreground">{span}</span>
 			{/if}

@@ -8,15 +8,10 @@ import {
 	type SystematicSetBlock
 } from '#lib/library/outline.ts';
 import { parseSectionLocator } from '#lib/library/section-pointer.ts';
+import type { SystematicsPassageQuery } from '#lib/library/systematics-passage-params.ts';
 import type { SetVolumeBook } from '#lib/library/systematics-set-routing.ts';
 
-export type SystematicsPassageQuery = {
-	bibleBook: string;
-	chapter: number | null;
-	verse: number | null;
-	chapterEnd: number | null;
-	verseEnd: number | null;
-};
+export type { SystematicsPassageQuery };
 
 type RefRpcRow = {
 	ref_id: string;
@@ -57,6 +52,8 @@ export type SystematicsLoadOptions = {
 	full?: boolean;
 	seriesId?: string | null;
 	bookId?: string | null;
+	/** Put the Bible book in every verse label. Set when the passages span books. */
+	bookLabels?: boolean;
 };
 
 /**
@@ -143,7 +140,7 @@ export async function systematicBlocksFromRpcRows(
 		};
 	});
 
-	return groupSystematicHits(hits, { omitPointers: defer });
+	return groupSystematicHits(hits, { omitPointers: defer, bookLabels: opts.bookLabels });
 }
 
 /**
@@ -155,21 +152,44 @@ export async function loadSystematicsForPassage(
 	query: SystematicsPassageQuery,
 	opts: SystematicsLoadOptions = {}
 ): Promise<SystematicSetBlock[]> {
-	const { data, error } = await supabase.rpc('search_scripture_refs', {
-		p_bible_book: query.bibleBook,
-		p_chapter: query.chapter ?? undefined,
-		p_verse: query.verse ?? undefined,
-		p_chapter_end: query.chapterEnd ?? undefined,
-		p_verse_end: query.verseEnd ?? undefined
-	});
+	return loadSystematicsForPassages(supabase, [query], opts);
+}
 
-	if (error) {
-		console.error('[systematics] search_scripture_refs', error);
-		return [];
-	}
+/**
+ * Same, for every passage on a study. A hit that covers two of the passages
+ * (a whole-chapter entry, say) is one row. Verse labels carry the Bible book
+ * when the passages span more than one.
+ */
+export async function loadSystematicsForPassages(
+	supabase: SupabaseClient,
+	queries: readonly SystematicsPassageQuery[],
+	opts: SystematicsLoadOptions = {}
+): Promise<SystematicSetBlock[]> {
+	const results = await Promise.all(
+		queries.map(async (query) => {
+			const { data, error } = await supabase.rpc('search_scripture_refs', {
+				p_bible_book: query.bibleBook,
+				p_chapter: query.chapter ?? undefined,
+				p_verse: query.verse ?? undefined,
+				p_chapter_end: query.chapterEnd ?? undefined,
+				p_verse_end: query.verseEnd ?? undefined
+			});
+			if (error) {
+				console.error('[systematics] search_scripture_refs', query.bibleBook, error);
+				return [];
+			}
+			return ((data ?? []) as RefRpcRow[]).map((row) => ({
+				...row,
+				bible_book: row.bible_book?.trim() || query.bibleBook
+			}));
+		})
+	);
 
-	const rows = (data ?? []) as RefRpcRow[];
-	return systematicBlocksFromRpcRows(supabase, rows, opts, query.bibleBook);
+	const byRef = new Map<string, RefRpcRow>();
+	for (const row of results.flat()) if (!byRef.has(row.ref_id)) byRef.set(row.ref_id, row);
+
+	const bookLabels = new Set(queries.map((query) => query.bibleBook)).size > 1;
+	return systematicBlocksFromRpcRows(supabase, [...byRef.values()], { bookLabels, ...opts });
 }
 
 /**

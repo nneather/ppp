@@ -62,6 +62,25 @@ describe('studyPassageRanges', () => {
 		expect(studyPassageRanges('Proverbs 14:17, 29; 15:1')).toHaveLength(3);
 	});
 
+	it('starts a new book after a semicolon and keeps later chapters on it', () => {
+		const labels = studyPassageRanges(
+			'1 Timothy 2:9–10; 1 Peter 3:3–5; Revelation 17:4; 18:12, 16; 21:2, 18–21'
+		).map((r) => `${r.bibleBook} ${r.chapter}:${r.verse}-${r.verseEnd ?? r.verse}`);
+		expect(labels).toEqual([
+			'1 Timothy 2:9-10',
+			'1 Peter 3:3-5',
+			'Revelation 17:4-4',
+			'Revelation 18:12-12',
+			'Revelation 18:16-16',
+			'Revelation 21:2-2',
+			'Revelation 21:18-21'
+		]);
+		expect(studyPassageRanges('Titus 2:3, 1 Peter 3:3').map((r) => r.bibleBook)).toEqual([
+			'Titus',
+			'1 Peter'
+		]);
+	});
+
 	it('returns nothing when the display is empty and there are no rows', () => {
 		expect(studyPassageRanges(null)).toEqual([]);
 		expect(studyPassageRanges('   ', [])).toEqual([]);

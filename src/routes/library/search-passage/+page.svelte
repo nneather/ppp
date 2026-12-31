@@ -280,13 +280,15 @@
 							{:then blocks}
 								<SystematicsOnPassage
 									{blocks}
-									passage={{
-										bibleBook: data.query.bible_book ?? '',
-										chapter: data.query.chapter,
-										verse: data.query.verse,
-										chapterEnd: data.query.chapter_end,
-										verseEnd: data.query.verse_end
-									}}
+									passages={[
+										{
+											bibleBook: data.query.bible_book ?? '',
+											chapter: data.query.chapter,
+											verse: data.query.verse,
+											chapterEnd: data.query.chapter_end,
+											verseEnd: data.query.verse_end
+										}
+									]}
 								/>
 							{:catch}
 								<p class="text-sm text-destructive">Could not load systematic theologies.</p>

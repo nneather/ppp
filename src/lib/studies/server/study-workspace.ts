@@ -28,7 +28,7 @@ import {
 	loadStudyGroups,
 	loadStudySourceViews
 } from '#lib/studies/server/paper-loaders.ts';
-import { loadSystematicsForPassage } from '#lib/library/server/systematics-loaders.ts';
+import { loadSystematicsForPassages } from '#lib/library/server/systematics-loaders.ts';
 import type { SystematicSetBlock } from '#lib/library/outline.ts';
 import type { SystematicsPassageQuery } from '#lib/library/server/systematics-loaders.ts';
 import { uniqueBibleBooks } from '#lib/sermons/commentary-books.ts';
@@ -49,9 +49,9 @@ export type StudyWorkspace = {
 	sectionCandidateCount: number;
 	/** Book id → tightest overlapping section pages, for the footnote box. */
 	footnotePages: Record<string, string>;
-	/** Passage the streamed systematics promise was loaded for. Null when topical. */
-	systematicsQuery: SystematicsPassageQuery | null;
-	/** Systematic theology index hits for the study's primary passage ([252]). */
+	/** Passages the streamed systematics promise was loaded for. Empty when there are none. */
+	systematicsQueries: SystematicsPassageQuery[];
+	/** Systematic theology index hits for every primary passage on the study ([252], [384]). */
 	systematics: Promise<SystematicSetBlock[]>;
 	/**
 	 * Commentary shelves for every primary Bible book on the sermon or paper.
@@ -157,25 +157,17 @@ export async function loadStudyWorkspace(
 	}
 
 	const ranges = studyPassageRanges(study.passageDisplay, passageRows);
-	const primaryRange = ranges[0] ?? null;
 	const sectionOverlap = await loadOverlappingPassageSections(supabase, ranges);
 	const sectionCandidates = passageSectionImportCandidates(
 		sectionOverlap.sections,
 		sectionOverlap.coverages
 	);
 	const footnotePages = footnotePagesByBook(sectionOverlap.sections);
-	const systematicsQuery: SystematicsPassageQuery | null = primaryRange
-		? {
-				bibleBook: primaryRange.bibleBook,
-				chapter: primaryRange.chapter,
-				verse: primaryRange.verse,
-				chapterEnd: primaryRange.chapterEnd,
-				verseEnd: primaryRange.verseEnd
-			}
-		: null;
-	const systematics = systematicsQuery
-		? loadSystematicsForPassage(supabase, systematicsQuery)
-		: Promise.resolve([] as SystematicSetBlock[]);
+	const systematicsQueries: SystematicsPassageQuery[] = ranges;
+	const systematics =
+		systematicsQueries.length > 0
+			? loadSystematicsForPassages(supabase, systematicsQueries)
+			: Promise.resolve([] as SystematicSetBlock[]);
 	// Every Bible book on the study (all passages, not just the first).
 	const commentaryBooks = uniqueBibleBooks(ranges.map((range) => range.bibleBook));
 	const commentaryShelves =
@@ -196,7 +188,7 @@ export async function loadStudyWorkspace(
 		})),
 		sectionCandidateCount: sectionCandidates.length,
 		footnotePages,
-		systematicsQuery,
+		systematicsQueries,
 		systematics,
 		commentaryShelves,
 		notes: notesRes.notes,

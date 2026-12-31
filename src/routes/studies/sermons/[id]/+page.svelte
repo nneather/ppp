@@ -151,7 +151,7 @@
 		sectionCandidateCount={data.sectionCandidateCount}
 		footnotePages={data.footnotePages}
 		systematics={data.systematics}
-		systematicsQuery={data.systematicsQuery}
+		systematicsQueries={data.systematicsQueries}
 		topical={data.sermon.topical}
 		commentaryShelves={data.commentaryShelves}
 		notes={data.notes}

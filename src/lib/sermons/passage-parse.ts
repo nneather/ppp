@@ -2,7 +2,8 @@
  * Best-effort parse of a human passage string into structured sermon_passages rows.
  * Supports common seminary/church forms:
  *   "Mark 1:16-34", "Genesis 15", "1 John 1:1-4",
- *   "Proverbs 14:17, 29; 15:1; 16:32" (book once, chapter:verse clusters).
+ *   "Proverbs 14:17, 29; 15:1; 16:32" (book once, chapter:verse clusters),
+ *   "1 Timothy 2:9-10; 1 Peter 3:3-5; Revelation 17:4; 18:12" (a new book takes over).
  */
 
 import { BIBLE_BOOK_NAMES } from '#lib/library/bible-book-names.ts';
@@ -124,10 +125,32 @@ export function parsePassageDisplay(
 	}
 
 	// Split on semicolon for multi-chapter clusters (Proverbs style).
-	const clusters = rest.split(';').map((s) => s.trim()).filter(Boolean);
+	// A cluster that opens with a book name starts that book ("; 1 Peter 3:3", ", Titus 2:3").
+	const clusters = rest
+		.replace(/,\s*(?=(?:[1-4]\s+)?[A-Za-z])/g, ';')
+		.split(';')
+		.map((s) => s.trim())
+		.filter(Boolean);
 	const out: ParsedSermonPassage[] = [];
+	let currentBook = book;
 	for (const cluster of clusters) {
-		out.push(...parseChapterVerseCluster(book, cluster));
+		const next = matchBibleBook(cluster, ordered);
+		if (!next) {
+			out.push(...parseChapterVerseCluster(currentBook, cluster));
+			continue;
+		}
+		currentBook = next.book;
+		if (next.rest) {
+			out.push(...parseChapterVerseCluster(currentBook, next.rest));
+		} else {
+			out.push({
+				bible_book: currentBook,
+				chapter_start: null,
+				verse_start: null,
+				chapter_end: null,
+				verse_end: null
+			});
+		}
 	}
 	return out;
 }
