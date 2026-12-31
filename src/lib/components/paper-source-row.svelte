@@ -128,7 +128,20 @@
 		};
 	};
 
+	/**
+	 * Mount the notes sheet only while it is in use ([411]): a page with many
+	 * sources otherwise keeps one sheet (and its window listeners) per row.
+	 */
+	let notesSheetMounted = $state(false);
+	$effect(() => {
+		if (notesSheetOpen || !notesSheetMounted) return;
+		// Let the close animation finish before unmounting.
+		const t = setTimeout(() => (notesSheetMounted = false), 400);
+		return () => clearTimeout(t);
+	});
+
 	function startEditNotes() {
+		notesSheetMounted = true;
 		notesSheetOpen = true;
 	}
 
@@ -155,26 +168,26 @@
 	};
 </script>
 
-<li class="rounded-lg border border-border px-3 py-2.5">
-	<div class="flex items-start justify-between gap-3">
+<li class="min-w-0 max-w-full rounded-lg border border-border px-3 py-2.5">
+	<div class="flex items-start justify-between gap-2">
 		<div class="min-w-0 flex-1">
-			<p class="text-sm font-medium break-words">
+			<p class="text-sm font-medium wrap-anywhere">
 				{#if href}
 					<a href={href} class="hover:underline">{title}</a>
 				{:else}
 					{title}
 				{/if}
 			</p>
-			<div class="mt-0.5 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-xs text-muted-foreground">
+			<div class="mt-0.5 flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-1 text-xs wrap-anywhere text-muted-foreground">
 				{#if source.authorsLabel}
-					<span>{source.authorsLabel}</span>
+					<span class="min-w-0">{source.authorsLabel}</span>
 					<span aria-hidden="true">·</span>
 				{/if}
 				{#if source.kind === 'essay'}
-					<span>in <span class="italic">{source.volume.title ?? '(untitled)'}</span></span>
+					<span class="min-w-0">in <span class="italic">{source.volume.title ?? '(untitled)'}</span></span>
 					<span aria-hidden="true">·</span>
 				{:else if source.kind === 'article'}
-					<span class="italic">{source.article.journal_title}</span>
+					<span class="min-w-0 italic">{source.article.journal_title}</span>
 					<span aria-hidden="true">·</span>
 				{/if}
 				<Badge variant="outline" class="px-1.5 py-0 text-[10px] uppercase tracking-wide">
@@ -250,7 +263,7 @@
 		{/if}
 	</div>
 
-	<div class="mt-2 flex flex-wrap items-center gap-1.5">
+	<div class="mt-2 flex min-w-0 flex-wrap items-center gap-1.5">
 		<Input
 			type="text"
 			inputmode="text"
@@ -289,7 +302,7 @@
 				method="POST"
 				action="?/setPaperSourceGroup"
 				use:enhance={groupEnhance}
-				class="ml-auto"
+				class="ml-auto min-w-0 max-w-full"
 			>
 				<input type="hidden" name="source_id" value={source.sourceId} />
 				<select
@@ -297,7 +310,7 @@
 					value={source.groupId ?? ''}
 					disabled={groupPending}
 					aria-label="Research group"
-					class="h-8 max-w-40 rounded-md border border-input bg-background px-2 text-xs text-muted-foreground shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50"
+					class="h-8 max-w-[min(10rem,100%)] min-w-0 truncate rounded-md border border-input bg-background px-2 text-xs text-muted-foreground shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50"
 					onchange={() => groupFormEl?.requestSubmit()}
 				>
 					<option value="">Ungrouped</option>
@@ -313,11 +326,11 @@
 		{#if isOwner}
 			<button
 				type="button"
-				class="mt-2 block w-full rounded-md bg-muted/40 px-2.5 py-1.5 text-left text-xs whitespace-pre-wrap text-muted-foreground transition-colors hover:bg-muted/70 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none motion-reduce:transition-none"
+				class="mt-2 block w-full max-w-full rounded-md bg-muted/40 px-2.5 py-1.5 text-left text-xs whitespace-pre-wrap wrap-anywhere text-muted-foreground transition-colors hover:bg-muted/70 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none motion-reduce:transition-none"
 				onclick={startEditNotes}
-			><span class="sr-only">Edit research note: </span>{displayNotes}</button>
+			><span class="sr-only">Edit research note: </span><span class="line-clamp-4">{displayNotes}</span></button>
 		{:else}
-			<p class="mt-2 rounded-md bg-muted/40 px-2.5 py-1.5 text-xs whitespace-pre-wrap text-muted-foreground">
+			<p class="mt-2 rounded-md bg-muted/40 px-2.5 py-1.5 text-xs whitespace-pre-wrap wrap-anywhere text-muted-foreground">
 				{displayNotes}
 			</p>
 		{/if}
@@ -331,7 +344,7 @@
 		</button>
 	{/if}
 
-	{#if isOwner}
+	{#if isOwner && notesSheetMounted}
 		<StudySourceNotesSheet
 			bind:open={notesSheetOpen}
 			sourceId={source.sourceId}

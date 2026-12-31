@@ -47,13 +47,24 @@
 	let moveDirection = $state<'up' | 'down'>('up');
 	let deleteForm = $state<HTMLFormElement | null>(null);
 
+	/** Mount the sheet only while it is in use ([411]); one per source row otherwise. */
+	let sheetMounted = $state(false);
+	$effect(() => {
+		if (sheetOpen || !sheetMounted) return;
+		// Let the close animation finish before unmounting.
+		const t = setTimeout(() => (sheetMounted = false), 400);
+		return () => clearTimeout(t);
+	});
+
 	function openAdd() {
 		editing = null;
+		sheetMounted = true;
 		sheetOpen = true;
 	}
 
 	function openEdit(excerpt: StudySourceExcerptView) {
 		editing = excerpt;
+		sheetMounted = true;
 		sheetOpen = true;
 	}
 
@@ -141,13 +152,15 @@
 	</div>
 
 	{#if isOwner}
-		<StudySourceExcerptSheet
-			bind:open={sheetOpen}
-			sourceId={source.sourceId}
-			{subject}
-			excerpt={editing}
-			onSaved={afterSave}
-		/>
+		{#if sheetMounted}
+			<StudySourceExcerptSheet
+				bind:open={sheetOpen}
+				sourceId={source.sourceId}
+				{subject}
+				excerpt={editing}
+				onSaved={afterSave}
+			/>
+		{/if}
 
 		<form
 			bind:this={moveForm}
@@ -170,15 +183,17 @@
 			<input type="hidden" name="excerpt_id" value={deleting?.id ?? ''} />
 		</form>
 
-		<ConfirmDialog
-			bind:open={confirmOpen}
-			title="Delete excerpt?"
-			description={deleting?.page ? `The excerpt on p. ${deleting.page} is removed from this source.` : 'The excerpt is removed from this source.'}
-			confirmLabel="Delete"
-			destructive
-			{pending}
-			onConfirm={() => deleteForm?.requestSubmit()}
-			onCancel={() => (deleting = null)}
-		/>
+		{#if confirmOpen || deleting}
+			<ConfirmDialog
+				bind:open={confirmOpen}
+				title="Delete excerpt?"
+				description={deleting?.page ? `The excerpt on p. ${deleting.page} is removed from this source.` : 'The excerpt is removed from this source.'}
+				confirmLabel="Delete"
+				destructive
+				{pending}
+				onConfirm={() => deleteForm?.requestSubmit()}
+				onCancel={() => (deleting = null)}
+			/>
+		{/if}
 	{/if}
 {/if}

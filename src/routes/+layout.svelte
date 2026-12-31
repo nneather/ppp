@@ -9,6 +9,7 @@
 	import { skeletonNavTarget } from '#lib/nav-skeleton.ts';
 	import NavModuleSkeleton from '#lib/components/nav-module-skeleton.svelte';
 	import { cn } from '#lib/utils.ts';
+	import { installViewportDriftGuard } from '#lib/ui/viewport-drift.ts';
 	import { createClient } from '#lib/supabase/client.ts';
 	import { Button } from '#lib/components/ui/button/index.ts';
 	import HotkeyLabel from '#lib/components/hotkey-label.svelte';
@@ -169,6 +170,12 @@
 		}
 	});
 
+	// iOS keyboard drift: put the document back at 0,0 once no field is focused ([411]).
+	$effect(() => {
+		if (!browser || isLogin) return;
+		return installViewportDriftGuard(window);
+	});
+
 	async function handleSignOut() {
 		const supabase = createClient();
 		await supabase.auth.signOut();
@@ -189,7 +196,15 @@
 {#if isLogin}
 	{@render children()}
 {:else}
-	<div class="flex h-dvh max-h-dvh min-h-dvh overflow-hidden bg-background text-foreground md:flex">
+	<!--
+		Fixed to the layout viewport (not h-dvh in document flow): if iOS scrolls the
+		document while the keyboard is up, the shell stays pinned to the screen instead
+		of riding up and leaving a blank band under the tab bar ([411]).
+	-->
+	<div
+		data-ppp-shell
+		class="fixed inset-0 flex overflow-hidden overscroll-none bg-background text-foreground"
+	>
 		<!-- Desktop sidebar -->
 		<aside
 			class={cn(
@@ -275,7 +290,7 @@
 
 		<!-- Main column: scrollable content + mobile tab bar footer (not position:fixed — iOS PWA) -->
 		<div class="flex min-h-0 min-w-0 flex-1 flex-col">
-			<main class="min-h-0 flex-1 overflow-x-hidden overflow-y-auto pb-4 md:pb-8">
+			<main class="min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-y-contain pb-4 md:pb-8">
 				{#if showNavSkeleton && navTarget}
 					<NavModuleSkeleton module={skeletonModule(navTarget.url.pathname)} />
 				{:else}

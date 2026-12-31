@@ -3,6 +3,7 @@
 	import type { SubmitFunction } from '$app/forms';
 	import { Button } from '#lib/components/ui/button/index.ts';
 	import * as Sheet from '#lib/components/ui/sheet/index.ts';
+	import { blurFocusedWithin } from '#lib/ui/viewport-drift.ts';
 	import {
 		EXCERPT_PAGE_MAX,
 		EXCERPT_TEXT_MAX,
@@ -35,6 +36,16 @@
 	let pending = $state(false);
 	let errorMessage = $state<string | null>(null);
 	let wasOpen = false;
+	let contentEl = $state<HTMLElement | null>(null);
+
+	/**
+	 * Close with the keyboard dropped first: blur while the field still exists so
+	 * iOS does not leave the document scrolled up by the keyboard height ([411]).
+	 */
+	function close() {
+		blurFocusedWithin(contentEl);
+		open = false;
+	}
 
 	$effect(() => {
 		if (open && !wasOpen) {
@@ -58,7 +69,7 @@
 		return async ({ result }) => {
 			pending = false;
 			if (result.type === 'success') {
-				open = false;
+				close();
 				await onSaved?.();
 				return;
 			}
@@ -75,8 +86,14 @@
 	};
 </script>
 
-<Sheet.Root bind:open>
+<Sheet.Root
+	bind:open
+	onOpenChange={(next) => {
+		if (!next) blurFocusedWithin(contentEl);
+	}}
+>
 	<Sheet.Content
+		bind:ref={contentEl}
 		side="bottom"
 		class="mx-auto flex max-h-[calc(100dvh_-_env(safe-area-inset-top,0px)_-_0.5rem)] w-full flex-col gap-0 overflow-hidden rounded-t-xl p-0 md:max-w-xl"
 	>
@@ -149,7 +166,7 @@
 					class="min-h-11 flex-1 md:min-h-9"
 					hotkey="Escape"
 					label="Cancel"
-					onclick={() => (open = false)}
+					onclick={close}
 				/>
 				<Button
 					type="submit"

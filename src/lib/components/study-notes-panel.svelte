@@ -7,6 +7,8 @@
 	import StudyVoiceRecord from '#lib/components/study-voice-record.svelte';
 	import SectionHeader from '#lib/components/section-header.svelte';
 	import { Button } from '#lib/components/ui/button/index.ts';
+	import { cn } from '#lib/utils.ts';
+	import ChevronRight from '@lucide/svelte/icons/chevron-right';
 	import {
 		captureSourceFromView,
 		captureSourcesFromView,
@@ -17,7 +19,11 @@
 	import { formatStudyNotesCopy } from '#lib/studies/notes-copy.ts';
 	import { mergeTranscript, sanitizeVoiceKeywords } from '#lib/studies/voice-capture.ts';
 	import { loadReadingNow, readingNowPage, saveReadingNow } from '#lib/studies/reading-now.ts';
-	import type { StudyNoteView } from '#lib/studies/study-note.ts';
+	import {
+		splitStudyNotesForPanel,
+		studyNotesSummary,
+		type StudyNoteView
+	} from '#lib/studies/study-note.ts';
 
 	let {
 		parentKind,
@@ -161,14 +167,45 @@
 			if (result.type === 'success') {
 				line = '';
 				ambiguity = null;
+				// The list is folded by default; say the note landed.
+				if (!listOpen) flash('Note saved');
 				await onChanged?.();
 			}
 		};
 	};
 
+	/**
+	 * Compact top panel ([411]): collapsed on load to one header row. Plain notes
+	 * list first; quote entries (which also show under each source's Excerpts)
+	 * fold into one row per source.
+	 */
+	let listOpen = $state(false);
+	let quoteGroupsOpen = $state<Record<string, boolean>>({});
+	const split = $derived(splitStudyNotesForPanel(notes));
+	const quoteCount = $derived(notes.length - split.plain.length);
+	const summary = $derived(
+		quoteCount > 0 ? studyNotesSummary({ plain: split.plain.length, quotes: quoteCount }) : null
+	);
+	const listId = $derived(`notes-list-${parentId}`);
+	/** Capture row grows from one line once there is something to say. */
+	const composing = $derived(line.length > 0 || pending);
+
+	const quoteRows = $derived(
+		split.quoteGroups.map((group) => {
+			const key = group.sourceId ?? 'none';
+			return {
+				key,
+				group,
+				groupOpen: quoteGroupsOpen[key] ?? false,
+				groupListId: `notes-quotes-${parentId}-${key}`,
+				label: sourceLabel(group.sourceId) ?? 'Unattached'
+			};
+		})
+	);
+
 	const verseGroups = $derived.by(() => {
 		const map = new Map<string, StudyNoteView[]>();
-		for (const note of notes) {
+		for (const note of split.plain) {
 			const key = note.passageDisplay ?? '';
 			const list = map.get(key) ?? [];
 			list.push(note);
@@ -233,6 +270,10 @@
 		title="Notes"
 		id={`notes-heading-${parentId}`}
 		count={notes.length > 0 ? notes.length : null}
+		{summary}
+		collapsible={notes.length > 0}
+		bind:open={listOpen}
+		controls={listId}
 		help={{ text: NOTE_HELP, topic: 'Notes', id: helpId }}
 		menu={{
 			label: 'More note actions',
@@ -255,7 +296,7 @@
 	<StudyAddSourceSheet bind:open={addOpen} {parentKind} {parentId} onSaved={onChanged} />
 
 	{#if isOwner}
-		<form method="POST" action="?/createStudyNote" use:enhance={onSubmit} bind:this={formEl} class="mt-3">
+		<form method="POST" action="?/createStudyNote" use:enhance={onSubmit} bind:this={formEl} class="mt-1">
 			<input type="hidden" name={parentField} value={parentId} />
 			<input type="hidden" name="source_id" value={sourceId} />
 			<input type="hidden" name="page" value={page} />
@@ -267,7 +308,7 @@
 			<input type="hidden" name="verse_end" value={verseEnd} />
 
 			{#if sticky}
-				<p class="mb-2 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+				<p class="mb-1 flex flex-wrap items-center gap-x-2 text-xs text-muted-foreground">
 					<span>Reading {sticky.lastName}{prefilledPage ? ` · p. ${prefilledPage}` : ''}</span>
 					<button type="button" class="inline-flex min-h-11 items-center px-1 underline underline-offset-2 hover:text-foreground md:min-h-9" onclick={() => (readingSourceId = null)}>
 						Clear
@@ -275,19 +316,40 @@
 				</p>
 			{/if}
 
-			<label class="sr-only" for="study-note-line">Note</label>
-			<textarea
-				id="study-note-line"
-				aria-describedby={helpId}
-				bind:value={line}
-				rows="2"
-				disabled={voiceBusy}
-				placeholder={sticky ? '215 — what this page says' : 'Towner 215 — or a loose note'}
-				enterkeyhint="send"
-				autocomplete="off"
-				class="flex min-h-16 w-full rounded-md border border-input bg-background px-3 py-2 text-base shadow-xs placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60"
-				onkeydown={onKeydown}
-			></textarea>
+			<!-- One line beside Record while idle; full width with Save once there is text ([411]). -->
+			<div class="flex flex-wrap items-start gap-2">
+				<label class="sr-only" for="study-note-line">Note</label>
+				<textarea
+					id="study-note-line"
+					aria-describedby={helpId}
+					bind:value={line}
+					rows={composing ? 2 : 1}
+					disabled={voiceBusy}
+					placeholder={sticky ? '215 — what this page says' : 'Towner 215 — or a loose note'}
+					enterkeyhint="send"
+					autocomplete="off"
+					class={cn(
+						'flex min-w-0 flex-1 rounded-md border border-input bg-background px-3 py-2 text-base shadow-xs placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60',
+						composing ? 'min-h-16 basis-full' : 'h-11 min-h-11 resize-none md:h-9 md:min-h-9 md:py-1.5'
+					)}
+					onkeydown={onKeydown}
+				></textarea>
+				{#if composing}
+					<Button
+						type="button"
+						hotkey="s"
+						label={pending ? 'Saving…' : 'Save note'}
+						disabled={pending || voiceBusy || !line.trim()}
+						onclick={() => submitLine()}
+					/>
+				{/if}
+				<StudyVoiceRecord
+					keywords={voiceKeywords}
+					disabled={pending}
+					bind:busy={voiceBusy}
+					onText={(text) => (line = mergeTranscript(line, text))}
+				/>
+			</div>
 
 			{#if ambiguity && ambiguity.source.kind === 'ambiguous'}
 				<div class="mt-2 flex flex-wrap gap-1.5">
@@ -306,57 +368,90 @@
 			{#if errorMessage}
 				<p class="mt-2 text-sm text-destructive" role="alert">{errorMessage}</p>
 			{/if}
-
-			<div class="mt-2 flex flex-wrap items-start gap-2">
-				<Button
-					type="button"
-					hotkey="s"
-					label={pending ? 'Saving…' : 'Save note'}
-					disabled={pending || voiceBusy || !line.trim()}
-					onclick={() => submitLine()}
-				/>
-				<StudyVoiceRecord
-					keywords={voiceKeywords}
-					disabled={pending}
-					bind:busy={voiceBusy}
-					onText={(text) => (line = mergeTranscript(line, text))}
-				/>
-			</div>
 		</form>
 	{/if}
 
-	{#if notes.length === 0}
-		<!-- Empty: the note box placeholder says what to do (docs/ui-guidelines.md). -->
-	{:else if groupByVerse}
-		{#each verseGroups as group (group.key)}
-			<h3 class="mt-4 text-sm font-semibold">{group.label}</h3>
-			<ul class="mt-2 space-y-2">
-				{#each group.notes as note (note.id)}
-					<StudyNoteRow
-						{note}
-						shortName={shortName(note.sourceId)}
-						source={sourceFor(note.sourceId)}
-						{isOwner}
-						{attachChoices}
-						onChanged={onChanged}
-						onCopied={flash}
-					/>
+	<!-- Empty: the note box placeholder says what to do (docs/ui-guidelines.md). -->
+	{#if notes.length > 0 && listOpen}
+		<div id={listId}>
+			{#if groupByVerse}
+				{#each verseGroups as group (group.key)}
+					<h3 class="mt-4 text-sm font-semibold">{group.label}</h3>
+					<ul class="mt-2 space-y-2">
+						{#each group.notes as note (note.id)}
+							<StudyNoteRow
+								{note}
+								shortName={shortName(note.sourceId)}
+								source={sourceFor(note.sourceId)}
+								{isOwner}
+								{attachChoices}
+								onChanged={onChanged}
+								onCopied={flash}
+							/>
+						{/each}
+					</ul>
 				{/each}
-			</ul>
-		{/each}
-	{:else}
-		<ul class="mt-4 space-y-2">
-			{#each notes as note (note.id)}
-				<StudyNoteRow
-					{note}
-					shortName={shortName(note.sourceId)}
-					source={sourceFor(note.sourceId)}
-					{isOwner}
-					{attachChoices}
-					onChanged={onChanged}
-					onCopied={flash}
-				/>
-			{/each}
-		</ul>
+			{:else if split.plain.length > 0}
+				<ul class="mt-3 space-y-2">
+					{#each split.plain as note (note.id)}
+						<StudyNoteRow
+							{note}
+							shortName={shortName(note.sourceId)}
+							source={sourceFor(note.sourceId)}
+							{isOwner}
+							{attachChoices}
+							onChanged={onChanged}
+							onCopied={flash}
+						/>
+					{/each}
+				</ul>
+			{/if}
+
+			{#if split.quoteGroups.length > 0}
+				<!-- Quote entries also list under each source's Excerpts; one folded row per source here. -->
+				<h3 class="mt-4 text-sm font-semibold">Quotes</h3>
+				<ul class="mt-2 space-y-1.5">
+					{#each quoteRows as { key, group, groupOpen, groupListId, label } (key)}
+						<li class="min-w-0 rounded-lg border border-dashed border-border bg-muted/30">
+							<button
+								type="button"
+								class="flex min-h-11 w-full min-w-0 items-center gap-2 rounded-lg px-3 text-left text-sm focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+								aria-expanded={groupOpen}
+								aria-controls={groupListId}
+								onclick={() => (quoteGroupsOpen = { ...quoteGroupsOpen, [key]: !groupOpen })}
+							>
+								<ChevronRight
+									class={cn(
+										'size-4 shrink-0 text-muted-foreground transition-transform motion-reduce:transition-none',
+										groupOpen && 'rotate-90'
+									)}
+									aria-hidden="true"
+								/>
+								<span class="min-w-0 flex-1 truncate">{label}</span>
+								<span class="shrink-0 text-xs text-muted-foreground tabular-nums">
+									{group.notes.length} {group.notes.length === 1 ? 'quote' : 'quotes'}
+								</span>
+							</button>
+							{#if groupOpen}
+								<ul id={groupListId} class="space-y-2 px-2 pb-2">
+									{#each group.notes as note (note.id)}
+										<StudyNoteRow
+											{note}
+											shortName={shortName(note.sourceId)}
+											source={sourceFor(note.sourceId)}
+											{isOwner}
+											showSource={false}
+											{attachChoices}
+											onChanged={onChanged}
+											onCopied={flash}
+										/>
+									{/each}
+								</ul>
+							{/if}
+						</li>
+					{/each}
+				</ul>
+			{/if}
+		</div>
 	{/if}
 </section>
